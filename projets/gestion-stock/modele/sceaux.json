@@ -1,0 +1,2343 @@
+{
+  "remarques": [
+    {
+      "id": "REM-001",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "ATT-014",
+      "constat": "Le fichier des fournisseurs dit seulement « Délai (jours) ». Le dictionnaire en fait un délai de livraison, et Q-047 présente ce sens comme acquis (« Le délai de livraison en jours, présent dans le fichier »). Ce pourrait aussi être un délai de paiement. Le sens est à faire confirmer dans Q-047.",
+      "source": "SRC-006"
+    },
+    {
+      "id": "REM-002",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "LIE-006",
+      "constat": "Q-006 demande si une commande peut avoir plusieurs bons de livraison, mais aucune question ne demande l'inverse : un bon de livraison peut-il regrouper plusieurs commandes d'un même client ? Le côté « bon de livraison » du lien reste sans minimum ni maximum. Q-014 pose bien les deux sens pour la facture. Le bon fourni cite une seule commande, mais un exemple ne prouve pas un maximum, et la réponse pèse sur Q-005.",
+      "source": "SRC-005"
+    },
+    {
+      "id": "REM-003",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "ATT-041",
+      "constat": "La formule « net HT × taux de TVA / 100 » suppose un seul taux pour toute la commande, alors que le taux est une donnée du produit (ATT-009) et que Q-022 recommande de le garder sur chaque ligne. Si deux taux se mêlent, la formule ne s'applique plus, et rien ne dit comment répartir la remise entre les taux. L'arrondi n'est pas demandé non plus : 174,99 × 20 % = 34,998, affiché 35,00.",
+      "source": "SRC-004, SRC-008"
+    },
+    {
+      "id": "REM-004",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "ATT-048",
+      "constat": "L'échéance est marquée calculée et non figée, sans question. Or elle est imprimée sur la facture, et « Une facture émise ne doit plus changer ». Si le délai change plus tard, ou s'il devient propre à chaque client (choix proposé dans Q-003), l'échéance des anciennes factures changerait. Q-042 ne parle que des totaux.",
+      "source": "SRC-001, SRC-007"
+    },
+    {
+      "id": "REM-005",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "Q-019",
+      "constat": "La raison donnée pour ne garder que la quantité actuelle est que « les achats et les commandes gardent déjà les quantités et les dates ». C'est inexact pour les achats : le bon n'a que sa date et la date de livraison souhaitée. La date de réception, moment où le stock augmente, n'est ni une donnée ni l'objet d'une question. La recommandation s'appuie donc sur une donnée absente.",
+      "source": "SRC-001, SRC-003"
+    },
+    {
+      "id": "REM-006",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "RG-010",
+      "constat": "Le caractère obligatoire est retenu pour la désignation, la catégorie et l'unité (« Chaque produit a… »), mais reste inconnu, sans question, pour des données décrites par la même tournure : prix d'achat et de vente (ATT-005, ATT-006), nom, email et téléphone du fournisseur (ATT-011 à ATT-013), nom, adresse et téléphone du client (ATT-024, ATT-026, ATT-030). Seul l'email du client a sa question (Q-004). Stock, seuil d'alerte et taux de TVA (ATT-007 à ATT-009) sont dans le même cas.",
+      "source": "SRC-001"
+    },
+    {
+      "id": "REM-007",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "ECR-002",
+      "constat": "Le bouton VALIDER n'est inventorié que comme création. L'écran a pourtant une liste ETAT avec LIVREE, FACTUREE et ANNULEE, ce qui indique qu'on y modifie aussi une commande existante. L'action « modifier » sur la commande manque, alors qu'elle est notée pour ENREGISTRER sur la fiche article.",
+      "source": "SRC-010"
+    },
+    {
+      "id": "REM-008",
+      "phase": "extraction",
+      "nature": "contradiction",
+      "element": "ATT-031",
+      "constat": "La même commande (client C-0012, 02/11/2026) porte le numéro « 157 » et deux lignes sur l'ancien écran, mais « CMD-2026-0157 » et trois lignes sur le bon de commande (le câble CAB-0315 manque à l'écran). L'écart n'est signalé nulle part. Q-015 affirme que tous les documents se servent déjà de ces numéros, et Q-029 cite CMD-2026-0157 comme valeur commune aux écrans et aux documents. Le format du numéro à retenir reste à confirmer.",
+      "source": "SRC-004, SRC-010"
+    },
+    {
+      "id": "REM-009",
+      "phase": "reponses",
+      "nature": "supposition",
+      "element": "RG-026",
+      "constat": "Q-007 dit « reçu en une seule fois, en entier ; pour un reste, on refait un bon ». S'il y a un reste, le bon n'a pourtant pas été reçu en entier, et rien ne dit ce que devient sa quantité. Exemple : 60 colles demandées, 50 reçues. RG-009 ajoute les 60 au stock, et RG-041 interdit de corriger la ligne après la réception : le stock serait faux de 10, puis de nouveau augmenté par le second bon. Il faut dire si on ramène la ligne à 50 avant de passer le bon à « reçu ».",
+      "source": "Q-007, Q-059, SRC-002"
+    },
+    {
+      "id": "REM-010",
+      "phase": "reponses",
+      "nature": "oubli",
+      "element": "RG-009",
+      "constat": "Q-063 confirme que la date de réception « devient obligatoire quand le bon est reçu, et reste vide sinon ». RG-009 dit seulement que la date « est notée », et ATT-054 est simplement facultative. Aucune règle ne refuse un bon reçu sans date, ni une date sur un bon en cours ou annulé, alors que RG-038 le fait pour la livraison et la facture.",
+      "source": "Q-063, Q-052"
+    },
+    {
+      "id": "REM-011",
+      "phase": "reponses",
+      "nature": "supposition",
+      "element": "ATT-040",
+      "constat": "Q-050 demande d'arrondir « chaque montant » et Q-049 de calculer « taux par taux ». Les formules de ATT-040 et ATT-041 disent « somme, pour chaque taux […], arrondie au centime » : on peut arrondir chaque taux puis additionner, ou additionner puis arrondir une fois. Exemple : 0,10 € à 20 % et 0,10 € à 5,5 %, remise de 5 %. Le net HT vaut 0,20 € dans le premier cas et 0,19 € dans le second. La formule doit choisir.",
+      "source": "Q-049, Q-050"
+    },
+    {
+      "id": "REM-012",
+      "phase": "reponses",
+      "nature": "contradiction",
+      "element": "ATT-036",
+      "constat": "Q-020 et RG-022 disent que le prix de la fiche est recopié à la saisie, et ATT-036 est figé à ce moment. Mais la raison de Q-057 et RG-035 admettent un prix à 0 « pour un article offert », donc un prix saisi à la main, différent de la fiche ; et selon Q-059 et RG-041 les lignes ne se figent qu'à la livraison. On ne sait donc pas si le prix d'une ligne peut être changé en préparation, ni quel prix prend un produit ajouté après la saisie. Un prix libre permettrait aussi de dépasser en pratique la remise de 10 % (RG-013). Même décalage pour ATT-020 : figé à l'établissement du bon (Q-021), lignes figées à la réception (Q-059).",
+      "source": "Q-020, Q-021, Q-057, Q-059"
+    },
+    {
+      "id": "REM-013",
+      "phase": "reponses",
+      "nature": "oubli",
+      "element": "Q-015",
+      "constat": "La réponse dit que tous les codes et numéros sont « uniques et jamais réutilisés ». Seule la référence du produit a une règle d'unicité (RG-001) ; l'interdiction de réutiliser n'est reportée nulle part. Elle se heurte en plus à Q-025 et RG-031 : une fiche jamais utilisée se supprime, et rien n'empêche alors de redonner son code à une autre.",
+      "source": "Q-015, Q-025"
+    },
+    {
+      "id": "REM-014",
+      "phase": "reponses",
+      "nature": "contradiction",
+      "element": "RG-039",
+      "constat": "Q-056 garde 10 ans le nom et l'adresse recopiés sur la facture, sans dire ce qui se passe ensuite. Les effacer irait contre RG-020 (une facture émise ne change plus) ; supprimer la commande irait contre Q-026 et RG-040, qui dit que la facture ne disparaît « jamais ». Il faut dire si ces copies sont anonymisées après 10 ans, par exception à RG-020, ou gardées sans limite.",
+      "source": "Q-056, Q-026, SRC-001"
+    },
+    {
+      "id": "REM-015",
+      "phase": "reponses",
+      "nature": "supposition",
+      "element": "Q-035",
+      "constat": "Le délai part de la « dernière commande ». Or Q-013 permet un client sans aucune commande : pour un particulier dans ce cas, le délai ne commence jamais et ses coordonnées restent sans limite. RG-039 reprend la réponse sans traiter ce cas.",
+      "source": "Q-035, Q-013"
+    },
+    {
+      "id": "REM-016",
+      "phase": "reponses",
+      "nature": "oubli",
+      "element": "RG-046",
+      "constat": "Q-071 interdit de changer un numéro déjà employé dans un document. L'explication de RG-046 ne couvre pas une commande « en préparation » ni un bon d'achat « en cours » : la base ne fige leur numéro qu'à la livraison, à la réception ou à l'annulation, et l'application n'y est chargée que des codes de client, de fournisseur et de produit. Or ces deux documents portent déjà leur numéro à ce stade : CMD-2026-0157 (en préparation) et BA-2026-0061 (en cours, adressé à F-03). Renuméroter BA-2026-0061 serait accepté, et son ancien numéro pourrait resservir. Il faut dire qui l'empêche : l'application, ou la base dès la création.",
+      "source": "Q-071, Q-084, SRC-003, SRC-004"
+    },
+    {
+      "id": "REM-017",
+      "phase": "reponses",
+      "nature": "oubli",
+      "element": "RG-007, RG-011",
+      "constat": "Q-079 confie deux contrôles à l'application : enregistrer l'en-tête et les lignes ensemble, et refuser de retirer la dernière ligne. L'explication de RG-007 et de RG-011 ne reprend que le premier. Une commande en préparation ou un bon en cours pourrait donc être vidé de ses lignes sans que la règle dise qui le refuse, alors que la base ne le fait pas.",
+      "source": "Q-079"
+    }
+  ],
+  "vu": {
+    "extraction": {
+      "entrees/regles/besoin-gestion-stock.docx": "d0f535050a585cff3d549f1b6c0b7fae79a9260d2fb848656a2e4a7df987fedb",
+      "entrees/regles/notes-reunion.txt": "2785d6433ea7186735b2efb48eb8c447f295bad7458a9d19847ca8942d6a5329",
+      "entrees/documents/bon-d-achat-BA-2026-0061.pdf": "a5618c318a211c25dc12e48b620f255cc6e304b34feb8354c0207fe6222bea7b",
+      "entrees/documents/bon-de-commande-CMD-2026-0157.pdf": "0452b3273f25699807457ba520b03ec6a227017b79b304039b364782439ca979",
+      "entrees/documents/bon-de-livraison-BL-2026-0143.pdf": "16c2e7b6f491b3a149ed94eff05b4dc00f3df2a15ddf2e62771af5106c5e632c",
+      "entrees/documents/clients-fournisseurs.xlsx": "7c023b65f1994bfc38880c48e6426157bf5f059500248e12f40812c9c2183632",
+      "entrees/documents/facture-FA-2026-0139.pdf": "6d90c4ad518c0cd38116812d2133f2fb637dfb6d96269f59f25eed5a3a401d35",
+      "entrees/documents/stock-produits.csv": "69665fa4d4cf41b2d0fe64b454fc019df0929caf759e4a449fec12fdb51d375e",
+      "entrees/ecrans-legacy/fiche-article.html": "9b9fc73bd5ce35580a2b4e5b299f1cd1bd9bd9e18b813374d63a54abed88dc9f",
+      "entrees/ecrans-legacy/saisie-commande.html": "872aba20b566914d6470e346febec73d9e247e7cc5844435f42f9d5cc731d65d"
+    },
+    "reponses": {
+      "Q-001": "209383d16f075e2aae022b1b123271a77f116c365f4f5b28749a7164ef57eaf3",
+      "Q-002": "6c14914c725725d5f62ce0899a37d08f79fad514688aea8cb6c3b8f6221b5a89",
+      "Q-003": "545c40d6c923235f10fb4fd2a95e3bc6f0612bbe8c65d04b39f7a77c96b6ea19",
+      "Q-004": "87b08c3f963856a35ff7387665a2a49d8d4c4c5a45d907f84ea99064a29e5c78",
+      "Q-005": "e56523e1477d406f2057239e21694e6882c190e9701ea2e7e61ffda459617da7",
+      "Q-006": "ee99256f238a6c7f9510f38b2fc04abfcead6ec4af94aa9b3bde91b5b61c446a",
+      "Q-007": "89e6283b0978cffc48dde0c8edc1523d8f8ceca65bfe5e8d5a4e961ec07eb4df",
+      "Q-008": "30c7d6fe28b89f24d57189f616b03405edf76daa302bcea5f7cc8174d5eaa949",
+      "Q-009": "63a60c256bb9e6a0ef6c590fa50107aa0c296213e9f891e9bce63e0b8aaf5bee",
+      "Q-010": "d984f1570ade76e983dac887467c7dc2b07b67e13fb6bbb4a90a79b10b9fadac",
+      "Q-011": "c0cdab3764e2d640419e7d295bec31b4a8e402526600a5a03dc74b1a5ed559ab",
+      "Q-012": "5d8b0033d5951334abcf353e94884b78c7b382932d64acebda4a9b5893917a9c",
+      "Q-013": "8a84e4d0d7444f8252e0734d373faba9559c19f738d7df5ede2b36c1f8084e08",
+      "Q-014": "3336370ebea73a34b3094eae96e954a83604527b9ce4b31679b2f57365a799d8",
+      "Q-015": "794cb5b76e6b647f6b42c83eb188460974e4da2754ae392887056d5bffffdf33",
+      "Q-016": "43d3f83a7d84ccf00b649f55d1dc5d7a490a8e396be3cc64aecdf4e3ce9a0afc",
+      "Q-017": "fe0533968572480b6bbb6bd99ca0a4563c890dbd997c848c465fe5c9eafda3bf",
+      "Q-018": "8bc1ca93915f2cd7398eeb037cf8ffab868d86ccb2f74f0e91b24d0303c9d203",
+      "Q-019": "2c1aee32aa015f316f44d0c5001d32f1f4fb2b55d032425e9b4bb59926ff31f9",
+      "Q-020": "4c6f865bd5d9b80843e8d0d5c095c26c611ecfaa2842ce68d32cf6eb1a5ba834",
+      "Q-021": "fd05dafdb38300011efeb128b5bcd0e520c2e7a3ea10ea04fdd7fa1ed50a4614",
+      "Q-022": "04fa472cfa3b1dad81202f4f38826b2876befd7703c4157707c0c1fb5be9154d",
+      "Q-023": "d35d3b3342a7eb640c8350b4ebcb871520d3c4f74bc541ca4d378360d22a76e4",
+      "Q-024": "80bd8f5d17c14ac1d64385b3f6fa7bcf8cb3fc6f487d704da2f049d944968f7f",
+      "Q-025": "43eba12f5980c5ff371112f229f1300b2ef9675b9705199c912d9bf5323b9078",
+      "Q-026": "c65a9537480ebcbb90bbe5210c3014dc47e4e4e165f8769d5c216caca43ee2e9",
+      "Q-027": "03a16c1853185f3b7b12d7f77c48a4357c753e7ce83e4bf80b4dbf5328b3daea",
+      "Q-028": "b71457bcaf68666da48743124f1b3ea7aaffed04fef914180c9b7ae1ab258bcf",
+      "Q-029": "2c1e2c3a029f96a2826dc9233385f1b63b5013a2f166a497a5cbcdc122324622",
+      "Q-030": "4dcb5f548e2b8ff86c2ceda907a52f126563d5a009055d0065b88fd2034ee371",
+      "Q-031": "3ed16398b5122ecee77de57c05f192efa775eea7b073395c0ed3e880b2857222",
+      "Q-032": "0740928fa2bee2b02f64c2e38e6113cc19beb14aa8b9061d8208c4f6d1af1822",
+      "Q-033": "62e9ba960546bcd3b735e79cb032864c5dcbee86ada64abfef48821929a0e094",
+      "Q-034": "da78bce4e79ca5397510dee25a02127b72fb6d4203985b31a6e819f6eb3850c0",
+      "Q-035": "da21d7936d33ca2c8d01ea56a4a4d8ebc4c9f9fdc403e84d4ee648578033e8ea",
+      "Q-036": "230abb0836227028d8141712f12f99d8f69943c4c55cd3b704858607a76ea120",
+      "Q-037": "e059e8741818fcf4bd7c95b8bb62d57604d675c3a2d970dfda8d0d888006284e",
+      "Q-038": "00257f2af0daf221a952d4a66fd1e10f393d320d2fe6d6094ee105691a0cf19c",
+      "Q-039": "f6411ee7ae6d4f306ec97a74b124f6b981ca88aba5d26d9a6daa56107d6d0a64",
+      "Q-040": "7507e8a2abd235d7a2e3ee721b8a766634f589cca89a52648fc0843be2d763a6",
+      "Q-041": "05aa2a908e110836417c5c0291b61e92fc070d1a2aa01868b7f590e4807963d4",
+      "Q-042": "378f5caba28f915d15b58b9ab8186ffe480d4bbcd1a45465344bdee2292b8d01",
+      "Q-043": "c1d441c45671c0e23107c06c9ee72c1081a976b022b179754bcf3866842039b3",
+      "Q-044": "cfd44defd613fc973469bec730dd2b47878f85501f799f90bbbd0b8a564fa43d",
+      "Q-045": "4499406aff9d0234e513b4b407f550146a91f08345559bedf9dc3942317136e4",
+      "Q-046": "afda9878c82e75a269f92908d4adf20f0d50d0c51e804653fbfa823916c33e84",
+      "Q-047": "25d442d0a96dbd129dd5423c6ef7663abf344c934a58f93fd87e0dca168a733b",
+      "Q-048": "683e1341d56e154f73694a1f1514ce9d61bf04d595492ef4dd1fecac20da2fe5",
+      "Q-049": "9454d959ddbb92a2687e8dcbb69cb90f04e954b295b20d664fdf5760e9264d5d",
+      "Q-050": "1e030f2cd1184d78172672ac5d1f99c01ec30adb241c1e8802b3469732282df9",
+      "Q-051": "9bfdeec1f27cda872ab4a9bce22db1668c96a7901aea2d4fd91f6576d59decea",
+      "Q-052": "458c09318bc725b21b0029152190fc25b672ac22de8363b91d6a9bcbf8d34809",
+      "Q-053": "6b22bed8df7acf58d986477b9677ba529195e623b5abf9d9db26093466decc9b",
+      "Q-054": "30aea146d85a3f07bc6e2d0aaa3b9c75b49a232597a6ad9107a21db9b5ad7e98",
+      "Q-055": "e77cf47efb4a481cd3cfe6109d5e8d161cc7f4532827db2283da838030396ab1",
+      "Q-056": "ce02886ee6477e8449bab3d558144cd2e1ed9dc2d33ff501bc3ba68cc293b0a7",
+      "Q-057": "6b377de8e8eb6e81eaa19d20500b9dcaf67737dbf4ae76784b31e29aac0ef380",
+      "Q-058": "48d4639ef1a7e5519bf297a824120af01c18a1040fb2b95201263e786697f15e",
+      "Q-059": "b21c195a5a448780e71cd77e134c22160e07ff0e65223250af465c3faaef2515",
+      "Q-060": "919715bd21cd812dd7c4f9d12a1a9e06f2dbd4d0260e71eb1e959201cba2fdf1",
+      "Q-061": "dc00ba8c777028f3dbec0ba4ffc84d464a671a80b10a5dd3c5b33d5a274e6197",
+      "Q-062": "1603ccceba60f75b11b4e0ac3719ccd36badffc8a793910ee625b638789455fa",
+      "Q-063": "d281c06b93cd0efa6ae2560568521a8dd8fed0424c20c4d9d03dd72387ed1203",
+      "Q-064": "a685932127eba049a1a0af64f9c485637ae17e33c40061518bf21263a421a627",
+      "Q-065": "a09f631f2893516f91082fd5400342f3b1101375fe07ddc7d28d38d3eb5c9879",
+      "Q-066": "1cfafc0a787c4c7e141043222b9945ae9a56588a13dec8ff973b9a29e9e2bb8e",
+      "Q-067": "f2b739bc773e4f6eb3562ce7c0448aac7d16cd904ab1f08d772b3c6fb6becb5a",
+      "Q-068": "eb90eb54a5f68cc66d779512ff74527f856471b5fa3fc5b0760d71ccaf0c16bf",
+      "Q-069": "c3acdeae231753af7d8a38662b22487d9c233217a4bf99f9ff372bed74d50928",
+      "Q-070": "a2b20b2966d7b89684a8e6d7762e8908e33abccc25b2814ed69c33191f8ff2cb",
+      "Q-071": "b6d62aa93d7343ecd29724121934d6eb9bd342a3019cf13c3ad24394b6a2a894",
+      "Q-072": "91ef139a13e50b33e6bf50a979b13d627da27c27ce737e2d2aadcc45d7efdf2b",
+      "Q-073": "9d3dcbae264b404ca0f881b471752f7a48cce07a3d86cad765dfe622185f626f",
+      "Q-074": "8cf5e78b44fbfd4224de5283e81e4f55dd1aa31eba220899c19537e9c87442f5",
+      "Q-075": "66dcd337503d3af671e606cbd5a151ebc74da0f85070248c85ac1de454d386c9",
+      "Q-076": "53378bbdc4094784617e1220232188f7e5208c0520acbd423ceaea72bf6b7aa3",
+      "Q-077": "f2d6ea19c62d3b352ac7355a6ab3265f558bc064d4e919ba24135978d94368ad",
+      "Q-078": "c0fba448cbeef3896aafbae10652e70ec7d7ba45c36423e4d56aad2fcfd5d814",
+      "Q-079": "559b588bdca76efb1a4b7e3765b2b105555ec8748c052cbefb8412649a69db39",
+      "Q-080": "f7b436e920a0db6be5a20fb6a3845841cd54b27ec1a8d2fb3c25e8d1879afbba",
+      "Q-081": "481d850fdbd5dda7a96d0bf7d873308d8b9ebf5a89cddf6ececed2b6b6ccc04d",
+      "Q-082": "de95cd9976522dfea958ff74e515f391c726a3fabd040392c748f7a661b4eb1e",
+      "Q-083": "f88256b7552bfe492a8e6e3957818c2860ccf092aa3db379ddb3517d5e12e3b4",
+      "Q-084": "16acfc50b18e71258d99e778a4d0f83e698e289475fe2b8b87832bd47576192a",
+      "Q-085": "10707b294ac2239576c89112449347437ce3050f078ae3a3154d4b1f7f4a2381",
+      "Q-086": "43784a8cbf23f2d2b397a99c35fe9ad53afecd07747d1ec8cc9e548dbf8d7f4c"
+    },
+    "modele": {
+      "ENT-001": "00252fd24cadd23fb69407efbd1cb3978c88f39ba0eed356e32fb5a807ff65b1",
+      "ENT-002": "5dbad5cf44368a1eb0ba227dfe5e5026ebd3fe5a4ebed2247fa7ca6b9249825a",
+      "ENT-003": "2ca3005e8179375f5c0061aff625f19f4ee4791e29e9dd9361d0d161bb33d267",
+      "ENT-004": "642d6c6e045f5342c4c8c8ee6f18865b8479c84ccab41b3ff324c53e6f26489b",
+      "ENT-005": "386f173dd10518b6b60fe181aa7066f765196563df523f94ef25e75f710d5e65",
+      "REL-001": "1309360d6fad8a0d01ba3b9ec787f134e5efef1f1c4df21b574220e4d5a470d4",
+      "REL-002": "0d2f6089d13cf0d4806da34f657c6ec6ed2ec38b05ade5563bada0e015c2dafd",
+      "REL-003": "0ce5359d55733f3d913bd13a20f6330bf83938901152afb7477dab30f9476dbe",
+      "REL-004": "bae6549eaf21ee56a6fc0a9481db4891521271052fd6a0a1fa85b7a7b887def7",
+      "REL-005": "6886d70f9d3227044d3b4b67c6a9bf10759303da861a48875fed3e39197bc9b0",
+      "CTR-001": "40f023ab4864c5a87473a7ee0615f5344057408e0d5c87a165b4518a6d664519",
+      "CTR-002": "b54ab8be4cfedca6413cc80f0ba8960eba77f854b071667f6e3800abf9c22ea9",
+      "CTR-003": "0fc96c733f69c35b7ecdfb185742625abce6c9b87e0b3882e0ef27a28a4091f8",
+      "CTR-004": "5cef25438d62052b1bf91532c3bf13c7a079b98a674ee15c457c289856eac5ea",
+      "CTR-005": "ad1226a126b278c6c42caeb15f1a47972a578cb1817a55b39161f10c1bb3775d",
+      "CTR-006": "3f0380c5f063d0836c2bf3a775cfce46fa0e47e2992b91ace24f11c1b81bf9dd",
+      "CTR-007": "a243cc7358dddcd5f3d4a0f4ac806eefa965253afc6c8fba514e8e884f6460df",
+      "CTR-008": "743ce9c9f014ffbada19a111db45dc1622add7c6538a2acbea69116683691747",
+      "CTR-009": "d9ddcf1ef48a76fb4f00fe082ae87a96e7dcf4078e56badf8b853d436648fdbd",
+      "CTR-010": "6af0412a85c03ad1ebd66d0b0a43ee436802d3862d84b2fa1d576808e61a1b85",
+      "CTR-011": "5d2972cbe280410e2638e52aa75fea8bc92fd77486d7911e8d868695f0a36b2f",
+      "CTR-012": "6efd39c2258cf3b39605bf849f1e32b70f33b8eb547b7068d0dd8e210bdc0f87",
+      "CTR-013": "8473486e03e61d357624f865ab2ab63acd614647bf308d80477841f0401a330e",
+      "CTR-014": "bdc7300074f97fac394a9c3c4cffa0deb8c20310e29e4a0323f4fc9e5403c11c",
+      "CTR-015": "992c43754a193ca6c97e27fa5edb2ee39383a8c80ddfe021e96aa0ea9d99a547",
+      "CTR-016": "f58962732f418e4593049aa7c428723014d2d77015e11ddad7ef5969ea7480c9",
+      "CTR-017": "80fbaaaab344dcd0d270f89bcdc774de6a5e2af57cbc2fd0c16e9cc9f152b42e",
+      "CTR-018": "78f4199cbbe1b0cb272fd81b2d999acd19add703f3bba15dbf2c3eb53007e8a6",
+      "CTR-019": "01f87d76bd65de8f7a58b33049aae27a47452fbe03e880a7713c59e4504f3bfe",
+      "CTR-020": "6bc9ad94e91384a2ec69d72ca2f7c5324cd09f7b6dbb02c69559dd3e850ab391",
+      "CTR-021": "adb814ff47c3b2d76a2ddd41895a1724362633cd07a2e8f9ecb46789b5ca24e8",
+      "CTR-022": "b7e6439086532b34ed96b008557ad5abd88a17c1f9023ab8f5bb03d7773cd2d5",
+      "CTR-023": "7fe79f92b61e24f361f8327021e8fda5eb36147a16e3761d36d4c4212b36d402",
+      "CTR-024": "673a43814d2e381f683d5ba537d95225a66d89af727b0cb0c3a5793b02e367e2",
+      "CTR-025": "8f4026a9b61fb6c7c7523f5c64eadf8fe7e31a1dc6cb100681c81a1de27c0e23",
+      "CTR-026": "84c137d9f6f2aada0db8737650705a014a2ae44d810d1b75830df14b1d89071c",
+      "CTR-027": "fd8029fa4b0e7fccecfe367838ff002ee020635f79d1d7f9de3c2410a472e228",
+      "CTR-028": "975084188816824c99c741ef2856f402aa8ce0abb6b7f3011a90f4ae42938530",
+      "CTR-029": "ea2a00115f181a54617cab749d76b7ff7273f89da72026fe6f913544153f17fe",
+      "CTR-030": "8e8541f1dcc1d096f08215206424796435ef5d04ba413ab39a8deceaf4931dd3",
+      "CTR-031": "22d6ae8e68a75352556efa252ce9038e8bb96881043ad3cda2347f6ea8c3df12",
+      "CTR-032": "94ef1ec296b32d5fb93f388fdb21e9a6b4b30ea4338862952f4227e15bf74c36",
+      "CTR-033": "6313d0a3800351f34439b5ea1e63d1f4b0a57c19c6798f18a8b0f1bcb3a51c65",
+      "CTR-034": "daf6c312edbd0336e59da0e368a6a2485c669ad866b80f2e25291a09b8473b44",
+      "CTR-035": "efda9577176e103e41b6c4dbf4e2faaad55c14f129b613199f6ca0288a013120",
+      "CTR-036": "51b8d0c460fc6cb8f94aa57dbe484ca03a234d567cecdf8b72b214642e4ab83a",
+      "CTR-037": "d0eeaa10d591b9955bfdd603a9ed6742b98224be9558613c7914c430e243d236",
+      "CAS-001": "e11e4c65814d8f5fe97a0b033471522063138f7e5b09191fb359dba017d2e61a",
+      "CAS-002": "3e129b36a968bc65743c312f4463cbe487966059b44e973b032b459f95e4bc18",
+      "CAS-003": "9aa8d5c97415a5420a9be61ce3f37ce87a65d2a3ebaa4c29fd38e39ecb597e56",
+      "CAS-004": "37a03c3c06b069f710e53d62ece4223fadab0907d63b8fe12946f3d6cbba929b",
+      "CAS-005": "f408a799672c29b59ec5ef009b56830527b961859f7ecc4183c12ffdaba7acbd",
+      "CAS-006": "b736366a6f00f3af3ff25cd5c9c6e82ff6230a66fc0dbeedb5c028b1168fecd9",
+      "CAS-007": "e479b312460a5926cb0918919b1a4117f5d22718182737500ae2ee511f2df81d",
+      "CAS-008": "ea0f8b1160b61b8fcbf33df306f147f65ce0b5017376c072e084d233974f8d3f",
+      "CAS-009": "6e1a7578f5275053423f0734b457f80fbdbc997fcd6cf9ec440ca401a4781ee5",
+      "CAS-010": "a93f76a4f4709ec4b35a0836c1e7d6a78a66eebe85eb124c01c0adf6d51595e4",
+      "CAS-011": "f0a12efe31b84549984c366d56e0929110cefa002c9b6376deb6ff429d36ae4a",
+      "CAS-012": "efda34a4dd6fd9af58d9c4d35d8291fc05a75b2260cd0bfdba32732dc68b1c43",
+      "CAS-013": "d6ab9586d5d23700edff65a98f60cfc7d0901b7f22e66bcd755ee902274fc8a8",
+      "CAS-014": "78bd4dd2f3678dcc466349b6f1c8ddf34dc06377321d0f588a2f44c9550551d8",
+      "CAS-015": "4cd82f51e83ed55a0f6733ffae57f203091494e98efa38110646a37a4201ac94",
+      "CAS-016": "ba7a18f66c00552b257d15f158d327c3d73292916134650300632613e31c52cf",
+      "CAS-017": "e8f5149d67ca596edc188118ebbeb4efe2ab2aaefb18e2919ec1428fa18c7462",
+      "CAS-018": "5d67ae9d46cfe11c69de756a30d69190fcd1fed0406298fdc6c131a91c8275ec",
+      "CAS-019": "2c0bb5a5fec1988275d336f9185838555d0bf69ed09567ec25c503efeb038c3e",
+      "CAS-020": "c590f1ad96bb76a92f2c5ecd8e9411a50a01af6e6710b4f4209f35de05ca5d1e",
+      "CAS-021": "0a8e9857a3be864f7de509a8a6db5aaae4b38a4fd5638fd9f4b9902f9bcac037",
+      "CAS-022": "0cda3414ed1e220421181c8a1150b3154e8a044710dcf28c999b14495e7315a2",
+      "CAS-023": "4e584817186c6f78c9b1675832b946052a9eb4a61a9494d4906790a1adb3c670",
+      "CAS-024": "b059afe3fd3d492a20814d2241008325f6823ac221d0de5b2fee1644111ab46c",
+      "CAS-025": "f97da5769b1ea8fb170e2efaaa9ff8d4a274de54315cb2a386748297aec6d544",
+      "CAS-026": "d813417ae7eca3623034b9c8db2382da5e69410a44e4e653a94584a7881ec3d5",
+      "CAS-027": "95a3017510e2e29188ef2a3256c5e3137abc172f2fea9b497f9642994a65441a",
+      "CAS-028": "fdc2f1385f0171ca623b23e1890d65aa75948af68a36723292f378057370430e",
+      "CAS-029": "ab49c6a30ca6f1ad0a1a8458d7e6ad9e625d9505d69c816afd24a6c7b46d38a0",
+      "CAS-030": "05e4abbb86eeb30f26298687c88cf25bb156d13e61a643e3a675c5b9b717cfcc",
+      "CAS-031": "d3bed4565cc9790c0c3d5ea411abd984a58467943da6b3c49f289d00bc1d7c48",
+      "CAS-032": "6ec2f562f3e8c8026d9f1588d83fd2737dcbd2c879493423e0243f5cb6c524af",
+      "CAS-033": "f0e3bdf84f387b10a6cb384ca37553e8e644df6ffe4080827b2bc57c167954b1",
+      "CAS-034": "bd88d8395e76f39d2cc56cab999c6ad2546ff192efd772d2066c169bcbf8d7cb",
+      "CAS-035": "1a42e9f5d54b5ba5086242a7e3adcd20100ad8c4add30b5545d6aa9758bf7e1d",
+      "CAS-036": "36c86381ede25c11e24aab45ec839aa427e375c55f89782cce548e995742e0ee",
+      "CAS-037": "7634a9fd6f7805b34484d8e81de765218753c3a7b7b9acbf7a27b996fe43e8bb",
+      "CAS-038": "9f12693f152abb2a48fa869b8cceccf70c4de9b82eab972f7d2207f1d0f22220",
+      "CAS-039": "5bf19abef9df981c9452c51d2d01b1e512147505123656094a55548fddbe458a",
+      "CAS-040": "1a28deee40838fe2234335f1afdb44307ea69b595623b6cdec784eefa3e57f00",
+      "CAS-041": "69ee3bbb88209f5bd244d8a3d8fdfd37f5a94698508d5b640a1b556367f0307f",
+      "CAS-042": "aa1912b99e1d4f7e30c14fe3edd8b87b3b91a6c7a39e1790a0ebfb42d6e285ca",
+      "CAS-043": "24c8e7907a9e5577d637b4b7c6b54de1ff7eea245647e7eb63fb9cb3caee469d",
+      "CAS-044": "1883eb26b81b5fb31ffcafbe6c89c7661868d8501f42a38da4084719a5ab7160",
+      "CAS-045": "e72a8ac2eb0599ee117f85dd204d64de69eaaedf4d7a5ba3cb05551394edede3",
+      "CAS-046": "74a00a351a7bc6426c46c5cc7f4b0254bc2fcee524cbecab82be48b6168b0530",
+      "CAS-047": "ef61592684ddf4878916e0919cbd843f2ec5e29f318111a743920396a962a479",
+      "CAS-048": "3bb178b4f148ce53bb4c2008d3b155570e9e7e715249eb1b046627781930715b",
+      "CAS-049": "a1bc4636c3b6691bf5817b3f95e01352bc227ba3bd38f339c08ee6c728485d6a",
+      "CAS-050": "1386ac30be9428b340833168228f616438c2f1011ba66bf7d158df43349183b8",
+      "CAS-051": "214be9d781b4d5d9ae079cd6c603602750aa2833ef50fb1496998b60fba5a388",
+      "CAS-052": "1c8fc41a8fedbd547d1260c3a64f57f1b34d4a790e1af28dbc47bcb3882149fa",
+      "CAS-053": "05b2adf9bbad29b77a3796e037925438418075e33672bbe9aa61977fcc77ec24",
+      "CAS-054": "6809bdf3f931ee832c6a4d5f642c16d71a7a06c63ea3ae626f1c7504131c82d0",
+      "CAS-055": "f9b5fed9bfb9dc84f92cf94403a28bac00739acc26ea837ae62d9f6f42447c29",
+      "CAS-056": "e7ef99196a0fd672ea8c06553514c6bc4ecdb94d8634664a7838af19fbb1352b",
+      "CAS-057": "78343064c2a65de20ed4af1b67fbac416f09f9313462d2103534f596e95648f4",
+      "CAS-058": "3b03ed45ad175df3fc11ae7dcd4741757f0ed6bd6d6439f6a1ebd4fa34be530a",
+      "CAS-059": "108ee671ca1bb7cba25270fdc37f7f3139915db4e44eb1194d6abc78c60bfda3",
+      "CAS-060": "abe2b8582272a5037c2b353afdf116115ae4ddcdfb30eb66c16475d87f4a1519",
+      "CAS-061": "0e3cab9ff0a77c4c0b688a29cdbe23aeca6dd9b6bf354ababbb2b364ab1569b2",
+      "CAS-062": "e89eb065a87bae998e95caecbedd1538f07ac067d267de6f38e365851f948464",
+      "CAS-063": "67849256882e7ae04d7cf7dabac11c799580000e68ed86cf275300f61c775a2d",
+      "CAS-064": "843c126e7df17bdbd41fc627f3228b67500361c990bfa74a141dfc2b6e173d18",
+      "CAS-065": "461461ffd3f0f61da78e097d2d03165084e92b6b581c3a31fbabf69580e3f8bd",
+      "CAS-066": "ad48d9ba3bef47b32233f7335cb9425672f70d0a0b61b41411204c1fa8618390",
+      "CAS-067": "5bcd15d479c16ae77ba88564924a06b0ca1634e57c1153a6924ade0c03ec25b3",
+      "CAS-068": "51a6eef99f5270ef1916234c769130cdf6132895035206fd7fd5fd7d599cb7aa",
+      "CAS-069": "ef669e765dc3fe6255bea5691ce64937074d7621baa24d514d0599cb603811e7",
+      "CAS-070": "4b8f3bf021d6eb55df642edbcbdbcc7f8876d1a179645b5e44f72be064e063d3",
+      "CAS-071": "c2b68892d3a8ea8f9af8e034d690432fdb8f331744b5624c5d0d439a95dc4704",
+      "CAS-072": "cd8b98673971c871f7fdeed6767a6e9a3da2607ac32e49f5f10ceddc850356e0",
+      "CAS-073": "2cc381bac9797195ac3caf32b58a6f4614a91fe096c8dc07c65ac4481d9d04ce",
+      "CAS-074": "f6d61671d4c1d1248f1bf4622c2feb6b9d8cb666021834b8ace62bd2628c0601",
+      "CAS-075": "2af3065279749d809a4cf440127d20c24f48d75c4d848e3f320ef7b711d6afbe",
+      "CAS-076": "4f073372a32fd0797fe787ed7eb15589ea06fdd57fbeae0e6c78ce8993b0c9b7",
+      "CAS-077": "aaa42ee66fcd316d0e1085f7aa7968ee97e023b038445242b9319a372cb6374b",
+      "CAS-078": "0f25218d1b11d6e6466f6f569f63807a2d01d84dabd007df482862493b318156",
+      "CAS-079": "1744e9bebfbc23f1c1fa8373c5e2a35916ecd82f2218454a787ad9b8d688f98b",
+      "CAS-080": "53fbec97ed3a57c680b4d6df50a8366fcab40189bcb26a47b2fe295d77a988c9",
+      "CAS-081": "165f0c0c68fce25c869fb8b1015cc136a7cba9758546f6d012667a94fb231d66",
+      "CAS-082": "e0c26e703a2ab26cd703a1883ae442481cbb36b869a47cf41225f03183d6be31",
+      "CAS-083": "c2a8c0912823553910584a728f12ff95bbe9dfbd93ba33b7ec40150c5c15d654",
+      "CAS-084": "7a15e76a858dcb6f97f16546824c4a946a89cf8de777493cada38a2ab42a1f16",
+      "CAS-085": "f12981926f590a2bb95e489adf0b62f6a8cba7c49847e4b0cf115662140bf6d9",
+      "CAS-086": "bcbceec0c1ec9ad4e29d1c34908496f890f5122eb68e8abe6ae381d8062f1b28",
+      "CAS-087": "0ffa7f30f455b4b3f6a5fb46ab8ba64ccaa256817d62463104ba68a7a3c56dd8",
+      "CAS-088": "f75a08312c20862be4fcdfb4477ff902d462d2f167f1e63c1783bbc7d155be60",
+      "CAS-089": "bf4be8b2cd0709112cf4196562debecbd0133a362ba4070764310926f11bba8e",
+      "CAS-090": "ae33a376786b47ce330ada652bace0e48c76d1ad1288065047af23343cae4312",
+      "CAS-091": "f7ad913e9b11c78d21b7a9a50d3d02e8d07ab67639edccacaf783b2cf1f25017",
+      "CAS-092": "3e5642e278affb14ca9ed8067b28761233820cadbb9d83406509f69943c291b6",
+      "CAS-093": "8b173050d8d2912d02b7e25979b9e32deaff1eb91acf92515d3dfa3497b9d60d",
+      "CAS-094": "a70e0f35f72f05517370819a08eb71b825a9298403c633bed280d839d46d16d4",
+      "CAS-095": "4e6f201d06bd9c97f19b34cb330b6d493adbc11a0299623a216701f5d87c9a0f",
+      "CAS-096": "ba91e256c297e73e1ef640f47fa55708f2120cef9c6a6a09215713c7c523600f",
+      "CAS-097": "47ba7ab0127ca5d7fbdf75b8da1627e922a6c8840848657b7c4afeed6274ba70",
+      "CAS-098": "7c6c11c1e1c92ba2878bf82d8fe84d67632346c11d577bb67f31bad41121d887",
+      "CAS-099": "24c4f97902b981f9969ce2de4d8d85bba26ddda1f34f9d8f3c962c801512a508",
+      "CAS-100": "1aa27c175f54c995d61813cd56eb60ff0a71cd24389c4e687cb3ff601a340479",
+      "CAS-101": "dc24620d816eb1b3f6c1874c209e2e05f4208c1b1df991623048fd8cf2c5c72f",
+      "CAS-102": "e2995c34cf0e504a806160bad34be587690074c9074364733d7c1bc7d99df40b",
+      "CAS-103": "e4e3ef84229d89fde10ff07afe6fb844d71a8eceaa39e58b696951c2c4d593f8",
+      "CAS-104": "ff3000fa76f7c01a33c1655d514645c2a9697278c1a059b832e6269ad8f73fb3",
+      "CAS-105": "fc25d8ffaf28fd31d897f2351165e42764d13389e05871c438f824eb46d2075a",
+      "CAS-106": "06dcd5f37efdc7d65ae40c1135f8b3d13185ada002dc51531ae38f6ec9f4377d",
+      "CAS-107": "ed2d4639196f5930df9535ee04cd11a1c3bc66b5cfb175644fdc15071c487367",
+      "CAS-108": "0aad3c60331c1bde94f6b7f33af7a9a9a6248ae6fae7ef3ca00b957abe3b8af6",
+      "CAS-109": "0988d2f4c82a4e70576965dabf452c0b17bcd081c38a93b1f01ea25ab00cc551",
+      "CAS-110": "c1c8d5d98a2ba765c3ce54276bc0882db4efbea6267cedf35fc6df2c3cf7be9e",
+      "CAS-111": "9c1e8c41e6c426c7098ffca9aff385de839a0dd282a986394329364a3d86451f",
+      "CAS-112": "94c905e5dec647a898cecc39b9f4fadcca670dfd502e54dd71490a7c627229f0",
+      "CAS-113": "605ae9ad1f20166baba8c389c6dc61ab17ac6c284e1d7496655ae77b2503dd51",
+      "CAS-114": "c4679e486970da068696cc31183902422bafebcc94e72e338810a8193bcee2c1",
+      "CAS-115": "a6e47703501cacd10e4c6c06e568017ad8385425a26c9ed6fa358b6ac4b38b40",
+      "CAS-116": "5c1c47eaf70e27e2bf06d56e0d4909697d109d2f43eefa0289f08970db822155",
+      "CAS-117": "5aef011459fe9b3ef3006419f65812758df30b17f55c4dcdde7de7f40713bd83",
+      "CAS-118": "cfb1f2b63fd7fbf85b8de51821dd0813736f821e0029ff1c2fd76c87050b25b8",
+      "CAS-119": "ebc8b9c31ee1d07e63434dfee10856fdf49e819d6c4692d1f348689ef7521c60",
+      "CAS-120": "dcd02c20ada76b46937e62a357060605b4aa995900337e13e5f4f940ffef41e1",
+      "CAS-121": "94613cb01cb943d7fd609e22fbfb6af0a5f2731816a03b7ab8817cc7fefd21cc",
+      "CAS-122": "e45062824886a3dd7b33f698da63e0ceba6e303c1af9ddcdb1f7cca563e5ef05",
+      "CAS-123": "d26f42005867b97e63a22f257feb49279cf3780439c24e19780d59f1ec413f85",
+      "CAS-124": "366722d3a3436b41ae72f11152e43528b6b1212a0f2bac86d0995d88f38b33ba",
+      "CAS-125": "4885b9b602b8e821d954ad4307fa44dd4507c8c4a236f3eb694b67971f5b59d9",
+      "CAS-126": "0ad93c5be5c92eb38a35204817f8b2b45b27bccf9b1920323485ca4d9932d2a1",
+      "CAS-127": "4180a0e1a8706d89c67ac46cbe3f19bca5cf56939956acf8442d602e2068057b",
+      "CAS-128": "e100c65eeab3d9e9fb2ddeeed4f691d58ee3cc771c76e615293dfb7b146dc18e",
+      "CAS-129": "ba58cb130737ce68c2ef9c7e8555ef8fb49dfe6c7071e83db1b2bc046a615063",
+      "CAS-130": "adbb320511e08dd8910d537780b98cede97b8363a635a434dad705d0cea03345",
+      "CAS-131": "8b105c2464bfa723d77efa9486f46c276711a1efa19fd88b149beb8238bbc3c5",
+      "CAS-132": "404bf551002f406b6d310c9ca3b4cbbb80997b3d8ac2668976e1dae9ca395567",
+      "CAS-133": "689b4c9073a8dbba0ebabfa014a95db93ad602e39d5e04d8cd7ed704b97fe779",
+      "CAS-134": "a7549c9e8cf6c2701d8d98a3ec68fabfb5bf0486463bda4a5b2f462a87b904a5",
+      "CAS-135": "d2a17139730d86f095f8ab93b28025ae05e8e63aad1806321c86f616eacd7d5e",
+      "CAS-136": "7c9bc08496420429ceff22f2a79b32822aad45f280bc63a0a3ff5f3d2348a88a",
+      "CAS-137": "328c516c2bf93757499456d1b6baad72c118bea7a44fb656b02685cc9671aeb4",
+      "CAS-138": "424eebe3589fee83a3ef6985bd3998f8c84d1fa2c39bdd0c7edb3c6f653f83fd",
+      "CAS-139": "efdea8a89f551f655b694969ba84501d6296aa42d6a6c707c1e36288fcde2328",
+      "CAS-140": "16100c0a743abe77372f58c6ff6d039f9307ecc359b2b13d4731d5d881d9674b",
+      "CAS-141": "ed32227c32a6f95b1ac1798b2d332ee2f1d3de3d0930b4df3afc18795450c0f6",
+      "CAS-142": "006ccd1304c0c245421b327d6ba9c1990ede3d76d7b67d8b0411df2399b0bb3a",
+      "CAS-143": "09808651f895093ec659d737594b3fcb99a6e0fa90b4d136517206342be4f55a",
+      "CAS-144": "81ec0735081fa15edb6214413bf2c29104d4faa3ec25b609a6c451a2be605ed6",
+      "CAS-145": "1ce6308590effd41eb00cb402c2731a827b2e2725554647d167022e20ea3b4ba",
+      "CAS-146": "ec83f0cc00b17aa8dccfba61c24efaa33b2a9b0e3ef5a63397980d15bbfb0e85",
+      "CAS-147": "063bb7c792b55cf13378c01191dee31199e0d6a7c33e88eea253e56c08446c80",
+      "CAS-148": "44a66f33a771ab635f667e52d1dbc2968e059ce3571890c82b167a9ca10ab5e9",
+      "CAS-149": "da2e88cc63b03d1547f00448a39d9edc6afda5998a3686ba44ddfce69c9cc655",
+      "CAS-150": "9868387890fe1cb6240ce7dbcfc3b31808692bc95d930b62be3dfdbf332e86f3",
+      "CAS-151": "6532214b5d0208eeade17ec5fdf5a6420f4f2f82a665b33d706667a7813d82da",
+      "CAS-152": "a2a426fcf9f75918ae1c4179bfefb53c6fb3628507c598686be936e69595cd77",
+      "CAS-153": "f6713a941f1a59fad405ae2e5f10ce455c674344e47e486f5eb3ad7a6e16eae8",
+      "CAS-154": "5f569a0e6d0b0ac138f5f789f48e9066c53d0cfe2f5bfa06176abb295c42f2c8",
+      "CAS-155": "2992f94620546a67c545a906e9cf6bf2fd5958750686124a0b1b106da69e3506",
+      "CAS-156": "d47869647051f0f3472f4cbedc45abcc0fd562480e0841c5007f071369683850",
+      "CAS-157": "9073add720e42370abc9e5e39b6b06471460f6413b5b39f41660d2365a2e4fa6",
+      "CAS-158": "d18132b183e32211d789e460141dce49688ee1301f329978985a7d525eb9d4cd",
+      "CAS-159": "1f9e7d2257b2a0da8c552826fbf05b560222a6392b812c7e5a94b37535cef6c7",
+      "CAS-160": "247474dd289399478f74be0445cffe8650cbd95a42dac631e1dcba9867e5ef55",
+      "CAS-161": "42b916faf3bebe556f88cccc561ce6f58954e25bfc4190627090ff11cdcbfc6d",
+      "CAS-162": "57e121d8c379deb62c4d00d63768abfa73a9b8bc6bbb3f606979914d542a43d0",
+      "CAS-163": "58d487b606928b9b9194c6696a85a8170f395b4d6c500513f56da07e7972c5e9",
+      "CAS-164": "1c7b182a4fbe8718b292b599ea8eab40f261f0ce2ab2309ba26bd7b09fecd9c6",
+      "CAS-165": "132d52a306be0b93a2f2645ad0735980583b20fb7345171cd0192b04d1d2996f",
+      "CAS-166": "0bdac20bafa8173f15e7f93a8c9a4f41ad4f3e0830de1117cdea95cc0627f6b1",
+      "CAS-167": "84ecfb04555169cd65ae0b46e6f1ba2c76044a39f764e29b7df630c42076bc8b",
+      "CAS-168": "02b53f8b2489d6a647b936f42daef373dc504d7abcb29195581b6a3bc2dfb5f8",
+      "CAS-169": "64006d9cfe1607c762f47c185c2fdbb3bbac1185ab78c6260eb8e28241628353",
+      "CAS-170": "22dcbf3dcf14d54142de9fece1e876669ade2191e921039306f0a9ba5d92d0ac",
+      "CAS-171": "2a5ef5b4ac397d9d1ba48bed3a3eb5b3e4fb754846d115bca492b0e7597962f8",
+      "CAS-172": "d0c760fb600989aac1cac80c34b11076d57fbe8f3ee24bca196e0915a4b2d8ca",
+      "CAS-173": "0b6c2e7b67328d3a7d0857bb2b71c0a34e0699669b22dbd58b4ec2b1a9bc3757",
+      "CAS-174": "5cca5d11f0b55316e215a97d7a258ced595780d8182d7dbd9a4baabaa42039ee",
+      "CAS-175": "22ea41fa92faf9586167fcfe375938f471655939392da59eef611a3fc5c5e41a",
+      "CAS-176": "9db082641f49d39bba9b4890d828d54fd95d6febbadd7b18b24a106b7bffe42f",
+      "CAS-177": "9dfb5bf5fbfa6dccd17305fb9795fc1e9cee77e0b8aa1c4a0a2d70059589a445",
+      "CAS-178": "9569bcc08b3015231ad8067e2dbd4658e03c84fc7521e1d8b85f0b9bf66563d9",
+      "CAS-179": "4a6490508dbd56076ccb5c80a6d2c279ffb9a1b6bb13c73a8996f59d37f80907",
+      "CAS-180": "59145d55b11e7e20626ba25c9f904089cbcf15a235906c8f01a752f651582486",
+      "CAS-181": "b7cdd4d80e98381e71196ac40e47891cdfa255448f6588d462b8d4d8b2cb2a63",
+      "CAS-182": "624fde8902f72d9d22e114942b042ded23886f09b997cb7cac19e999976d718e",
+      "CAS-183": "4b4d4c2d33908f26a47439d4832d9299a7b9288663097cd66cf774c1d502cd17",
+      "CAS-184": "5b28be00c2398fb62061da9d50fec2ad2c1d6a623fdb61f35fc1fad664c3f02d",
+      "CAS-185": "b8af79a227adc3cfd9c45d91d67ee6443f3db5f29b83c3a3523be2c58e04e688",
+      "CAS-186": "46b39b75655c1391396bdac3f8c8f1a1d6d6102735287752d8664a40df06f6a8",
+      "CAS-187": "3471860992b63ee9a0c6612ab6c1fcd577e3109154c8f76bfbe6e24e51a9b620",
+      "CAS-188": "eab1ec52eb4834d7763252ad1f796f1b25bb8a687139223ce6d087a011044cd1",
+      "CAS-189": "720ac7ede438a85850d9e7ecab1b0c4e0e1f208c6df75162f8803118518d7bef",
+      "CAS-190": "6ea1c306c48043213a1a189808b877b5cc8c11f365a729cd36ce08d8465bd456",
+      "CAS-191": "b354d8efcb4c0852d3298b2c93d717040dccfe2a4636a4014a3604eae43692c9",
+      "CAS-192": "a799176c51a59697c055f48233d54457e9e07f7a8128d690756cb03350fdbd96"
+    }
+  },
+  "comptes": {
+    "extraction": 1,
+    "reponses": 3,
+    "modele": 1
+  },
+  "phrases": [
+    {
+      "id": "PHR-001",
+      "phrase": "Un produit MAR-0100 « Marteau 500 g », catégorie Outillage, vendu à la pièce, acheté 8,00 € et vendu 15,00 €, avec F-02 comme fournisseur habituel, est accepté même s'il n'a jamais été acheté ni commandé.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-001",
+        "RG-002",
+        "Q-013"
+      ]
+    },
+    {
+      "id": "PHR-002",
+      "phrase": "Une seconde fiche produit portant la référence VIS-0440, déjà prise, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-015"
+      ]
+    },
+    {
+      "id": "PHR-003",
+      "phrase": "Un produit MAR-0101 sans désignation est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-004",
+      "phrase": "Un produit MAR-0102 sans catégorie est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-005",
+      "phrase": "Un produit MAR-0103 sans unité de vente est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-006",
+      "phrase": "Un produit de catégorie « Jardinage », que personne n'avait encore employée, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-039"
+      ]
+    },
+    {
+      "id": "PHR-007",
+      "phrase": "Un produit dont la référence compte 20 caractères est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-008",
+      "phrase": "Un produit dont la référence compte 21 caractères est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-009",
+      "phrase": "Un produit sans prix d'achat est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-002",
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-010",
+      "phrase": "Un produit sans prix de vente est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-002",
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-011",
+      "phrase": "Un produit dont le prix de vente est de 0,00 € est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-012",
+      "phrase": "Un produit dont le prix de vente est de -0,01 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-013",
+      "phrase": "Un produit dont le prix d'achat est de -2,00 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-014",
+      "phrase": "Un produit dont le seuil d'alerte est de 0 est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-015",
+      "phrase": "Un produit dont le seuil d'alerte est de -1 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-016",
+      "phrase": "Un produit dont le taux de TVA est de 0 % est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-017",
+      "phrase": "Un produit dont le taux de TVA est de -5,5 % est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-018",
+      "phrase": "Deux produits de la même catégorie, l'un à 20 % de TVA et l'autre à 10 %, sont acceptés.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-060"
+      ]
+    },
+    {
+      "id": "PHR-019",
+      "phrase": "Un nouveau produit saisi sans quantité, sans seuil et sans taux de TVA est accepté, avec un stock de 0, un seuil de 0 et une TVA à 20 %.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-061"
+      ]
+    },
+    {
+      "id": "PHR-020",
+      "phrase": "Un produit sans fournisseur habituel est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-005",
+        "Q-012"
+      ]
+    },
+    {
+      "id": "PHR-021",
+      "phrase": "Un produit avec deux fournisseurs habituels, F-01 et F-03, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-005"
+      ]
+    },
+    {
+      "id": "PHR-022",
+      "phrase": "Deux produits différents qui ont tous les deux F-03 comme fournisseur habituel sont acceptés.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-012"
+      ]
+    },
+    {
+      "id": "PHR-023",
+      "phrase": "Corriger la faute « Perceuze » en « Perceuse » dans la désignation d'un produit déjà facturé est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-020",
+        "Q-046"
+      ]
+    },
+    {
+      "id": "PHR-024",
+      "phrase": "Réemployer la fiche VIS-0440, déjà vendue, pour y décrire un pot de peinture est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-046"
+      ]
+    },
+    {
+      "id": "PHR-025",
+      "phrase": "Après l'inventaire, écrire 118 boîtes à la place de 120 pour un produit, sans achat ni vente, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-021",
+        "Q-019"
+      ]
+    },
+    {
+      "id": "PHR-026",
+      "phrase": "À l'inventaire, écrire un stock de 0 pour un produit introuvable est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-003",
+        "RG-021"
+      ]
+    },
+    {
+      "id": "PHR-027",
+      "phrase": "À l'inventaire, écrire un stock de -1 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-003",
+        "Q-002"
+      ]
+    },
+    {
+      "id": "PHR-028",
+      "phrase": "Un stock de 12,5 mètres de câble est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-027"
+      ]
+    },
+    {
+      "id": "PHR-029",
+      "phrase": "Tenir pour la perceuse PER-0750 deux quantités en stock séparées, 4 en réserve et 3 au magasin, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-030"
+      ]
+    },
+    {
+      "id": "PHR-030",
+      "phrase": "Un produit avec un stock de 29 et un seuil de 30 figure, avec son fournisseur, dans la liste des produits à commander : c'est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-004",
+        "RG-027",
+        "Q-043"
+      ]
+    },
+    {
+      "id": "PHR-031",
+      "phrase": "Un produit avec un stock de 30 et un seuil de 30 figure dans la liste des produits à commander : c'est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-004",
+        "RG-027",
+        "Q-043"
+      ]
+    },
+    {
+      "id": "PHR-032",
+      "phrase": "Un fournisseur F-10 « Outils du Centre », avec un email et un téléphone mais sans délai de livraison, sans produit et sans bon d'achat, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-006",
+        "Q-012",
+        "Q-013",
+        "Q-047"
+      ]
+    },
+    {
+      "id": "PHR-033",
+      "phrase": "Un second fournisseur portant le code F-01, déjà pris, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-062"
+      ]
+    },
+    {
+      "id": "PHR-034",
+      "phrase": "Un fournisseur sans nom est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-006",
+        "Q-062"
+      ]
+    },
+    {
+      "id": "PHR-035",
+      "phrase": "Un fournisseur sans email est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-006",
+        "Q-062"
+      ]
+    },
+    {
+      "id": "PHR-036",
+      "phrase": "Un fournisseur sans téléphone est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-006",
+        "Q-062"
+      ]
+    },
+    {
+      "id": "PHR-037",
+      "phrase": "Un client particulier sans email et sans aucune commande est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-010",
+        "RG-024",
+        "Q-004",
+        "Q-013"
+      ]
+    },
+    {
+      "id": "PHR-038",
+      "phrase": "Une commande passée par C-0013, qui n'a pas d'email, est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-024",
+        "Q-004"
+      ]
+    },
+    {
+      "id": "PHR-039",
+      "phrase": "Un second client portant le code C-0012, déjà pris, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-040",
+      "phrase": "Un client sans nom est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-010",
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-041",
+      "phrase": "Un client sans adresse est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-010",
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-042",
+      "phrase": "Un client sans code postal est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-043",
+      "phrase": "Un client sans ville est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-044",
+      "phrase": "Un client sans téléphone est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-010",
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-045",
+      "phrase": "Un client de type « Pro » est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-037"
+      ]
+    },
+    {
+      "id": "PHR-046",
+      "phrase": "Un client de type « Association » est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-037"
+      ]
+    },
+    {
+      "id": "PHR-047",
+      "phrase": "Un client sans type est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-064"
+      ]
+    },
+    {
+      "id": "PHR-048",
+      "phrase": "Un client avec deux adresses, celle du bureau et celle du chantier, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-038"
+      ]
+    },
+    {
+      "id": "PHR-049",
+      "phrase": "Un client créé sans préciser la date de création est accepté, avec la date du jour.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-064",
+        "Q-070"
+      ]
+    },
+    {
+      "id": "PHR-050",
+      "phrase": "Un bon d'achat BA-2026-0070 adressé à F-03, avec 60 colles à 2,95 € et 100 mètres de câble à 0,80 €, sans date de livraison souhaitée, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-007",
+        "Q-063"
+      ]
+    },
+    {
+      "id": "PHR-051",
+      "phrase": "Un bon d'achat sans fournisseur est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-007"
+      ]
+    },
+    {
+      "id": "PHR-052",
+      "phrase": "Un bon d'achat adressé à la fois à F-01 et à F-03 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-007"
+      ]
+    },
+    {
+      "id": "PHR-053",
+      "phrase": "Un bon d'achat sans aucun produit est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-007"
+      ]
+    },
+    {
+      "id": "PHR-054",
+      "phrase": "Un bon d'achat adressé à F-01 pour la colle COL-0310, dont le fournisseur habituel est F-03, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-005",
+        "RG-007",
+        "Q-011"
+      ]
+    },
+    {
+      "id": "PHR-055",
+      "phrase": "Un second bon d'achat adressé au même fournisseur F-03, pour la même colle, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-013"
+      ]
+    },
+    {
+      "id": "PHR-056",
+      "phrase": "Une seconde ligne de colle COL-0310 dans un bon d'achat qui en contient déjà une est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-032",
+        "Q-016"
+      ]
+    },
+    {
+      "id": "PHR-057",
+      "phrase": "Un bon d'achat de 0,01 mètre de câble est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-027",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-058",
+      "phrase": "Un bon d'achat de 0 colle est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-059",
+      "phrase": "Un bon d'achat de -3 colles est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-060",
+      "phrase": "Un bon d'achat avec une colle à 0,00 € est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-061",
+      "phrase": "Un bon d'achat avec une colle à -2,95 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-062",
+      "phrase": "Sur un bon d'achat en cours, corriger le prix de la colle de 2,95 € à 3,10 €, sans changer la fiche du produit, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-044",
+        "Q-068"
+      ]
+    },
+    {
+      "id": "PHR-063",
+      "phrase": "Sur un bon d'achat reçu, corriger le prix de la colle de 2,95 € à 3,10 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "RG-044",
+        "Q-021",
+        "Q-068"
+      ]
+    },
+    {
+      "id": "PHR-064",
+      "phrase": "Sur un bon d'achat reçu, passer la quantité de colles de 60 à 50 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-065",
+      "phrase": "Ajouter un marteau à un bon d'achat déjà reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-066",
+      "phrase": "Retirer la colle d'un bon d'achat déjà reçu, qui contient aussi du câble, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-067",
+      "phrase": "Un bon d'achat à l'état « expédié » est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-008"
+      ]
+    },
+    {
+      "id": "PHR-068",
+      "phrase": "Un bon d'achat à l'état « partiellement reçu », avec 50 colles arrivées sur 60, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-008",
+        "RG-026",
+        "Q-007"
+      ]
+    },
+    {
+      "id": "PHR-069",
+      "phrase": "Passer à « reçu » un bon d'achat en cours de 60 colles, avec sa date de réception, est accepté : le stock passe de 4 à 64.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-009",
+        "RG-034",
+        "RG-042",
+        "Q-018"
+      ]
+    },
+    {
+      "id": "PHR-070",
+      "phrase": "Un bon de 60 colles encore en cours a déjà fait passer le stock de 4 à 64 : c'est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-009"
+      ]
+    },
+    {
+      "id": "PHR-071",
+      "phrase": "Sur un bon en cours de 60 colles dont 50 sont arrivées, ramener la quantité à 50 puis passer le bon à « reçu » est accepté : le stock passe de 4 à 54.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-009",
+        "RG-026",
+        "Q-066"
+      ]
+    },
+    {
+      "id": "PHR-072",
+      "phrase": "Sur un bon en cours de colle et de câble, retirer le câble qui n'est pas arrivé est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-026",
+        "Q-066"
+      ]
+    },
+    {
+      "id": "PHR-073",
+      "phrase": "Retirer d'un bon d'achat en cours son seul produit, et garder le bon vide, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-007"
+      ]
+    },
+    {
+      "id": "PHR-074",
+      "phrase": "Recevoir une seconde fois un bon d'achat déjà reçu, et ajouter encore 60 colles au stock, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-026",
+        "RG-034",
+        "Q-007"
+      ]
+    },
+    {
+      "id": "PHR-075",
+      "phrase": "Annuler un bon d'achat en cours est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ]
+    },
+    {
+      "id": "PHR-076",
+      "phrase": "Annuler un bon d'achat déjà reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ]
+    },
+    {
+      "id": "PHR-077",
+      "phrase": "Remettre « en cours » un bon d'achat reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ]
+    },
+    {
+      "id": "PHR-078",
+      "phrase": "Remettre « en cours » un bon d'achat annulé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ]
+    },
+    {
+      "id": "PHR-079",
+      "phrase": "Passer à « reçu » un bon d'achat annulé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ]
+    },
+    {
+      "id": "PHR-080",
+      "phrase": "Passer un bon d'achat à « reçu » sans date de réception est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-042",
+        "Q-063"
+      ]
+    },
+    {
+      "id": "PHR-081",
+      "phrase": "Un bon d'achat en cours qui porte une date de réception est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-042",
+        "Q-063"
+      ]
+    },
+    {
+      "id": "PHR-082",
+      "phrase": "Un bon d'achat annulé qui porte une date de réception est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-042",
+        "Q-063"
+      ]
+    },
+    {
+      "id": "PHR-083",
+      "phrase": "Un bon d'achat du 03/11/2026 reçu le 03/11/2026 est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ]
+    },
+    {
+      "id": "PHR-084",
+      "phrase": "Un bon d'achat du 03/11/2026 reçu le 02/11/2026 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ]
+    },
+    {
+      "id": "PHR-085",
+      "phrase": "La liste des achats en cours montre un bon en cours avec son numéro, sa date, son fournisseur, ses produits et leurs quantités : c'est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-029",
+        "Q-036"
+      ]
+    },
+    {
+      "id": "PHR-086",
+      "phrase": "La liste des achats en cours montre un bon déjà reçu : c'est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-029"
+      ]
+    },
+    {
+      "id": "PHR-087",
+      "phrase": "Une commande de C-0012 avec un seul produit, 10 boîtes de vis, saisie sans date, sans statut et sans remise, est acceptée : elle prend la date du jour, le statut « en préparation » et une remise de 0 %.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-011",
+        "RG-013",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-088",
+      "phrase": "Une commande sans client est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-011"
+      ]
+    },
+    {
+      "id": "PHR-089",
+      "phrase": "Une commande passée ensemble par C-0012 et C-0013 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-011"
+      ]
+    },
+    {
+      "id": "PHR-090",
+      "phrase": "Une commande sans aucun produit est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-011"
+      ]
+    },
+    {
+      "id": "PHR-091",
+      "phrase": "Retirer d'une commande en préparation son seul produit, et garder la commande vide, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-011"
+      ]
+    },
+    {
+      "id": "PHR-092",
+      "phrase": "Une seconde commande du même client C-0012, pour le même produit, est acceptée, et les deux se retrouvent à partir du client avec leur date, leur statut et leurs quantités.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-028",
+        "Q-013",
+        "Q-036"
+      ]
+    },
+    {
+      "id": "PHR-093",
+      "phrase": "Une seconde ligne de 5 boîtes de vis VIS-0440 dans une commande qui en contient déjà 10 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-032",
+        "Q-016"
+      ]
+    },
+    {
+      "id": "PHR-094",
+      "phrase": "Dans une commande en préparation, passer la quantité de boîtes de vis de 10 à 15 est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-032",
+        "RG-041",
+        "Q-016"
+      ]
+    },
+    {
+      "id": "PHR-095",
+      "phrase": "Une commande de 12,5 mètres de câble est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-012",
+        "Q-027"
+      ]
+    },
+    {
+      "id": "PHR-096",
+      "phrase": "Une commande de 0 boîte de vis est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-097",
+      "phrase": "Une commande de -3 boîtes de vis est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-098",
+      "phrase": "Un produit ajouté à une commande sans quantité est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-012",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-099",
+      "phrase": "Une remise de 10 % sur une commande est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-013",
+        "Q-001"
+      ]
+    },
+    {
+      "id": "PHR-100",
+      "phrase": "Une remise de 10,01 % sur une commande est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-013",
+        "Q-001"
+      ]
+    },
+    {
+      "id": "PHR-101",
+      "phrase": "Une remise de -1 % sur une commande est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ]
+    },
+    {
+      "id": "PHR-102",
+      "phrase": "Une commande avec 5 % de remise sur les vis et 10 % sur la perceuse est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-013"
+      ]
+    },
+    {
+      "id": "PHR-103",
+      "phrase": "Ajouter à une commande des vis à 6,90 €, le prix de leur fiche ce jour-là, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-012",
+        "RG-043",
+        "Q-020",
+        "Q-067"
+      ]
+    },
+    {
+      "id": "PHR-104",
+      "phrase": "Ajouter à une commande des vis à 5,00 € alors que leur fiche indique 6,90 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-043",
+        "Q-067"
+      ]
+    },
+    {
+      "id": "PHR-105",
+      "phrase": "Ajouter à une commande une perceuse offerte à 0,00 € alors que sa fiche indique 89,00 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "RG-043",
+        "Q-067"
+      ]
+    },
+    {
+      "id": "PHR-106",
+      "phrase": "Ajouter à une commande un produit à 0,00 € dont la fiche indique aussi 0,00 € est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-067"
+      ]
+    },
+    {
+      "id": "PHR-107",
+      "phrase": "Ajouter à une commande un produit à 10 % de TVA alors que sa fiche indique 20 % est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-043",
+        "Q-022"
+      ]
+    },
+    {
+      "id": "PHR-108",
+      "phrase": "Passer le prix des vis de 6,90 € à 7,20 € sur la fiche du produit est accepté, et la commande en préparation qui en contient les garde à 6,90 €.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-022",
+        "Q-020"
+      ]
+    },
+    {
+      "id": "PHR-109",
+      "phrase": "Dans une commande en préparation où les vis sont à 6,90 €, remplacer ce prix par 7,20 € parce que la fiche a augmenté est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-022",
+        "RG-043",
+        "Q-067"
+      ]
+    },
+    {
+      "id": "PHR-110",
+      "phrase": "Un marteau passé hier de 15,00 € à 16,00 € et ajouté aujourd'hui à 16,00 € dans une commande de la semaine dernière, encore en préparation, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-022",
+        "RG-043",
+        "Q-067"
+      ]
+    },
+    {
+      "id": "PHR-111",
+      "phrase": "Passer le taux de TVA d'un produit de 20 % à 10 % sur sa fiche est accepté, et les commandes qui le contiennent déjà gardent 20 %.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-043",
+        "Q-022"
+      ]
+    },
+    {
+      "id": "PHR-112",
+      "phrase": "Une commande au statut « SAISIE » est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-014",
+        "Q-030"
+      ]
+    },
+    {
+      "id": "PHR-113",
+      "phrase": "Livrer une commande en préparation, avec le numéro BL-2026-0150 et une date de livraison, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-016",
+        "RG-033",
+        "RG-038",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-114",
+      "phrase": "Annuler une commande en préparation est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-115",
+      "phrase": "Annuler une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-015",
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-116",
+      "phrase": "Annuler une commande facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-117",
+      "phrase": "Passer une commande directement de « en préparation » à « facturée » est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-018",
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-118",
+      "phrase": "Remettre « en préparation » une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-119",
+      "phrase": "Remettre « livrée » une commande facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-120",
+      "phrase": "Remettre « en préparation » une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-121",
+      "phrase": "Livrer une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ]
+    },
+    {
+      "id": "PHR-122",
+      "phrase": "Livrer une commande de 7 perceuses quand il en reste 7 est accepté : le stock passe à 0.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-003",
+        "RG-017"
+      ]
+    },
+    {
+      "id": "PHR-123",
+      "phrase": "Livrer une commande de 8 perceuses quand il en reste 7 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-003",
+        "RG-017"
+      ]
+    },
+    {
+      "id": "PHR-124",
+      "phrase": "Deux commandes en préparation d'une perceuse chacune, alors qu'il n'en reste qu'une, sont acceptées et le stock reste à 1.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-017",
+        "Q-031"
+      ]
+    },
+    {
+      "id": "PHR-125",
+      "phrase": "Livrer la seconde de deux commandes d'une perceuse, quand la première livrée a pris la dernière, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-017",
+        "Q-031"
+      ]
+    },
+    {
+      "id": "PHR-126",
+      "phrase": "Livrer 30 mètres de câble sur les 50 commandés, et garder les 20 autres pour jeudi, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-016",
+        "RG-026",
+        "Q-006"
+      ]
+    },
+    {
+      "id": "PHR-127",
+      "phrase": "Une commande avec deux bons de livraison, BL-2026-0151 et BL-2026-0152, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-016",
+        "Q-006"
+      ]
+    },
+    {
+      "id": "PHR-128",
+      "phrase": "Un même bon de livraison BL-2026-0143 pour deux commandes de C-0012 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-016",
+        "RG-045",
+        "Q-048"
+      ]
+    },
+    {
+      "id": "PHR-129",
+      "phrase": "Livrer une commande sans numéro de bon de livraison est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-130",
+      "phrase": "Livrer une commande sans date de livraison est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-131",
+      "phrase": "Une commande en préparation qui porte déjà un numéro de bon de livraison est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-132",
+      "phrase": "Une commande annulée qui porte une date de livraison est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-133",
+      "phrase": "Une commande du 02/11/2026 livrée le 02/11/2026 est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ]
+    },
+    {
+      "id": "PHR-134",
+      "phrase": "Une commande du 02/11/2026 livrée le 01/11/2026 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ]
+    },
+    {
+      "id": "PHR-135",
+      "phrase": "Passer de 10 à 12 boîtes de vis dans une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-136",
+      "phrase": "Ajouter un marteau à une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-137",
+      "phrase": "Retirer les vis d'une commande livrée, qui contient aussi du câble, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-138",
+      "phrase": "Passer la remise de 0 % à 5 % sur une commande en préparation est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-013",
+        "RG-041"
+      ]
+    },
+    {
+      "id": "PHR-139",
+      "phrase": "Passer la remise de 0 % à 5 % sur une commande livrée mais pas encore facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ]
+    },
+    {
+      "id": "PHR-140",
+      "phrase": "Facturer le 05/11/2026 une commande livrée le même jour, avec le numéro FA-2026-0150, une échéance au 05/12/2026 et le nom et l'adresse du client, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-018",
+        "RG-019",
+        "RG-036",
+        "RG-038",
+        "Q-003"
+      ]
+    },
+    {
+      "id": "PHR-141",
+      "phrase": "Une facture du 05/11/2026 pour une commande livrée le 06/11/2026 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ]
+    },
+    {
+      "id": "PHR-142",
+      "phrase": "Une facture du 05/11/2026 avec une échéance au 20/12/2026, soit 45 jours, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-019",
+        "Q-003"
+      ]
+    },
+    {
+      "id": "PHR-143",
+      "phrase": "Une commande livrée et pas encore facturée est acceptée, sans aucune donnée de facture.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-018",
+        "RG-038",
+        "Q-014"
+      ]
+    },
+    {
+      "id": "PHR-144",
+      "phrase": "Une commande au statut « livrée » qui porte déjà un numéro de facture est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-145",
+      "phrase": "Facturer une commande sans numéro de facture est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-146",
+      "phrase": "Facturer une commande sans date de facture est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-147",
+      "phrase": "Facturer une commande sans échéance est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-148",
+      "phrase": "Facturer une commande sans nom facturé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-149",
+      "phrase": "Facturer une commande sans adresse facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-150",
+      "phrase": "Facturer une commande sans code postal facturé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-151",
+      "phrase": "Facturer une commande sans ville facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-152",
+      "phrase": "Une commande avec deux factures, FA-2026-0151 et FA-2026-0152, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-018",
+        "Q-014"
+      ]
+    },
+    {
+      "id": "PHR-153",
+      "phrase": "Une facture de fin de mois FA-2026-0139 pour trois commandes du même client est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-018",
+        "RG-045",
+        "Q-014"
+      ]
+    },
+    {
+      "id": "PHR-154",
+      "phrase": "Une facture avec un total HT de 184,20 €, tout à 20 % de TVA, et 5 % de remise donne un net de 174,99 €, une TVA de 35,00 € et un total de 209,99 € : c'est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-042",
+        "Q-049",
+        "Q-050"
+      ]
+    },
+    {
+      "id": "PHR-155",
+      "phrase": "Une commande avec un produit à 20 % de TVA et un autre à 10 %, et une remise de 5 %, est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-049"
+      ]
+    },
+    {
+      "id": "PHR-156",
+      "phrase": "Une ligne de 12,5 mètres de câble à 1,35 € affichée à 16,88 € est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-050"
+      ]
+    },
+    {
+      "id": "PHR-157",
+      "phrase": "Une ligne de 12,5 mètres de câble à 1,35 € affichée à 16,87 € est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-050"
+      ]
+    },
+    {
+      "id": "PHR-158",
+      "phrase": "Changer l'adresse sur la fiche d'un client déjà facturé est accepté, et sa facture garde l'ancienne adresse.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-020",
+        "Q-023",
+        "Q-024"
+      ]
+    },
+    {
+      "id": "PHR-159",
+      "phrase": "Remplacer l'adresse d'une facture émise par la nouvelle adresse du client qui a déménagé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-023"
+      ]
+    },
+    {
+      "id": "PHR-160",
+      "phrase": "Changer le nom facturé d'une facture émise le mois dernier est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-023"
+      ]
+    },
+    {
+      "id": "PHR-161",
+      "phrase": "Changer la date d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020"
+      ]
+    },
+    {
+      "id": "PHR-162",
+      "phrase": "Repousser de 15 jours l'échéance d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-019",
+        "RG-020",
+        "Q-051"
+      ]
+    },
+    {
+      "id": "PHR-163",
+      "phrase": "Changer la quantité de vis d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-041"
+      ]
+    },
+    {
+      "id": "PHR-164",
+      "phrase": "Passer le prix des vis de 6,90 € à 7,20 € sur une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-022"
+      ]
+    },
+    {
+      "id": "PHR-165",
+      "phrase": "Passer la TVA d'un produit de 20 % à 10 % sur une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-022"
+      ]
+    },
+    {
+      "id": "PHR-166",
+      "phrase": "Passer la remise de 5 % à 10 % sur une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-041"
+      ]
+    },
+    {
+      "id": "PHR-167",
+      "phrase": "Noter sur une facture qu'elle a été payée le 01/12/2026 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-030",
+        "Q-044"
+      ]
+    },
+    {
+      "id": "PHR-168",
+      "phrase": "Une commande numérotée CMD-2026-9999 est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-169",
+      "phrase": "Une commande numérotée CMD-2026-10000 est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-170",
+      "phrase": "Une commande numérotée CMD-2026-00157, avec cinq chiffres sans dépasser 9999, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-171",
+      "phrase": "Une commande numérotée CMD-2026-157, avec trois chiffres, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-172",
+      "phrase": "Une commande numérotée CMD-2026-100000, avec six chiffres, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-173",
+      "phrase": "Une commande numérotée 157 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-053"
+      ]
+    },
+    {
+      "id": "PHR-174",
+      "phrase": "Une commande sans numéro est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-175",
+      "phrase": "Un bon d'achat numéroté CMD-2026-0061 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-176",
+      "phrase": "Un bon de livraison numéroté FA-2026-0143 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-177",
+      "phrase": "Une facture numérotée BL-2026-0139 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ]
+    },
+    {
+      "id": "PHR-178",
+      "phrase": "Une seconde commande portant le numéro CMD-2026-0157, déjà pris, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-065"
+      ]
+    },
+    {
+      "id": "PHR-179",
+      "phrase": "Un second bon d'achat portant le numéro BA-2026-0061, déjà pris, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-063"
+      ]
+    },
+    {
+      "id": "PHR-180",
+      "phrase": "Redonner à une nouvelle commande le numéro d'une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "RG-046",
+        "Q-015"
+      ]
+    },
+    {
+      "id": "PHR-181",
+      "phrase": "Renommer en C-0500 le client C-0012, cité par une commande, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-182",
+      "phrase": "Renommer en F-30 le fournisseur F-03, à qui un bon d'achat est adressé, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-183",
+      "phrase": "Renommer en VIS-0441 le produit VIS-0440, cité par une commande, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-184",
+      "phrase": "Changer le numéro d'une commande déjà livrée et facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-185",
+      "phrase": "Changer le numéro d'un bon d'achat reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-186",
+      "phrase": "Changer le numéro du bon de livraison d'une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-187",
+      "phrase": "Changer le numéro d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-046",
+        "Q-071"
+      ]
+    },
+    {
+      "id": "PHR-188",
+      "phrase": "Supprimer le client C-0099, créé par erreur et sans commande, puis donner le code C-0099 à un nouveau client est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-046",
+        "Q-015",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-189",
+      "phrase": "Supprimer un client dont la seule commande est annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-023",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-190",
+      "phrase": "Supprimer un produit créé par erreur, jamais commandé ni acheté, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-191",
+      "phrase": "Supprimer un produit présent dans une commande est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-192",
+      "phrase": "Supprimer un produit présent seulement dans un bon d'achat est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-193",
+      "phrase": "Supprimer un fournisseur créé par erreur, sans produit ni bon d'achat, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-194",
+      "phrase": "Supprimer un fournisseur sans bon d'achat mais désigné comme fournisseur habituel d'un produit est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031"
+      ]
+    },
+    {
+      "id": "PHR-195",
+      "phrase": "Supprimer un fournisseur qui n'est le fournisseur habituel d'aucun produit mais à qui un bon d'achat est adressé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ]
+    },
+    {
+      "id": "PHR-196",
+      "phrase": "Supprimer une commande en préparation est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "Q-026"
+      ]
+    },
+    {
+      "id": "PHR-197",
+      "phrase": "Supprimer un bon d'achat en cours est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "Q-026"
+      ]
+    },
+    {
+      "id": "PHR-198",
+      "phrase": "Remplacer par des valeurs neutres le nom et les coordonnées d'un client particulier dont la dernière commande date de plus de 3 ans est accepté : sa fiche et ses commandes restent.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-039",
+        "Q-035"
+      ]
+    },
+    {
+      "id": "PHR-199",
+      "phrase": "Anonymiser pour ancienneté un client particulier créé il y a 5 ans mais qui a commandé il y a 2 ans est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-039",
+        "Q-035"
+      ]
+    },
+    {
+      "id": "PHR-200",
+      "phrase": "Anonymiser la fiche d'un client particulier créée il y a plus de 3 ans, sans aucune commande, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-039",
+        "Q-070"
+      ]
+    },
+    {
+      "id": "PHR-201",
+      "phrase": "Anonymiser pour ancienneté la fiche d'un client professionnel qui n'a rien commandé depuis 4 ans est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-039"
+      ]
+    },
+    {
+      "id": "PHR-202",
+      "phrase": "Anonymiser le nom et l'adresse d'une facture de 11 ans d'un client particulier est accepté : les montants et les numéros restent.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-020",
+        "RG-039",
+        "RG-040",
+        "Q-056",
+        "Q-069"
+      ]
+    },
+    {
+      "id": "PHR-203",
+      "phrase": "Anonymiser le nom et l'adresse d'une facture de 9 ans d'un client particulier, dont la fiche est déjà anonymisée, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-039",
+        "Q-056"
+      ]
+    },
+    {
+      "id": "PHR-204",
+      "phrase": "Anonymiser le nom et l'adresse d'une facture de 11 ans d'un client professionnel est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-039"
+      ]
+    },
+    {
+      "id": "PHR-205",
+      "phrase": "Supprimer une commande facturée il y a 11 ans est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "Q-069"
+      ]
+    }
+  ]
+}

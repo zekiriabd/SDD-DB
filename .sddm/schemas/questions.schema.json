@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Questionnaire",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "questions"
+  ],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "serie",
+          "sujet",
+          "question",
+          "bloquante",
+          "statut"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Q-[0-9]{3,}$"
+          },
+          "serie": {
+            "enum": [
+              "metier",
+              "technique"
+            ]
+          },
+          "sujet": {
+            "enum": [
+              "identification",
+              "cycle_de_vie",
+              "historisation",
+              "suppression",
+              "droits",
+              "donnees_personnelles",
+              "formats",
+              "synonymes",
+              "acces_simultanes",
+              "acteurs",
+              "restitutions",
+              "sous_types",
+              "valeurs_multiples",
+              "referentiels",
+              "reprise_existant",
+              "cle_primaire",
+              "nommage",
+              "transactions",
+              "tracabilite",
+              "volumes",
+              "moteur",
+              "version",
+              "exports",
+              "classement",
+              "schema",
+              "type_base",
+              "imbrication",
+              "recherche",
+              "cardinalite",
+              "contradiction",
+              "calcul",
+              "perimetre",
+              "autre"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "choix": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 4
+          },
+          "recommandation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raison": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bloquante": {
+            "type": "boolean"
+          },
+          "statut": {
+            "enum": [
+              "ouverte",
+              "repondue",
+              "non_applicable",
+              "hypothese",
+              "differee"
+            ]
+          },
+          "reponse": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "auteur": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "alerte": {
+            "type": "string",
+            "pattern": "^[A-Z]+(:(ENT|REL|ATT)-[0-9]{3,}){1,2}$"
+          },
+          "destinataire": {
+            "enum": [
+              "metier",
+              "technique",
+              "dba"
+            ]
+          },
+          "attend_de": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concerne": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(CPT|ATT|RG|SRC|ECR|LIE)-[0-9]{3,}$"
+            }
+          },
+          "depend_de": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^Q-[0-9]{3,}$"
+            }
+          },
+          "origine": {
+            "enum": [
+              "extraction",
+              "relecteur",
+              "alerte",
+              "sujet_obligatoire",
+              "utilisateur"
+            ]
+          },
+          "enjeu": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sans_effet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concernait": {
+            "description": "Éléments abandonnés depuis, sur lesquels portait la question.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "raison"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^(CPT|ATT|RG|SRC|ECR|LIE)-[0-9]{3,}$"
+                },
+                "raison": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "change": {
+            "description": "Ce que la réponse change dans le modèle : la question se pose alors à l'utilisateur, jamais en hypothèse.",
+            "enum": [
+              "structure",
+              "identifiant",
+              "cardinalite",
+              "historique",
+              "regle"
+            ]
+          },
+          "sources": {
+            "description": "Réservé aux hypothèses de l'outil : ce qui l'appuie ; [] dit qu'aucune source ne le dit. Reste après l'accord.",
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "statut": {
+                  "const": "repondue"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reponse",
+                "auteur",
+                "date"
+              ],
+              "properties": {
+                "reponse": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "auteur": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "date": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statut": {
+                  "const": "non_applicable"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "justification"
+              ],
+              "properties": {
+                "justification": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statut": {
+                  "const": "hypothese"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reponse"
+              ],
+              "properties": {
+                "reponse": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "statut": {
+                  "const": "differee"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "attend_de"
+              ],
+              "properties": {
+                "attend_de": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

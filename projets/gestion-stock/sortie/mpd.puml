@@ -1,0 +1,90 @@
+@startuml
+hide circle
+left to right direction
+entity "client" as client {
+  * id : bigint <<PK>>
+  --
+  * code_client : nvarchar(20) <<UK>>
+  * nom_du_client : nvarchar(100)
+  * type_de_client : nvarchar(20)
+  * adresse_du_client : nvarchar(200)
+  * code_postal_du_client : nvarchar(10)
+  * ville_du_client : nvarchar(100)
+  email_du_client : nvarchar(254)
+  * telephone_du_client : nvarchar(20)
+  * date_de_creation_du_client : date
+}
+entity "commande" as commande {
+  * id : bigint <<PK>>
+  --
+  * numero_de_commande : nvarchar(20) <<UK>>
+  * date_de_commande : date
+  * statut_de_la_commande : nvarchar(20)
+  * taux_de_remise : decimal(5,2)
+  numero_de_bon_de_livraison : nvarchar(20) <<UK>>
+  date_de_livraison : date
+  numero_de_facture : nvarchar(20) <<UK>>
+  date_de_facture : date
+  date_d_echeance : date
+  nom_facture : nvarchar(100)
+  adresse_facturee : nvarchar(200)
+  code_postal_facture : nvarchar(10)
+  ville_facturee : nvarchar(100)
+  * client_id : bigint <<FK>>
+}
+entity "fournisseur" as fournisseur {
+  * id : bigint <<PK>>
+  --
+  * code_fournisseur : nvarchar(20) <<UK>>
+  * nom_du_fournisseur : nvarchar(100)
+  * email_du_fournisseur : nvarchar(254)
+  * telephone_du_fournisseur : nvarchar(20)
+  delai_de_livraison_du_fournisseur : int
+}
+entity "bon_d_achat" as bon_d_achat {
+  * id : bigint <<PK>>
+  --
+  * numero_de_bon_d_achat : nvarchar(20) <<UK>>
+  * date_du_bon_d_achat : date
+  date_de_livraison_souhaitee : date
+  * etat_du_bon_d_achat : nvarchar(20)
+  date_de_reception : date
+  * fournisseur_id : bigint <<FK>>
+}
+entity "produit" as produit {
+  * id : bigint <<PK>>
+  --
+  * reference : nvarchar(20) <<UK>>
+  * designation : nvarchar(150)
+  * categorie : nvarchar(50)
+  * unite_de_vente : nvarchar(20)
+  * prix_d_achat_ht : decimal(10,2)
+  * prix_de_vente_ht : decimal(10,2)
+  * quantite_en_stock : decimal(10,2)
+  * seuil_d_alerte : decimal(10,2)
+  * taux_de_tva : decimal(5,2)
+  * fournisseur_id : bigint <<FK>>
+}
+entity "ligne_d_achat" as ligne_d_achat {
+  * bon_d_achat_id : bigint <<PK>> <<FK>>
+  * produit_id : bigint <<PK>> <<FK>>
+  --
+  * quantite_achetee : decimal(10,2)
+  * prix_d_achat_ht_du_bon : decimal(10,2)
+}
+entity "ligne_de_commande" as ligne_de_commande {
+  * commande_id : bigint <<PK>> <<FK>>
+  * produit_id : bigint <<PK>> <<FK>>
+  --
+  * quantite_commandee : decimal(10,2)
+  * prix_de_vente_ht_applique : decimal(10,2)
+  * taux_de_tva_applique : decimal(5,2)
+}
+client ||--o{ commande : client_id
+fournisseur ||--o{ bon_d_achat : fournisseur_id
+fournisseur ||--o{ produit : fournisseur_id
+bon_d_achat ||--o{ ligne_d_achat : bon_d_achat_id
+produit ||--o{ ligne_d_achat : produit_id
+commande ||--o{ ligne_de_commande : commande_id
+produit ||--o{ ligne_de_commande : produit_id
+@enduml

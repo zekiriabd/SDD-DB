@@ -1,0 +1,986 @@
+{
+  "regles": [
+    {
+      "id": "RG-001",
+      "enonce": "Chaque produit a une référence unique, une désignation, une catégorie et une unité de vente.",
+      "compris": "La référence identifie le produit : deux fiches ne peuvent pas porter VIS-0440. Une fiche sans désignation, sans catégorie ou sans unité est refusée.",
+      "destination": [
+        "unique",
+        "not_null"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Chaque produit a une référence unique, une désignation, une catégorie et une unité de vente."
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-002",
+      "enonce": "Un produit a un prix d'achat et un prix de vente hors taxes.",
+      "compris": "La fiche du produit porte deux montants distincts, sans TVA : la perceuse PER-0750 est achetée 46,00 € et vendue 89,00 €. Ce sont les prix du moment.",
+      "destination": [
+        "not_null"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un produit a un prix d'achat et un prix de vente hors taxes."
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-003",
+      "enonce": "Le stock d'un produit ne peut jamais être négatif.",
+      "compris": "La base refuse toute opération qui ferait descendre la quantité sous zéro : avec 7 perceuses, on ne peut pas en sortir 8. L'ancienne case qui le permettait disparaît.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Le stock d'un produit ne peut jamais être négatif."
+        },
+        {
+          "type": "question",
+          "ref": "Q-002"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-004",
+      "enonce": "Quand le stock d'un produit passe sous son seuil d'alerte, il faut le commander chez le fournisseur.",
+      "compris": "Chaque produit a son propre seuil. La colle COL-0310 a 4 pièces pour un seuil de 20 : elle est à commander. Avec un stock égal au seuil, elle ne l'est pas encore. Le bon d'achat ne se crée pas tout seul.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Quand le stock d'un produit passe sous son seuil d'alerte, il faut le commander chez le fournisseur."
+        },
+        {
+          "type": "question",
+          "ref": "Q-043"
+        }
+      ],
+      "explication": "La base garde le stock et le seuil ; l'application les compare et propose le bon d'achat."
+    },
+    {
+      "id": "RG-005",
+      "enonce": "Un produit est acheté chez un seul fournisseur habituel.",
+      "compris": "La fiche du produit désigne toujours un fournisseur, jamais deux. Un bon d'achat peut quand même, exceptionnellement, demander ce produit à un autre fournisseur : la base ne le refuse pas.",
+      "destination": [
+        "not_null",
+        "cle_etrangere"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un produit est acheté chez un seul fournisseur habituel."
+        },
+        {
+          "type": "question",
+          "ref": "Q-011"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-006",
+      "enonce": "Un fournisseur a un code, un nom, un email et un téléphone.",
+      "compris": "Il existe une fiche par fournisseur, par exemple F-01 « Visserie du Nord », avec de quoi le joindre.",
+      "destination": [
+        "not_null"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un fournisseur a un code, un nom, un email et un téléphone."
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-007",
+      "enonce": "Un bon d'achat est adressé à un seul fournisseur. Il contient un ou plusieurs produits, avec la quantité et le prix d'achat.",
+      "compris": "Le bon BA-2026-0061 vise seulement F-03 et porte deux lignes, colle et câble. Un bon sans ligne n'est pas valable. Quantité et prix sont propres à chaque produit du bon, même si son fournisseur habituel est un autre.",
+      "destination": [
+        "cardinalite",
+        "not_null",
+        "cle_etrangere",
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un bon d'achat est adressé à un seul fournisseur. Il contient un ou plusieurs produits, avec la quantité et le prix d'achat."
+        },
+        {
+          "type": "question",
+          "ref": "Q-011"
+        }
+      ],
+      "explication": "La base garantit le lien unique et obligatoire vers le client ou le fournisseur. L'application vérifie qu'il y a au moins une ligne, en enregistrant l'en-tête et les lignes dans la même transaction. Elle refuse aussi de retirer la dernière ligne (Q-079)."
+    },
+    {
+      "id": "RG-008",
+      "enonce": "Un bon d'achat est en cours, reçu ou annulé.",
+      "compris": "L'état du bon d'achat ne prend que trois valeurs, une seule à la fois.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un bon d'achat est en cours, reçu ou annulé."
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-009",
+      "enonce": "Quand un bon d'achat est reçu, les quantités entrent en stock.",
+      "compris": "Passer BA-2026-0061 à « reçu » ajoute en une fois les quantités du bon au stock : 60 colles arrivées, 4 devient 64. S'il n'en est arrivé que 50, la ligne est d'abord ramenée à 50 et le stock passe à 54. Tant que le bon est en cours, le stock ne bouge pas.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Quand un bon d'achat est reçu, les quantités entrent en stock."
+        },
+        {
+          "type": "question",
+          "ref": "Q-007"
+        },
+        {
+          "type": "question",
+          "ref": "Q-052"
+        },
+        {
+          "type": "question",
+          "ref": "Q-063"
+        },
+        {
+          "type": "question",
+          "ref": "Q-066"
+        }
+      ],
+      "explication": "À la réception, l'application ajoute les quantités au stock et passe le bon à « reçu » dans la même transaction, une seule fois. La base ne fait pas ce mouvement."
+    },
+    {
+      "id": "RG-010",
+      "enonce": "Un client a un code client, un nom, une adresse, un email et un téléphone.",
+      "compris": "Il existe une fiche par client, par exemple C-0012, avec ses coordonnées. Seul l'email peut manquer.",
+      "destination": [
+        "not_null"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un client a un code client, un nom, une adresse, un email et un téléphone."
+        },
+        {
+          "type": "question",
+          "ref": "Q-004"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-011",
+      "enonce": "Une commande est passée par un seul client. Elle contient au moins un produit.",
+      "compris": "Une commande sans client ou sans produit n'est pas valable. CMD-2026-0157 appartient à C-0012 et à personne d'autre.",
+      "destination": [
+        "cardinalite",
+        "not_null",
+        "cle_etrangere",
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande est passée par un seul client. Elle contient au moins un produit."
+        }
+      ],
+      "explication": "La base garantit le lien unique et obligatoire vers le client ou le fournisseur. L'application vérifie qu'il y a au moins une ligne, en enregistrant l'en-tête et les lignes dans la même transaction. Elle refuse aussi de retirer la dernière ligne (Q-079)."
+    },
+    {
+      "id": "RG-012",
+      "enonce": "Pour chaque produit commandé, on garde la quantité et le prix de vente.",
+      "compris": "La ligne de commande a sa propre quantité et son propre prix, en plus du prix de la fiche produit : 10 boîtes de vis à 6,90 €.",
+      "destination": [
+        "not_null"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Pour chaque produit commandé, on garde la quantité et le prix de vente."
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-013",
+      "enonce": "Une remise peut être accordée sur la commande. Elle ne dépasse jamais 10 %.",
+      "compris": "La remise est un pourcentage unique pour toute la commande, 0 par défaut. 5 % passe, 12 % est refusé. Le plafond de 15 % de l'ancien écran n'a plus cours.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une remise peut être accordée sur la commande. Elle ne dépasse jamais 10 %."
+        },
+        {
+          "type": "question",
+          "ref": "Q-001"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-014",
+      "enonce": "Une commande est en préparation, livrée, facturée ou annulée.",
+      "compris": "Le statut de la commande ne prend que quatre valeurs, une seule à la fois. L'ancien état « SAISIE » s'appelle maintenant « en préparation ».",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande est en préparation, livrée, facturée ou annulée."
+        },
+        {
+          "type": "question",
+          "ref": "Q-030"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-015",
+      "enonce": "Une commande livrée ne peut plus être annulée.",
+      "compris": "Le passage de « livrée » à « annulée » est refusé : la marchandise est déjà sortie.",
+      "destination": [
+        "trigger"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande livrée ne peut plus être annulée."
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-016",
+      "enonce": "La livraison d'une commande donne lieu à un bon de livraison.",
+      "compris": "Livrer CMD-2026-0157 lui donne le numéro BL-2026-0143 et une date de livraison. Une commande est livrée en une seule fois, en entier, et un bon de livraison ne concerne qu'elle.",
+      "destination": [
+        "check",
+        "unique"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La livraison d'une commande donne lieu à un bon de livraison."
+        },
+        {
+          "type": "question",
+          "ref": "Q-006"
+        },
+        {
+          "type": "question",
+          "ref": "Q-048"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-017",
+      "enonce": "Quand la commande est livrée, les quantités sortent du stock.",
+      "compris": "Le stock baisse au moment de la livraison, pas à la prise de commande : 10 boîtes de vis livrées, 10 de moins en stock. S'il reste une perceuse pour deux commandes, la première livrée l'obtient et l'autre livraison est refusée.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Quand la commande est livrée, les quantités sortent du stock."
+        },
+        {
+          "type": "question",
+          "ref": "Q-031"
+        }
+      ],
+      "explication": "À la livraison, l'application retire les quantités du stock et passe la commande à « livrée » dans la même transaction. La base refuse seulement un stock négatif (RG-003)."
+    },
+    {
+      "id": "RG-018",
+      "enonce": "Une commande livrée donne lieu à une facture.",
+      "compris": "On ne facture pas une commande encore en préparation. CMD-2026-0157, livrée, reçoit le numéro FA-2026-0139 : une facture au plus par commande, et une seule commande par facture.",
+      "destination": [
+        "trigger",
+        "unique"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande livrée donne lieu à une facture."
+        },
+        {
+          "type": "question",
+          "ref": "Q-014"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-019",
+      "enonce": "La facture est payable à 30 jours.",
+      "compris": "L'échéance se calcule à l'émission : une facture du 05/11/2026 est à payer le 05/12/2026. Elle est ensuite gardée telle quelle. Les 45 jours de la facture fournie ne sont pas repris.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La facture est payable à 30 jours."
+        },
+        {
+          "type": "question",
+          "ref": "Q-003"
+        },
+        {
+          "type": "question",
+          "ref": "Q-051"
+        }
+      ],
+      "explication": "L'application calcule l'échéance, date de facture plus 30 jours, à l'émission. La base l'exige et la fige, mais ne vérifie pas les 30 jours."
+    },
+    {
+      "id": "RG-020",
+      "enonce": "Une facture émise ne doit plus changer.",
+      "compris": "Après émission, le numéro, les dates, les lignes, les prix, les taux de TVA, la remise et le nom et l'adresse facturés restent tels quels, même si le client déménage. Une seule exception : pour un client particulier, le nom et l'adresse facturés sont anonymisés 10 ans après la date de facture. La désignation n'est pas recopiée : une référence garde toujours le même produit, seule une faute se corrige.",
+      "destination": [
+        "trigger",
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une facture émise ne doit plus changer."
+        },
+        {
+          "type": "question",
+          "ref": "Q-022"
+        },
+        {
+          "type": "question",
+          "ref": "Q-023"
+        },
+        {
+          "type": "question",
+          "ref": "Q-046"
+        },
+        {
+          "type": "question",
+          "ref": "Q-069"
+        }
+      ],
+      "explication": "La base fige toute la commande facturée et ses lignes, nom et adresse facturés compris. L'anonymisation après 10 ans demande donc une opération de maintenance qui lève ce blocage. La désignation du produit reste modifiable : l'application rappelle qu'on n'y corrige qu'une faute."
+    },
+    {
+      "id": "RG-021",
+      "enonce": "Le magasinier fait un inventaire une fois par an. Il corrige alors le stock à la main.",
+      "compris": "Le stock peut changer sans achat ni vente : on compte 118 boîtes au lieu de 120, on écrit 118. L'ancienne quantité et l'écart ne sont pas gardés.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-002",
+          "citation": "Le magasinier fait un inventaire une fois par an. Il corrige alors le stock à la main."
+        },
+        {
+          "type": "question",
+          "ref": "Q-019"
+        }
+      ],
+      "explication": "Correction directe de la quantité en stock ; aucune trace n'est gardée. La base refuse seulement une quantité négative."
+    },
+    {
+      "id": "RG-022",
+      "enonce": "le prix de vente change souvent, les anciennes commandes doivent garder leur prix.",
+      "compris": "Changer le prix de la fiche produit ne touche aucune commande existante : le prix est recopié sur la ligne quand le produit y est ajouté. Vis à 6,90 € dans CMD-2026-0157, même si la fiche passe à 7,20 €. Un marteau ajouté le lendemain prend le prix du lendemain.",
+      "destination": [
+        "trigger",
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-002",
+          "citation": "le prix de vente change souvent, les anciennes commandes doivent garder leur prix."
+        },
+        {
+          "type": "question",
+          "ref": "Q-020"
+        },
+        {
+          "type": "question",
+          "ref": "Q-067"
+        }
+      ],
+      "explication": "Le prix est gardé sur la ligne, séparé de la fiche ; la base le fige à la livraison ou à l'annulation. Avant, l'application ne permet pas de le changer."
+    },
+    {
+      "id": "RG-023",
+      "enonce": "On ne supprime pas un client qui a déjà commandé.",
+      "compris": "Supprimer la fiche C-0012 est refusé dès qu'une commande lui est rattachée.",
+      "destination": [
+        "cle_etrangere"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-002",
+          "citation": "On ne supprime pas un client qui a déjà commandé."
+        },
+        {
+          "type": "question",
+          "ref": "Q-025"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-024",
+      "enonce": "Il arrive qu'un client commande sans avoir d'email.",
+      "compris": "L'email d'un client peut rester vide, comme pour C-0013, sans empêcher la commande.",
+      "destination": [
+        "not_null"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-002",
+          "citation": "Il arrive qu'un client commande sans avoir d'email."
+        },
+        {
+          "type": "question",
+          "ref": "Q-004"
+        }
+      ],
+      "explication": "L'email est la seule donnée du client à saisir qui peut rester vide."
+    },
+    {
+      "id": "RG-025",
+      "enonce": "La gérante veut savoir qui a changé un prix, et quand. À voir plus tard, pas dans la première version.",
+      "compris": "Aucun suivi dans cette version : la base ne garde ni l'auteur ni la date d'un changement, sur les prix comme sur les autres données. Seule la date de création de la fiche client est notée.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-002",
+          "citation": "La gérante veut savoir qui a changé un prix, et quand. À voir plus tard, pas dans la première version."
+        },
+        {
+          "type": "question",
+          "ref": "Q-032"
+        },
+        {
+          "type": "question",
+          "ref": "Q-070"
+        }
+      ],
+      "explication": "Reporté à une prochaine version : rien à programmer maintenant."
+    },
+    {
+      "id": "RG-026",
+      "enonce": "On reçoit presque toujours un bon d'achat en une seule fois. À préciser pour les livraisons clients.",
+      "compris": "Un bon d'achat n'a qu'une réception. S'il manque des produits, on ramène d'abord chaque ligne à ce qui est arrivé, on retire les produits pas arrivés, puis on passe le bon à « reçu » ; le reste part sur un nouveau bon. La quantité demandée au départ n'est pas gardée. Les livraisons aux clients se font aussi en une seule fois.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-002",
+          "citation": "On reçoit presque toujours un bon d'achat en une seule fois. À préciser pour les livraisons clients."
+        },
+        {
+          "type": "question",
+          "ref": "Q-006"
+        },
+        {
+          "type": "question",
+          "ref": "Q-007"
+        },
+        {
+          "type": "question",
+          "ref": "Q-066"
+        }
+      ],
+      "explication": "L'application fait ramener chaque ligne à la quantité arrivée avant la réception. La base n'a qu'un état « reçu » et aucune quantité livrée ou reçue à part."
+    },
+    {
+      "id": "RG-027",
+      "enonce": "Produits à commander : référence, désignation, stock, seuil d'alerte, fournisseur",
+      "compris": "On doit pouvoir lister les produits dont le stock est plus petit que le seuil, chacun avec son fournisseur : la colle COL-0310 et les chevilles CHE-0008 aujourd'hui.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "| Produits à commander | référence, désignation, stock, seuil d'alerte, fournisseur |"
+        },
+        {
+          "type": "question",
+          "ref": "Q-036"
+        },
+        {
+          "type": "question",
+          "ref": "Q-043"
+        }
+      ],
+      "explication": "Lecture : l'application garde les produits dont le stock est plus petit que le seuil."
+    },
+    {
+      "id": "RG-028",
+      "enonce": "Commandes d'un client : numéro, date, statut, produits et quantités",
+      "compris": "À partir d'un client, on retrouve toutes ses commandes et leur détail.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "| Commandes d'un client | numéro, date, statut, produits et quantités |"
+        },
+        {
+          "type": "question",
+          "ref": "Q-036"
+        }
+      ],
+      "explication": "Lecture LEC-004, à partir du client."
+    },
+    {
+      "id": "RG-029",
+      "enonce": "Achats en cours : numéro, date, fournisseur, produits et quantités",
+      "compris": "On doit pouvoir lister les bons d'achat encore « en cours » avec leurs lignes, par exemple BA-2026-0061.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "| Achats en cours | numéro, date, fournisseur, produits et quantités |"
+        },
+        {
+          "type": "question",
+          "ref": "Q-036"
+        }
+      ],
+      "explication": "Lecture LEC-005, filtrée sur l'état « en cours »."
+    },
+    {
+      "id": "RG-030",
+      "enonce": "La comptabilité, la paie et le paiement en ligne ne font pas partie de ce projet. Il y a un seul dépôt.",
+      "compris": "Aucune écriture comptable ni paie, et on ne note pas qu'une facture est payée. Comme il n'y a qu'un dépôt, un produit a une seule quantité en stock, sans lieu de stockage à distinguer.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La comptabilité, la paie et le paiement en ligne ne font pas partie de ce projet. Il y a un seul dépôt."
+        },
+        {
+          "type": "question",
+          "ref": "Q-044"
+        }
+      ],
+      "explication": "Rien à contrôler : une seule quantité par produit et aucune donnée de paiement n'existent dans le modèle."
+    },
+    {
+      "id": "RG-031",
+      "enonce": "Un produit ou un fournisseur utilisé dans une commande, un achat ou une fiche ne se supprime pas.",
+      "compris": "Supprimer F-03 est refusé tant que la colle le désigne ou qu'un bon d'achat lui est adressé. Une fiche créée par erreur et jamais utilisée se supprime.",
+      "destination": [
+        "cle_etrangere"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-025"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-032",
+      "enonce": "Un produit apparaît une seule fois dans une commande et une seule fois dans un bon d'achat.",
+      "compris": "Une seconde ligne de VIS-0440 dans CMD-2026-0157 est refusée : on passe la quantité de 10 à 15.",
+      "destination": [
+        "unique"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-016"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-033",
+      "enonce": "Une commande passe d'en préparation à livrée, puis à facturée ; elle ne s'annule qu'en préparation et ne revient jamais en arrière.",
+      "compris": "De « en préparation » à « facturée » directement, ou de « facturée » à « livrée » : refusé. Une commande annulée le reste. Une nouvelle commande est toujours « en préparation » : la créer déjà livrée est refusé. Annulée, elle ne change plus du tout.",
+      "destination": [
+        "trigger"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-017"
+        },
+        {
+          "type": "question",
+          "ref": "Q-072"
+        },
+        {
+          "type": "question",
+          "ref": "Q-073"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-034",
+      "enonce": "Un bon d'achat passe d'en cours à reçu ou à annulé ; ces deux états sont définitifs.",
+      "compris": "Annuler BA-2026-0061 après sa réception est refusé, car le stock a déjà augmenté. Un nouveau bon est toujours « en cours » : le créer déjà reçu est refusé. Annulé, il ne change plus du tout.",
+      "destination": [
+        "trigger"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-018"
+        },
+        {
+          "type": "question",
+          "ref": "Q-072"
+        },
+        {
+          "type": "question",
+          "ref": "Q-073"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-035",
+      "enonce": "Une quantité commandée ou achetée est toujours supérieure à zéro ; un prix, un seuil, une remise ou un délai n'est jamais négatif ; un taux de TVA est compris entre 0 et 100.",
+      "compris": "Une ligne à 0 ou à -3 boîtes est refusée. Un prix à 0 passe ; un prix de vente à 0 sur une commande vient seulement d'une fiche produit à 0. Un taux de TVA de 101 % et un délai de -1 jour sont refusés aussi.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-057"
+        },
+        {
+          "type": "question",
+          "ref": "Q-067"
+        },
+        {
+          "type": "question",
+          "ref": "Q-077"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-036",
+      "enonce": "La livraison ne précède pas la commande, la facture ne précède pas la livraison, la réception ne précède pas le bon d'achat ; le même jour est permis.",
+      "compris": "Commande du 02/11 livrée le 01/11 : refusé. Livrée et facturée le 05/11 : accepté.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-058"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-037",
+      "enonce": "Les numéros de documents s'écrivent avec un préfixe (BA, CMD, BL, FA), l'année, puis quatre chiffres, ou cinq au-delà de 9999.",
+      "compris": "CMD-2026-0157 et CMD-2026-12000 passent ; 157 seul, comme dans l'ancien écran, est refusé.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-053"
+        },
+        {
+          "type": "question",
+          "ref": "Q-054"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-038",
+      "enonce": "Une commande livrée a un numéro et une date de bon de livraison ; une commande facturée a en plus un numéro et une date de facture, une échéance, un nom et une adresse facturés.",
+      "compris": "Tant qu'elle est en préparation ou annulée, toutes ces données restent vides. Passer à « livrée » sans numéro de bon de livraison est refusé.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-005"
+        },
+        {
+          "type": "question",
+          "ref": "Q-023"
+        },
+        {
+          "type": "question",
+          "ref": "Q-051"
+        },
+        {
+          "type": "question",
+          "ref": "Q-065"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-039",
+      "enonce": "Les coordonnées de la fiche d'un client particulier sont anonymisées 3 ans après sa dernière commande, ou 3 ans après la création de sa fiche s'il n'a jamais commandé ; son nom et son adresse recopiés sur une facture le sont 10 ans après la date de facture.",
+      "compris": "Après 3 ans sans commande, la fiche C-0013 reste, rattachée à ses commandes, mais son nom et ses coordonnées sont remplacés par des valeurs neutres. Ses factures ne changent pas à ce moment-là : leur nom et leur adresse sont remplacés 10 ans après la date de facture. Les clients professionnels ne sont pas concernés.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-035"
+        },
+        {
+          "type": "question",
+          "ref": "Q-056"
+        },
+        {
+          "type": "question",
+          "ref": "Q-069"
+        },
+        {
+          "type": "question",
+          "ref": "Q-070"
+        }
+      ],
+      "explication": "L'application anonymise les fiches après 3 ans, selon la dernière commande ou la date de création, pour les particuliers seulement. Pour les factures de plus de 10 ans, une opération de maintenance lève le blocage de la base."
+    },
+    {
+      "id": "RG-040",
+      "enonce": "Une commande ou un bon d'achat ne se supprime pas, il s'annule.",
+      "compris": "CMD-2026-0157 garde sa ligne et son numéro même annulée. Son bon de livraison et sa facture, portés par elle, ne disparaissent donc jamais : après 10 ans, seuls le nom et l'adresse facturés d'un particulier sont anonymisés, les montants et les numéros restent.",
+      "destination": [
+        "trigger"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-026"
+        },
+        {
+          "type": "question",
+          "ref": "Q-069"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-041",
+      "enonce": "Les lignes, la remise et le client d'une commande se figent à la livraison, sa date de livraison à la facture ; les lignes, le fournisseur et la date de réception d'un bon d'achat se figent à la réception.",
+      "compris": "Passer de 10 à 12 boîtes de vis dans CMD-2026-0157 après sa livraison est refusé : 10 sont déjà sorties du stock. Sur un bon d'achat, quantité et prix d'achat se corrigent jusqu'à la réception, plus après. Le client ne change plus après la livraison, ni le fournisseur après la réception. La date de livraison se corrige encore jusqu'à la facture ; la date de réception ne se corrige pas.",
+      "destination": [
+        "trigger"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-059"
+        },
+        {
+          "type": "question",
+          "ref": "Q-068"
+        },
+        {
+          "type": "question",
+          "ref": "Q-073"
+        },
+        {
+          "type": "question",
+          "ref": "Q-074"
+        },
+        {
+          "type": "question",
+          "ref": "Q-075"
+        },
+        {
+          "type": "question",
+          "ref": "Q-076"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-042",
+      "enonce": "La date de réception est obligatoire quand le bon d'achat est reçu, et vide sinon.",
+      "compris": "Passer BA-2026-0061 à « reçu » sans date est refusé. Une date de réception sur un bon en cours ou annulé l'est aussi.",
+      "destination": [
+        "check"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-052"
+        },
+        {
+          "type": "question",
+          "ref": "Q-063"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-043",
+      "enonce": "Le prix de vente et le taux de TVA d'une ligne de commande sont ceux de la fiche du produit au moment où il est ajouté ; ils ne se saisissent pas et ne changent plus.",
+      "compris": "Écrire 5,00 € pour des vis dont la fiche dit 6,90 € est refusé : la seule baisse possible est la remise, 10 % au plus.",
+      "destination": [
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-022"
+        },
+        {
+          "type": "question",
+          "ref": "Q-067"
+        }
+      ],
+      "explication": "L'application recopie le prix et le taux de la fiche quand le produit est ajouté, sans permettre de les saisir. La base ne compare pas la ligne à la fiche."
+    },
+    {
+      "id": "RG-044",
+      "enonce": "Le prix d'achat d'une ligne de bon d'achat est proposé depuis la fiche du produit ; il se corrige jusqu'à la réception.",
+      "compris": "La colle est proposée à 2,95 €. Si le fournisseur annonce 3,10 €, on corrige la ligne du bon en cours ; la fiche du produit ne change pas pour autant.",
+      "destination": [
+        "trigger",
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-068"
+        }
+      ],
+      "explication": "L'application propose le prix de la fiche ; la base le fige à la réception ou à l'annulation."
+    },
+    {
+      "id": "RG-045",
+      "enonce": "Le code d'un fournisseur, le code d'un client et les numéros de bon d'achat, de commande, de bon de livraison et de facture sont uniques.",
+      "compris": "Deux clients ne peuvent pas porter C-0012, ni deux commandes le numéro de facture FA-2026-0139. La référence du produit suit déjà la même règle.",
+      "destination": [
+        "unique"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-015"
+        },
+        {
+          "type": "question",
+          "ref": "Q-062"
+        },
+        {
+          "type": "question",
+          "ref": "Q-063"
+        },
+        {
+          "type": "question",
+          "ref": "Q-064"
+        },
+        {
+          "type": "question",
+          "ref": "Q-065"
+        }
+      ],
+      "explication": null
+    },
+    {
+      "id": "RG-046",
+      "enonce": "Le numéro d'une commande ou d'un bon d'achat ne change jamais, dès sa création. Un autre code ou numéro employé dans un document ne change plus. Aucun n'est jamais redonné ; le code d'une fiche jamais utilisée puis supprimée peut resservir.",
+      "compris": "C-0012, cité par une commande, ne peut ni être renommé ni revenir à un autre client, puisque sa fiche ne se supprime plus. Un client C-0099 créé par erreur et supprimé libère son code. CMD-2026-0160, encore en préparation, garde déjà son numéro.",
+      "destination": [
+        "trigger",
+        "application"
+      ],
+      "sources": [
+        {
+          "type": "question",
+          "ref": "Q-015"
+        },
+        {
+          "type": "question",
+          "ref": "Q-071"
+        }
+      ],
+      "explication": "La base fige le numéro d'une commande et d'un bon d'achat dès leur création, celui du bon de livraison dès la livraison et celui de la facture dès l'émission. L'application empêche de changer le code d'un client, d'un fournisseur ou d'un produit déjà cité."
+    }
+  ]
+}

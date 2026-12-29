@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Schéma physique</title>
+<style>
+:root{--fond:#eef1f6;--point:#d3dae6;--carte:#fff;--texte:#172033;--doux:#5b677d;--trait:#dbe1eb;--accent:#3457d5;--accent-doux:#e8edfd;
+--ok:#0f7a4d;--ok-doux:#e0f5ea;--non:#b3261e;--non-doux:#fde9e7;--alerte:#8a5300;--alerte-doux:#fff1d6;--ombre:0 1px 2px #1720331a,0 8px 24px #17203314;
+--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+:root[data-theme=sombre]{--fond:#10141d;--point:#252d3d;--carte:#1a2130;--texte:#e7ebf4;--doux:#9aa7bf;--trait:#2d374a;--accent:#8ea6ff;--accent-doux:#26304d;
+--ok:#6bd6a3;--ok-doux:#153527;--non:#ff9d95;--non-doux:#46201e;--alerte:#f3c069;--alerte-doux:#3d2e12;--ombre:0 8px 24px #0006}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--fond);color:var(--texte);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--carte);border-bottom:1px solid var(--trait);padding:12px 20px 0}
+.haut{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:18px;margin:0;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;margin:18px 0 6px;color:var(--doux)}
+.pastille{border-radius:99px;padding:3px 11px;font-weight:600;font-size:12.5px;background:var(--accent-doux);color:var(--accent)}
+.teste{background:var(--ok-doux);color:var(--ok)}.echec{background:var(--non-doux);color:var(--non)}.non_teste{background:var(--alerte-doux);color:var(--alerte)}
+.pousse{flex:1}
+#cherche{width:220px;padding:6px 12px;border:1px solid var(--trait);border-radius:8px;background:var(--fond)}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--doux);padding:8px 12px;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--texte);border-color:var(--accent);font-weight:600}
+main{flex:1;min-height:0;position:relative}
+.vue{position:absolute;inset:0;overflow:auto;padding:22px}
+.vue[hidden]{display:none}
+#schema{padding:0;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(var(--point) 1px,transparent 1px) 0 0/22px 22px}
+#schema.tire{cursor:grabbing}
+#monde{position:absolute;transform-origin:0 0}
+#liens{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#liens path{fill:none;stroke-width:1.8}
+#liens g.attenue{opacity:.12}
+#liens g.vif path{stroke-width:3}
+.table{position:absolute;width:290px;background:var(--carte);border:1px solid var(--trait);border-radius:10px;box-shadow:var(--ombre);user-select:none}
+.table.attenue{opacity:.25}.table.choisie{outline:3px solid var(--c)}
+.titre{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:9px 9px 0 0;background:var(--c);color:#fff;padding:8px 12px;font-weight:650;text-align:left;cursor:grab}
+.titre small{margin-left:auto;font-weight:500;opacity:.92}
+.col{display:flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-top:1px solid var(--trait);font-size:12.5px}
+.col .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col .t{margin-left:auto;color:var(--doux);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.col.obl .n{font-weight:600}
+.b{font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 4px;background:var(--accent-doux);color:var(--accent)}
+.b.pk{background:var(--alerte-doux);color:var(--alerte)}.b.un{background:var(--ok-doux);color:var(--ok)}
+.pied{display:flex;gap:10px;padding:5px 10px;border-top:1px solid var(--trait);color:var(--doux);font-size:11px}
+.outils{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;z-index:3;flex-wrap:wrap}
+.legende{position:absolute;left:16px;top:14px;z-index:2;background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--doux);display:flex;gap:12px;flex-wrap:wrap;pointer-events:none}
+aside{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--carte);border-left:1px solid var(--trait);box-shadow:var(--ombre);padding:18px;overflow:auto;z-index:4}
+aside[hidden]{display:none}
+.fermer{float:right}
+.regle{border-left:3px solid var(--accent);background:var(--fond);border-radius:0 8px 8px 0;padding:7px 11px;margin:6px 0;overflow-wrap:anywhere}
+.regle small{color:var(--doux);display:block}
+textarea{width:100%;min-height:74px;border:1px solid var(--trait);border-radius:8px;background:var(--fond);padding:8px}
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:18px 20px;margin:0 auto 18px;max-width:1080px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--trait);vertical-align:top}th{color:var(--doux);font-size:12px;border:0}
+code,pre{font-family:var(--mono);font-size:12.5px}pre{margin:0;white-space:pre;tab-size:4}
+.mc{color:var(--accent);font-weight:600}.ch{color:var(--ok)}.cm{color:var(--doux);font-style:italic}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.oui::marker{content:"✓  ";color:var(--ok)}.nonp::marker{content:"✕  ";color:var(--non)}
+.vide{color:var(--doux)}
+@media print{body{height:auto;display:block}.vue{position:static}.outils,nav,#cherche,button.imp{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="haut">
+    <h1 id="nom"></h1><span class="pastille" id="moteur"></span><span class="pastille" id="verdict"></span>
+    <span class="vide" id="compte"></span><span class="pousse"></span>
+    <input id="cherche" type="search" placeholder="Table ou colonne" aria-label="Chercher une table ou une colonne">
+    <button id="theme" class="imp">Thème</button>
+  </div>
+  <nav role="tablist" id="onglets"></nav>
+</header>
+<main>
+  <section class="vue" id="schema">
+    <div class="legende"><span><span class="b pk">PK</span> clé primaire</span><span><span class="b">FK</span> clé étrangère</span><span><span class="b un">U</span> unique</span><span><b>gras</b> : obligatoire</span><span>pointillé : lien facultatif</span></div>
+    <div id="monde"><svg id="liens" width="1" height="1"></svg></div>
+    <div class="outils"><button id="moins" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="cadrer">Tout voir</button><button id="ranger">Ranger</button><button id="replier">Clés seulement</button></div>
+  </section>
+  <section class="vue" id="tables" hidden></section>
+  <section class="vue" id="regles" hidden></section>
+  <section class="vue" id="script" hidden></section>
+  <section class="vue" id="valider" hidden></section>
+  <aside id="fiche" hidden></aside>
+</main>
+<script>
+"use strict";
+const D = /*DONNEES*/null;
+const $ = s => document.querySelector(s);
+// Tout texte du projet passe par textContent : jamais interprété comme du HTML.
+function el(t, props, ...enfants) {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(props || {})) k === "class" ? e.className = v : k.startsWith("on") ? e[k] = v : e.setAttribute(k, v);
+  e.append(...enfants.flat().filter(x => x !== null && x !== undefined && x !== false));
+  return e;
+}
+const garde = {
+  cle: k => `sddm:${D.projet}:${k}`,
+  lire(k, d) { try { return JSON.parse(localStorage.getItem(this.cle(k))) ?? d } catch { return d } },
+  ecrire(k, v) { try { localStorage.setItem(this.cle(k), JSON.stringify(v)) } catch { } }
+};
+const COULEURS = ["#3457d5", "#0b7d74", "#a8461b", "#7a3fc0", "#a82c62", "#2b6f3f", "#1f6b94", "#7d5a00"];
+const T = new Map(D.tables.map((t, i) => [t.nom, { ...t, couleur: COULEURS[i % COULEURS.length] }]));
+const LIENS = D.tables.flatMap(t => t.liens.map(l => ({ ...l, de: t.nom })));
+let pos = garde.lire("positions", {}), notes = garde.lire("notes", {}), vue = { x: 40, y: 70, k: 1 }, replie = false, choisie = null;
+
+// --- en-tête et onglets
+document.title = `Schéma physique : ${D.projet}`;
+$("#nom").textContent = D.projet; $("#moteur").textContent = D.moteur;
+const VERDICT = { teste: `Testé${D.reserve ? ", avec une réserve" : ""} : ${D.cas_joues} cas conformes`, non_teste: "Non testé", echec: "En échec : ne pas utiliser" };
+$("#verdict").textContent = VERDICT[D.verdict]; $("#verdict").classList.add(D.verdict);
+$("#compte").textContent = `${D.tables.length} tables, ${D.tables.reduce((n, t) => n + t.colonnes.length, 0)} colonnes, ${LIENS.length} liens`;
+const ONGLETS = [["schema", "Schéma"], ["tables", "Tables"], ["regles", "Règles et cas"], ["script", "Script SQL"], ["valider", "À vérifier et valider"]];
+function ouvrir(id) {
+  for (const [k] of ONGLETS) { $("#" + k).hidden = k !== id; $("#o-" + k).setAttribute("aria-selected", k === id) }
+  if (id !== "schema") fermer();
+  if (id === "valider") pageValider();
+}
+for (const [k, n] of ONGLETS) $("#onglets").append(el("button", { id: "o-" + k, role: "tab", "aria-controls": k, onclick: () => ouvrir(k) }, n));
+
+// --- schéma
+const cartes = new Map(), H = 27, TITRE = 38, L = 290;
+const visibles = t => replie ? t.colonnes.filter(c => c.pk || c.fk) : t.colonnes;
+function badges(c) {
+  return [c.pk && el("span", { class: "b pk", title: "Clé primaire" }, "PK"), c.fk && el("span", { class: "b", title: `Clé étrangère vers ${c.fk}` }, "FK"),
+    c.unique && !c.pk && el("span", { class: "b un", title: "Unique" }, "U")];
+}
+function dessinerCartes() {
+  for (const c of cartes.values()) c.remove();
+  cartes.clear();
+  for (const t of T.values()) {
+    const regles = t.checks.length + t.cycles.length + t.verrous.length;
+    const titre = el("button", { class: "titre", title: "Cliquer pour le détail, glisser pour déplacer" }, t.nom, t.association && el("small", {}, "association"));
+    const carte = el("div", { class: "table", style: `--c:${t.couleur}` }, titre,
+      visibles(t).map(c => el("div", { class: "col" + (c.vide ? "" : " obl"), title: c.note || c.nom }, badges(c), el("span", { class: "n" }, c.nom), el("span", { class: "t" }, c.type))),
+      el("div", { class: "pied" }, `${regles} règle${regles > 1 ? "s" : ""}`, el("span", {}, `${t.index.length} index`), notes[t.nom] && el("b", {}, "correction demandée")));
+    glisser(titre, t.nom);
+    cartes.set(t.nom, carte); $("#monde").append(carte);
+  }
+  placer(); surligner();
+}
+function hauteur(t) { return TITRE + visibles(t).length * H + 28 }
+function ranger() {
+  // Une colonne par niveau : une table se place à droite de celles qu'elle référence.
+  const niveau = new Map();
+  const n = (nom, vus) => {
+    if (niveau.has(nom)) return niveau.get(nom);
+    if (vus.has(nom)) return 0;
+    const v = Math.max(0, ...T.get(nom).liens.filter(l => l.vers !== nom && !vus.has(l.vers)).map(l => n(l.vers, new Set([...vus, nom])) + 1));
+    niveau.set(nom, v); return v;
+  };
+  for (const nom of T.keys()) n(nom, new Set());
+  // Une table de départ se rapproche de celles qui la référencent, pour raccourcir les traits.
+  for (const [nom, t] of T) {
+    const suite = LIENS.filter(l => l.vers === nom && l.de !== nom).map(l => niveau.get(l.de));
+    if (!t.liens.length && suite.length && Math.min(...suite) > 1) niveau.set(nom, Math.min(...suite) - 1);
+  }
+  const colonnes = [];
+  for (const nom of T.keys()) (colonnes[niveau.get(nom)] ??= []).push(nom);
+  const rang = new Map();
+  colonnes.forEach((c, i) => {
+    const moyenne = nom => { const r = T.get(nom).liens.map(l => rang.get(l.vers)).filter(x => x !== undefined); return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0 };
+    if (i) c.sort((a, b) => moyenne(a) - moyenne(b));
+    let y = 0;
+    for (const nom of c) { pos[nom] = { x: i * (L + 130), y }; y += hauteur(T.get(nom)) + 44; rang.set(nom, y) }
+    const total = y;
+    c.forEach(nom => pos[nom].y -= total / 2);
+  });
+}
+function placer() { for (const [n, c] of cartes) { c.style.left = pos[n].x + "px"; c.style.top = pos[n].y + "px" } tracer() }
+const NS = "http://www.w3.org/2000/svg";
+function ancre(nom, colonne) {
+  const i = visibles(T.get(nom)).findIndex(c => c.nom === colonne);
+  return pos[nom].y + TITRE + (Math.max(i, 0) + .5) * H;
+}
+function tracer() {
+  const g0 = $("#liens"); g0.replaceChildren();
+  for (const l of LIENS) {
+    const a = pos[l.de], b = pos[l.vers], y1 = ancre(l.de, l.colonnes[0]), y2 = ancre(l.vers, l.cibles[0]);
+    let s1, s2;   // côté de sortie : -1 à gauche, 1 à droite
+    if (l.de === l.vers) s1 = s2 = 1;
+    else if (a.x > b.x + L) [s1, s2] = [-1, 1];
+    else if (b.x > a.x + L) [s1, s2] = [1, -1];
+    else s1 = s2 = 1;
+    const x1 = a.x + (s1 > 0 ? L : 0), x2 = b.x + (s2 > 0 ? L : 0), d = Math.max(46, Math.abs(x2 - x1) / 2);
+    const g = document.createElementNS(NS, "g"); g.dataset.de = l.de; g.dataset.vers = l.vers;
+    const trait = (chemin, pointille) => {
+      const p = document.createElementNS(NS, "path"); p.setAttribute("d", chemin); p.setAttribute("stroke", T.get(l.vers).couleur);
+      if (pointille) p.setAttribute("stroke-dasharray", "6 5"); g.append(p);
+    };
+    trait(`M${x1 + s1 * 14} ${y1} C${x1 + s1 * d} ${y1} ${x2 + s2 * d} ${y2} ${x2 + s2 * 14} ${y2}`, l.facultatif);
+    // Côté de la clé étrangère : fourche si plusieurs, barre si une seule.
+    trait(l.un ? `M${x1} ${y1}h${s1 * 14}M${x1 + s1 * 9} ${y1 - 6}v12` : `M${x1} ${y1}h${s1 * 14}M${x1} ${y1 - 7}L${x1 + s1 * 13} ${y1}L${x1} ${y1 + 7}`);
+    // Côté référencé : une barre, et un rond si le lien est facultatif.
+    trait(l.facultatif ? `M${x2} ${y2}h${s2 * 4}a4.5 4.5 0 1 ${s2 > 0 ? 1 : 0} ${s2 * 9} 0a4.5 4.5 0 1 ${s2 > 0 ? 1 : 0} ${s2 * -9} 0` : `M${x2} ${y2}h${s2 * 14}M${x2 + s2 * 9} ${y2 - 6}v12`);
+    g0.append(g);
+  }
+}
+function cadre() { $("#monde").style.transform = `translate(${vue.x}px,${vue.y}px) scale(${vue.k})` }
+function toutVoir() {
+  const z = $("#schema").getBoundingClientRect(), P = [...T.values()].map(t => ({ ...pos[t.nom], h: hauteur(t) }));
+  const x0 = Math.min(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), x1 = Math.max(...P.map(p => p.x + L)), y1 = Math.max(...P.map(p => p.y + p.h));
+  vue.k = Math.max(.15, Math.min(1.15, (z.width - 80) / (x1 - x0), (z.height - 140) / (y1 - y0)));
+  vue.x = (z.width - (x1 - x0) * vue.k) / 2 - x0 * vue.k; vue.y = 66 + (z.height - 140 - (y1 - y0) * vue.k) / 2 - y0 * vue.k; cadre();
+}
+function zoom(f, cx, cy) {
+  const z = $("#schema").getBoundingClientRect(); cx ??= z.width / 2; cy ??= z.height / 2;
+  const k = Math.max(.15, Math.min(2.5, vue.k * f)); vue.x = cx - (cx - vue.x) * k / vue.k; vue.y = cy - (cy - vue.y) * k / vue.k; vue.k = k; cadre();
+}
+function glisser(poignee, nom) {
+  poignee.onpointerdown = e => {
+    e.stopPropagation(); poignee.setPointerCapture(e.pointerId);
+    const x = e.clientX, y = e.clientY, p = { ...pos[nom] }; let bouge = false;
+    poignee.onpointermove = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 4) bouge = true; if (bouge) { pos[nom] = { x: p.x + (m.clientX - x) / vue.k, y: p.y + (m.clientY - y) / vue.k }; placer() } };
+    poignee.onpointerup = poignee.onpointercancel = () => { poignee.onpointermove = poignee.onpointerup = null; poignee.dataset.bouge = bouge ? "1" : ""; if (bouge) garde.ecrire("positions", pos) };
+  };
+  poignee.onclick = () => { if (!poignee.dataset.bouge) detail(nom); poignee.dataset.bouge = "" };
+}
+$("#schema").onpointerdown = e => {
+  if (e.target.closest("button,.table")) return;
+  const s = $("#schema"), x = e.clientX - vue.x, y = e.clientY - vue.y; s.setPointerCapture(e.pointerId); s.classList.add("tire");
+  s.onpointermove = m => { vue.x = m.clientX - x; vue.y = m.clientY - y; cadre() };
+  s.onpointerup = s.onpointercancel = () => { s.onpointermove = null; s.classList.remove("tire") };
+};
+$("#schema").addEventListener("wheel", e => { e.preventDefault(); const z = $("#schema").getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - z.left, e.clientY - z.top) }, { passive: false });
+$("#plus").onclick = () => zoom(1.2); $("#moins").onclick = () => zoom(1 / 1.2); $("#cadrer").onclick = toutVoir;
+$("#ranger").onclick = () => { ranger(); garde.ecrire("positions", pos); placer(); toutVoir() };
+$("#replier").onclick = e => { replie = !replie; e.target.textContent = replie ? "Toutes les colonnes" : "Clés seulement"; ranger(); dessinerCartes(); toutVoir() };
+function surligner() {
+  const q = $("#cherche").value.trim().toLowerCase();
+  const voisines = choisie && new Set([choisie, ...LIENS.filter(l => l.de === choisie || l.vers === choisie).flatMap(l => [l.de, l.vers])]);
+  for (const [n, c] of cartes) {
+    const trouve = !q || n.toLowerCase().includes(q) || T.get(n).colonnes.some(x => x.nom.toLowerCase().includes(q));
+    c.classList.toggle("attenue", !trouve || !q && voisines && !voisines.has(n)); c.classList.toggle("choisie", n === choisie);
+  }
+  for (const g of $("#liens").children) { const lie = g.dataset.de === choisie || g.dataset.vers === choisie; g.classList.toggle("attenue", !!choisie && !lie); g.classList.toggle("vif", !!choisie && lie) }
+}
+$("#cherche").oninput = () => { surligner(); pageTables() };
+
+// --- fiche d'une table
+const source = r => r && r.length ? el("small", {}, r.join(", ")) : null;
+function reglesDe(t) {
+  return [...t.checks.map(c => el("div", { class: "regle" }, c.texte, source(c.regles))),
+    ...t.cycles.map(c => el("div", { class: "regle" }, `${c.colonne} commence à : ${c.depart.join(" ou ")}`, el("ul", {}, c.passages.map(p => el("li", {}, `${p[0]} → ${p[1]}`)), c.interdits.map(i => el("li", { class: "nonp" }, i))), source(c.regles))),
+    ...t.verrous.map(v => el("div", { class: "regle" }, `Ligne ${v.texte}`, source(v.regles))),
+    ...t.uniques.map(u => el("div", { class: "regle" }, `Unique : ${u.texte}`, source(u.regles)))];
+}
+function tableau(t) {
+  return el("table", {}, el("tr", {}, ["Colonne", "Type", "Obligatoire", "Par défaut", "Source"].map(x => el("th", {}, x))),
+    t.colonnes.map(c => el("tr", {}, el("td", {}, badges(c), " ", el("b", {}, c.nom), c.note && c.note !== c.nom && el("div", { class: "vide" }, c.note)), el("td", {}, el("code", {}, c.type)), el("td", {}, c.vide ? "non" : "oui"), el("td", {}, c.defaut ?? "aucune"), el("td", {}, c.origine || "technique"))));
+}
+function detail(nom) {
+  const t = T.get(nom), f = $("#fiche"); choisie = nom; surligner();
+  const zone = el("textarea", { id: "note", placeholder: "Exemple : ajouter une date de livraison, email doit être unique" }); zone.value = notes[nom] || "";
+  zone.oninput = () => { zone.value.trim() ? notes[nom] = zone.value.trim() : delete notes[nom]; garde.ecrire("notes", notes) };
+  zone.onchange = dessinerCartes;
+  const phrases = LIENS.filter(l => l.de === nom || l.vers === nom).map(l => el("li", {},
+    `${l.de}.${l.colonnes.join(", ")} vers ${l.vers} : ${l.facultatif ? "facultatif" : "obligatoire"}. Supprimer ${l.vers} ${l.cascade ? `supprime aussi les lignes de ${l.de}` : l.annuler ? `vide ce lien dans ${l.de}, dont les lignes restent` : `est refusé s'il reste des lignes dans ${l.de}`}.`));
+  f.replaceChildren(...[el("button", { class: "fermer", onclick: fermer }, "Fermer"), el("h2", {}, nom), el("div", { class: "vide" }, t.note),
+    el("h3", {}, "Colonnes"), el("ul", {}, t.colonnes.map(c => el("li", {}, el("b", {}, c.nom), " ", el("code", {}, c.type), c.vide ? ", facultatif" : ", obligatoire", c.defaut ? `, par défaut : ${c.defaut}` : ""))),
+    el("h3", {}, "Liens"), phrases.length ? el("ul", {}, phrases) : el("p", { class: "vide" }, "Aucun lien."),
+    el("h3", {}, "Règles garanties par la base"), reglesDe(t).length ? reglesDe(t) : el("p", { class: "vide" }, "Aucune."),
+    el("h3", {}, "Index"), t.index.length ? el("ul", {}, t.index.map(i => el("li", {}, i.texte))) : el("p", { class: "vide" }, "Aucun en plus des clés."),
+    el("h3", {}, el("label", { for: "note" }, "Demander une correction")), zone].flat());
+  f.hidden = false;
+}
+function fermer() { $("#fiche").hidden = true; choisie = null; surligner() }
+addEventListener("keydown", e => { if (e.key === "Escape") fermer() });
+
+// --- autres onglets
+function pageTables() {
+  const q = $("#cherche").value.trim().toLowerCase();
+  const l = [...T.values()].filter(t => !q || t.nom.toLowerCase().includes(q) || t.colonnes.some(c => c.nom.toLowerCase().includes(q)));
+  $("#tables").replaceChildren(...(l.length ? l.map(t => el("div", { class: "bloc" }, el("h2", {}, t.nom), el("p", { class: "vide" }, t.note), tableau(t))) : [el("p", { class: "vide" }, "Aucune table ne correspond à cette recherche.")]));
+}
+const liste = (l, vide, classe) => l.length ? el("ul", {}, l.map(x => el("li", classe ? { class: classe } : {}, x))) : el("p", { class: "vide" }, vide);
+$("#regles").append(
+  el("div", { class: "bloc" }, el("h2", {}, "La base acceptera"), liste(D.cas.filter(c => c.ok).map(c => c.phrase), "Aucun cas.", "oui")),
+  el("div", { class: "bloc" }, el("h2", {}, "La base refusera"), liste(D.cas.filter(c => !c.ok).map(c => c.phrase), "Aucun cas.", "nonp")),
+  ...[...T.values()].filter(t => reglesDe(t).length).map(t => el("div", { class: "bloc" }, el("h2", {}, t.nom), reglesDe(t))));
+function sql(texte) {
+  const p = el("pre"), re = /(--[^\n]*|\/\*[\s\S]*?\*\/)|(N?'(?:[^']|'')*')|\b(CREATE|TABLE|ALTER|ADD|CONSTRAINT|PRIMARY|FOREIGN|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|DEFAULT|INDEX|ON|DELETE|UPDATE|INSERT|CASCADE|TRIGGER|FUNCTION|BEGIN|END|IF|EXISTS|SELECT|FROM|WHERE|AND|OR|IN|AS|IS|RETURN|RETURNS|THEN|FOR|EACH|ROW|BEFORE|AFTER|IDENTITY|GENERATED|ALWAYS|COMMENT|SET|JOIN|THROW|RAISE|SIGNAL|GO)\b/g;
+  let i = 0;
+  for (const m of texte.matchAll(re)) { p.append(texte.slice(i, m.index), el("span", { class: m[1] ? "cm" : m[2] ? "ch" : "mc" }, m[0])); i = m.index + m[0].length }
+  p.append(texte.slice(i)); return p;
+}
+async function copier(b, texte) {
+  try { await navigator.clipboard.writeText(texte) } catch { const z = el("textarea"); z.value = texte; document.body.append(z); z.select(); document.execCommand("copy"); z.remove() }
+  const n = b.textContent; b.textContent = "Copié"; setTimeout(() => b.textContent = n, 1400);
+}
+$("#script").append(D.script ? el("div", { class: "bloc", style: "max-width:none" }, el("p", {}, el("button", { onclick: e => copier(e.target, D.script) }, "Copier le script")), sql(D.script)) : el("div", { class: "bloc" }, `Aucun script : ${D.raison || "voir l'onglet À vérifier"}.`));
+function pageValider() {
+  const n = Object.entries(notes).filter(([t]) => T.has(t));
+  const texte = `Corrections demandées sur le schéma physique du projet ${D.projet} (repère ${D.repere}) :\n` + n.map(([t, x]) => `- ${t} (${T.get(t).origine}) : ${x}`).join("\n");
+  const bloc = (titre, ...c) => el("div", { class: "bloc" }, el("h2", {}, titre), ...c);
+  $("#valider").replaceChildren(
+    bloc("Résultat de l'essai", el("p", {}, D.verdict === "teste" ? `Le script a été exécuté sur une base ${D.moteur} jetable. La structure est conforme et les ${D.cas_joues} cas donnent le résultat prévu.${D.reserve ? ` Avec une réserve : ${D.reserve}.` : ""}` : D.verdict === "non_teste" ? `Ce script n'a jamais été exécuté : ${D.raison}.` : "Le script ne doit pas être utilisé."), D.problemes.length ? liste(D.problemes, "", "nonp") : "", D.reserve && D.sans_preuve.length ? liste(D.sans_preuve, "", "nonp") : ""),
+    D.changements.length ? bloc("Changé depuis votre dernière validation", liste(D.changements, "")) : "",
+    bloc("Ce que la base ne garantit pas", el("p", { class: "vide" }, "À traiter dans l'application."), liste(D.hors_base, "Rien.")),
+    bloc("Choix faits sans vous interroger", liste(D.choix, "Aucun.")), bloc("Avertissements", liste(D.avertissements, "Aucun.")),
+    bloc("Vos corrections", n.length ? el("ul", {}, n.map(([t, x]) => el("li", {}, el("b", {}, t), ` : ${x}`))) : el("p", { class: "vide" }, "Aucune. Pour en demander une, cliquez sur une table du schéma."),
+      n.length ? el("p", {}, el("button", { onclick: e => copier(e.target, texte) }, "Copier les corrections"), " puis collez-les dans la conversation avec l'agent.") : ""),
+    D.verdict === "echec" ? "" : bloc("Valider", n.length ? el("p", {}, "Vous avez des corrections en attente : transmettez-les avant de valider.") : el("p", {}, "Si le schéma vous convient, lancez cette commande dans votre terminal :"),
+      el("p", {}, el("code", {}, D.commande), " ", el("button", { onclick: e => copier(e.target, D.commande) }, "Copier")), el("p", { class: "vide" }, `Repère de ce schéma : ${D.repere}. Le terminal doit afficher le même.`)));
+}
+const theme = v => { document.documentElement.dataset.theme = v; garde.ecrire("theme", v) };
+$("#theme").onclick = () => theme(document.documentElement.dataset.theme === "sombre" ? "clair" : "sombre");
+theme(garde.lire("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair"));
+if (![...T.keys()].every(n => pos[n])) { pos = {}; ranger() }
+dessinerCartes(); pageTables(); ouvrir(ONGLETS.some(o => "#" + o[0] === location.hash) ? location.hash.slice(1) : "schema"); toutVoir();
+addEventListener("resize", toutVoir);
+</script>
+</body>
+</html>

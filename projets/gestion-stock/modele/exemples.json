@@ -1,0 +1,6669 @@
+{
+  "preparation": [
+    {
+      "inserer": "ENT-002",
+      "alias": "F1",
+      "valeurs": {
+        "ATT-010": "F-01",
+        "ATT-011": "Visserie du Nord",
+        "ATT-012": "ventes@visnord.example",
+        "ATT-013": "01 99 00 20 01",
+        "ATT-014": 3
+      }
+    },
+    {
+      "inserer": "ENT-002",
+      "alias": "F3",
+      "valeurs": {
+        "ATT-010": "F-03",
+        "ATT-011": "Fournitures Démo",
+        "ATT-012": "contact@demo.example",
+        "ATT-013": "01 99 00 20 03",
+        "ATT-014": 5
+      }
+    },
+    {
+      "inserer": "ENT-001",
+      "alias": "VIS",
+      "valeurs": {
+        "ATT-001": "VIS-0440",
+        "ATT-002": "Vis bois 4x40, boîte de 200",
+        "ATT-003": "Visserie",
+        "ATT-004": "boîte",
+        "ATT-005": 3.2,
+        "ATT-006": 6.9,
+        "ATT-007": 120,
+        "ATT-008": 30,
+        "ATT-009": 20,
+        "REL-001": "F1"
+      }
+    },
+    {
+      "inserer": "ENT-001",
+      "alias": "COL",
+      "valeurs": {
+        "ATT-001": "COL-0310",
+        "ATT-002": "Colle de montage 310 ml",
+        "ATT-003": "Colles",
+        "ATT-004": "pièce",
+        "ATT-005": 2.95,
+        "ATT-006": 5.8,
+        "ATT-007": 4,
+        "ATT-008": 20,
+        "ATT-009": 20,
+        "REL-001": "F3"
+      }
+    },
+    {
+      "inserer": "ENT-001",
+      "alias": "CAB",
+      "valeurs": {
+        "ATT-001": "CAB-0315",
+        "ATT-002": "Câble électrique 3G1,5",
+        "ATT-003": "Électricité",
+        "ATT-004": "mètre",
+        "ATT-005": 0.62,
+        "ATT-006": 1.35,
+        "ATT-007": 350,
+        "ATT-008": 100,
+        "ATT-009": 20,
+        "REL-001": "F3"
+      }
+    },
+    {
+      "inserer": "ENT-001",
+      "alias": "PER",
+      "valeurs": {
+        "ATT-001": "PER-0750",
+        "ATT-002": "Perceuse à percussion 750 W",
+        "ATT-003": "Électroportatif",
+        "ATT-004": "pièce",
+        "ATT-005": 46,
+        "ATT-006": 89,
+        "ATT-007": 7,
+        "ATT-008": 5,
+        "ATT-009": 20,
+        "REL-001": "F1"
+      }
+    },
+    {
+      "inserer": "ENT-004",
+      "alias": "CL12",
+      "valeurs": {
+        "ATT-023": "C-0012",
+        "ATT-024": "Menuiserie Dubois",
+        "ATT-025": "Pro",
+        "ATT-026": "4 rue des Essais",
+        "ATT-027": "00000",
+        "ATT-028": "Exempleville",
+        "ATT-030": "01 99 00 10 12",
+        "ATT-055": "2026-10-01",
+        "ATT-029": "contact@dubois.example"
+      }
+    },
+    {
+      "inserer": "ENT-004",
+      "alias": "CL13",
+      "valeurs": {
+        "ATT-023": "C-0013",
+        "ATT-024": "Claire Exemple",
+        "ATT-025": "Particulier",
+        "ATT-026": "18 avenue du Test",
+        "ATT-027": "00000",
+        "ATT-028": "Exempleville",
+        "ATT-030": "01 99 00 10 13",
+        "ATT-055": "2026-10-01"
+      }
+    },
+    {
+      "inserer": "ENT-003",
+      "alias": "BC",
+      "valeurs": {
+        "ATT-015": "BA-2026-0061",
+        "ATT-016": "2026-11-03",
+        "ATT-018": "en cours",
+        "REL-002": "F3"
+      }
+    },
+    {
+      "inserer": "REL-003",
+      "alias": "LBCCOL",
+      "valeurs": {
+        "ENT-003": "BC",
+        "ENT-001": "COL",
+        "ATT-019": 60,
+        "ATT-020": 2.95
+      }
+    },
+    {
+      "inserer": "REL-003",
+      "alias": "LBCCAB",
+      "valeurs": {
+        "ENT-003": "BC",
+        "ENT-001": "CAB",
+        "ATT-019": 200,
+        "ATT-020": 0.62
+      }
+    },
+    {
+      "inserer": "ENT-003",
+      "alias": "BR",
+      "valeurs": {
+        "ATT-015": "BA-2026-0050",
+        "ATT-016": "2026-10-20",
+        "ATT-018": "en cours",
+        "REL-002": "F3"
+      }
+    },
+    {
+      "inserer": "REL-003",
+      "alias": "LBRCOL",
+      "valeurs": {
+        "ENT-003": "BR",
+        "ENT-001": "COL",
+        "ATT-019": 60,
+        "ATT-020": 2.95
+      }
+    },
+    {
+      "inserer": "REL-003",
+      "alias": "LBRCAB",
+      "valeurs": {
+        "ENT-003": "BR",
+        "ENT-001": "CAB",
+        "ATT-019": 100,
+        "ATT-020": 0.62
+      }
+    },
+    {
+      "modifier": "BR",
+      "valeurs": {
+        "ATT-018": "reçu",
+        "ATT-054": "2026-10-25"
+      }
+    },
+    {
+      "inserer": "ENT-003",
+      "alias": "BX",
+      "valeurs": {
+        "ATT-015": "BA-2026-0055",
+        "ATT-016": "2026-10-28",
+        "ATT-018": "en cours",
+        "REL-002": "F3"
+      }
+    },
+    {
+      "inserer": "REL-003",
+      "alias": "LBXCOL",
+      "valeurs": {
+        "ENT-003": "BX",
+        "ENT-001": "COL",
+        "ATT-019": 20,
+        "ATT-020": 2.95
+      }
+    },
+    {
+      "modifier": "BX",
+      "valeurs": {
+        "ATT-018": "annulé"
+      }
+    },
+    {
+      "inserer": "ENT-005",
+      "alias": "CP",
+      "valeurs": {
+        "ATT-031": "CMD-2026-0160",
+        "ATT-032": "2026-11-02",
+        "ATT-033": "en préparation",
+        "ATT-034": 0,
+        "REL-004": "CL12"
+      }
+    },
+    {
+      "inserer": "REL-005",
+      "alias": "LCPVIS",
+      "valeurs": {
+        "ENT-005": "CP",
+        "ENT-001": "VIS",
+        "ATT-035": 10,
+        "ATT-036": 6.9,
+        "ATT-049": 20
+      }
+    },
+    {
+      "inserer": "ENT-005",
+      "alias": "CL",
+      "valeurs": {
+        "ATT-031": "CMD-2026-0158",
+        "ATT-032": "2026-11-02",
+        "ATT-033": "en préparation",
+        "ATT-034": 0,
+        "REL-004": "CL12"
+      }
+    },
+    {
+      "inserer": "REL-005",
+      "alias": "LCLVIS",
+      "valeurs": {
+        "ENT-005": "CL",
+        "ENT-001": "VIS",
+        "ATT-035": 10,
+        "ATT-036": 6.9,
+        "ATT-049": 20
+      }
+    },
+    {
+      "inserer": "REL-005",
+      "alias": "LCLCAB",
+      "valeurs": {
+        "ENT-005": "CL",
+        "ENT-001": "CAB",
+        "ATT-035": 50,
+        "ATT-036": 1.35,
+        "ATT-049": 20
+      }
+    },
+    {
+      "modifier": "CL",
+      "valeurs": {
+        "ATT-033": "livrée",
+        "ATT-043": "BL-2026-0144",
+        "ATT-044": "2026-11-05"
+      }
+    },
+    {
+      "inserer": "ENT-005",
+      "alias": "CF",
+      "valeurs": {
+        "ATT-031": "CMD-2026-0157",
+        "ATT-032": "2026-11-02",
+        "ATT-033": "en préparation",
+        "ATT-034": 5,
+        "REL-004": "CL12"
+      }
+    },
+    {
+      "inserer": "REL-005",
+      "alias": "LCFVIS",
+      "valeurs": {
+        "ENT-005": "CF",
+        "ENT-001": "VIS",
+        "ATT-035": 10,
+        "ATT-036": 6.9,
+        "ATT-049": 20
+      }
+    },
+    {
+      "inserer": "REL-005",
+      "alias": "LCFCAB",
+      "valeurs": {
+        "ENT-005": "CF",
+        "ENT-001": "CAB",
+        "ATT-035": 50,
+        "ATT-036": 1.35,
+        "ATT-049": 20
+      }
+    },
+    {
+      "modifier": "CF",
+      "valeurs": {
+        "ATT-033": "livrée",
+        "ATT-043": "BL-2026-0143",
+        "ATT-044": "2026-11-05"
+      }
+    },
+    {
+      "modifier": "CF",
+      "valeurs": {
+        "ATT-033": "facturée",
+        "ATT-046": "FA-2026-0139",
+        "ATT-047": "2026-11-05",
+        "ATT-048": "2026-12-05",
+        "ATT-050": "Menuiserie Dubois",
+        "ATT-051": "4 rue des Essais",
+        "ATT-052": "00000",
+        "ATT-053": "Exempleville"
+      }
+    },
+    {
+      "inserer": "ENT-005",
+      "alias": "CX",
+      "valeurs": {
+        "ATT-031": "CMD-2026-0159",
+        "ATT-032": "2026-11-02",
+        "ATT-033": "en préparation",
+        "ATT-034": 0,
+        "REL-004": "CL13"
+      }
+    },
+    {
+      "inserer": "REL-005",
+      "alias": "LCXPER",
+      "valeurs": {
+        "ENT-005": "CX",
+        "ENT-001": "PER",
+        "ATT-035": 1,
+        "ATT-036": 89,
+        "ATT-049": 20
+      }
+    },
+    {
+      "modifier": "CX",
+      "valeurs": {
+        "ATT-033": "annulée"
+      }
+    }
+  ],
+  "cas": [
+    {
+      "id": "CAS-001",
+      "phrase": "Un produit MAR-0100 « Marteau 500 g », catégorie Outillage, vendu à la pièce, acheté 8,00 € et vendu 15,00 €, avec F-02 comme fournisseur habituel, est accepté même s'il n'a jamais été acheté ni commandé.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-001",
+        "RG-002",
+        "Q-013"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-001"
+      ]
+    },
+    {
+      "id": "CAS-002",
+      "phrase": "Une seconde fiche produit portant la référence VIS-0440, déjà prise, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-015"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "VIS-0440",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "ENT-001"
+      },
+      "traduit": [
+        "PHR-002"
+      ]
+    },
+    {
+      "id": "CAS-003",
+      "phrase": "Un produit MAR-0101 sans désignation est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-002"
+      },
+      "traduit": [
+        "PHR-003"
+      ]
+    },
+    {
+      "id": "CAS-004",
+      "phrase": "Un produit MAR-0102 sans catégorie est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-002": "Marteau 500 g",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-003"
+      },
+      "traduit": [
+        "PHR-004"
+      ]
+    },
+    {
+      "id": "CAS-005",
+      "phrase": "Un produit MAR-0103 sans unité de vente est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-001",
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-004"
+      },
+      "traduit": [
+        "PHR-005"
+      ]
+    },
+    {
+      "id": "CAS-006",
+      "phrase": "Un produit sans prix d'achat est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-002",
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-005"
+      },
+      "traduit": [
+        "PHR-009"
+      ]
+    },
+    {
+      "id": "CAS-007",
+      "phrase": "Un produit sans prix de vente est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-002",
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-006"
+      },
+      "traduit": [
+        "PHR-010"
+      ]
+    },
+    {
+      "id": "CAS-008",
+      "phrase": "Un produit de catégorie « Jardinage », que personne n'avait encore employée, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-039"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Jardinage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-006"
+      ]
+    },
+    {
+      "id": "CAS-009",
+      "phrase": "Un produit dont la référence compte 20 caractères est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "ABCDEFGHIJ0123456789",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-007"
+      ]
+    },
+    {
+      "id": "CAS-010",
+      "phrase": "Un produit dont la référence compte 21 caractères est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "ABCDEFGHIJ01234567890",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "format",
+        "element": "ATT-001"
+      },
+      "traduit": [
+        "PHR-008"
+      ]
+    },
+    {
+      "id": "CAS-011",
+      "phrase": "Un produit dont le prix de vente est de 0,00 € est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-011"
+      ]
+    },
+    {
+      "id": "CAS-012",
+      "phrase": "Un produit dont le prix de vente est de -0,01 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": -0.01,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-003"
+      },
+      "traduit": [
+        "PHR-012"
+      ]
+    },
+    {
+      "id": "CAS-013",
+      "phrase": "Un produit dont le prix d'achat est de -2,00 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": -2,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-002"
+      },
+      "traduit": [
+        "PHR-013"
+      ]
+    },
+    {
+      "id": "CAS-014",
+      "phrase": "Un produit dont le seuil d'alerte est de 0 est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 0,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-014"
+      ]
+    },
+    {
+      "id": "CAS-015",
+      "phrase": "Un produit dont le seuil d'alerte est de -1 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": -1,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-004"
+      },
+      "traduit": [
+        "PHR-015"
+      ]
+    },
+    {
+      "id": "CAS-016",
+      "phrase": "Un produit dont le taux de TVA est de 0 % est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 0,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-016"
+      ]
+    },
+    {
+      "id": "CAS-017",
+      "phrase": "Un produit dont le taux de TVA est de -5,5 % est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": -5.5,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-007"
+      },
+      "traduit": [
+        "PHR-017"
+      ]
+    },
+    {
+      "id": "CAS-018",
+      "phrase": "Deux produits de la même catégorie, l'un à 20 % de TVA et l'autre à 10 %, sont acceptés.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-060"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "ENT-001",
+          "alias": "N",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 10,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-018"
+      ]
+    },
+    {
+      "id": "CAS-019",
+      "phrase": "Un nouveau produit saisi sans quantité, sans seuil et sans taux de TVA est accepté, avec un stock de 0, un seuil de 0 et une TVA à 20 %.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-061"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-019"
+      ]
+    },
+    {
+      "id": "CAS-020",
+      "phrase": "Un produit sans fournisseur habituel est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-005",
+        "Q-012"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "REL-001"
+      },
+      "traduit": [
+        "PHR-020"
+      ]
+    },
+    {
+      "id": "CAS-021",
+      "phrase": "Deux produits différents qui ont tous les deux F-03 comme fournisseur habituel sont acceptés.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-012"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F3"
+          }
+        },
+        {
+          "inserer": "ENT-001",
+          "alias": "N",
+          "valeurs": {
+            "ATT-001": "MAR-0101",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F3"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-022"
+      ]
+    },
+    {
+      "id": "CAS-022",
+      "phrase": "Corriger la faute « Perceuze » en « Perceuse » dans la désignation d'un produit déjà facturé est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-020",
+        "Q-046"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "PER-0800",
+            "ATT-002": "Perceuze",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNM",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "M",
+            "ATT-035": 1,
+            "ATT-036": 15,
+            "ATT-049": 20
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0200",
+            "ATT-044": "2026-11-05"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0200",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        },
+        {
+          "modifier": "M",
+          "valeurs": {
+            "ATT-002": "Perceuse"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-023"
+      ]
+    },
+    {
+      "id": "CAS-023",
+      "phrase": "Après l'inventaire, écrire 118 boîtes à la place de 120 pour un produit, sans achat ni vente, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-021",
+        "Q-019"
+      ],
+      "etapes": [
+        {
+          "modifier": "VIS",
+          "valeurs": {
+            "ATT-007": 118
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-025"
+      ]
+    },
+    {
+      "id": "CAS-024",
+      "phrase": "À l'inventaire, écrire un stock de 0 pour un produit introuvable est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-003",
+        "RG-021"
+      ],
+      "etapes": [
+        {
+          "modifier": "VIS",
+          "valeurs": {
+            "ATT-007": 0
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-026"
+      ]
+    },
+    {
+      "id": "CAS-025",
+      "phrase": "À l'inventaire, écrire un stock de -1 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-003",
+        "Q-002"
+      ],
+      "etapes": [
+        {
+          "modifier": "VIS",
+          "valeurs": {
+            "ATT-007": -1
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-001"
+      },
+      "traduit": [
+        "PHR-027"
+      ]
+    },
+    {
+      "id": "CAS-026",
+      "phrase": "Un stock de 12,5 mètres de câble est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-027"
+      ],
+      "etapes": [
+        {
+          "modifier": "CAB",
+          "valeurs": {
+            "ATT-007": 12.5
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-028"
+      ]
+    },
+    {
+      "id": "CAS-027",
+      "phrase": "Un fournisseur F-10 « Outils du Centre », avec un email et un téléphone mais sans délai de livraison, sans produit et sans bon d'achat, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-006",
+        "Q-012",
+        "Q-013",
+        "Q-047"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-032"
+      ]
+    },
+    {
+      "id": "CAS-028",
+      "phrase": "Un second fournisseur portant le code F-01, déjà pris, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-062"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-01",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "ENT-002"
+      },
+      "traduit": [
+        "PHR-033"
+      ]
+    },
+    {
+      "id": "CAS-029",
+      "phrase": "Un fournisseur sans nom est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-006",
+        "Q-062"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-011"
+      },
+      "traduit": [
+        "PHR-034"
+      ]
+    },
+    {
+      "id": "CAS-030",
+      "phrase": "Un fournisseur sans email est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-006",
+        "Q-062"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-013": "01 99 00 20 10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-012"
+      },
+      "traduit": [
+        "PHR-035"
+      ]
+    },
+    {
+      "id": "CAS-031",
+      "phrase": "Un fournisseur sans téléphone est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-006",
+        "Q-062"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-013"
+      },
+      "traduit": [
+        "PHR-036"
+      ]
+    },
+    {
+      "id": "CAS-032",
+      "phrase": "Un client particulier sans email et sans aucune commande est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-010",
+        "RG-024",
+        "Q-004",
+        "Q-013"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-037"
+      ]
+    },
+    {
+      "id": "CAS-033",
+      "phrase": "Une commande passée par C-0013, qui n'a pas d'email, est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-024",
+        "Q-004"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL13"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-038"
+      ]
+    },
+    {
+      "id": "CAS-034",
+      "phrase": "Un second client portant le code C-0012, déjà pris, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0012",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "ENT-004"
+      },
+      "traduit": [
+        "PHR-039"
+      ]
+    },
+    {
+      "id": "CAS-035",
+      "phrase": "Un client sans nom est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-010",
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-024"
+      },
+      "traduit": [
+        "PHR-040"
+      ]
+    },
+    {
+      "id": "CAS-036",
+      "phrase": "Un client sans adresse est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-010",
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-026"
+      },
+      "traduit": [
+        "PHR-041"
+      ]
+    },
+    {
+      "id": "CAS-037",
+      "phrase": "Un client sans code postal est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-027"
+      },
+      "traduit": [
+        "PHR-042"
+      ]
+    },
+    {
+      "id": "CAS-038",
+      "phrase": "Un client sans ville est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-028"
+      },
+      "traduit": [
+        "PHR-043"
+      ]
+    },
+    {
+      "id": "CAS-039",
+      "phrase": "Un client sans téléphone est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-010",
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-030"
+      },
+      "traduit": [
+        "PHR-044"
+      ]
+    },
+    {
+      "id": "CAS-040",
+      "phrase": "Un client sans type est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-064"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-025"
+      },
+      "traduit": [
+        "PHR-047"
+      ]
+    },
+    {
+      "id": "CAS-041",
+      "phrase": "Un client de type « Pro » est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-037"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Pro",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-045"
+      ]
+    },
+    {
+      "id": "CAS-042",
+      "phrase": "Un client de type « Association » est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-037"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Association",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "format",
+        "element": "ATT-025"
+      },
+      "traduit": [
+        "PHR-046"
+      ]
+    },
+    {
+      "id": "CAS-043",
+      "phrase": "Un client créé sans préciser la date de création est accepté, avec la date du jour.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-064",
+        "Q-070"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-049"
+      ]
+    },
+    {
+      "id": "CAS-044",
+      "phrase": "Un bon d'achat BA-2026-0070 adressé à F-03, avec 60 colles à 2,95 € et 100 mètres de câble à 0,80 €, sans date de livraison souhaitée, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-007",
+        "Q-063"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": 2.95
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCAB",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "CAB",
+            "ATT-019": 100,
+            "ATT-020": 0.8
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-050"
+      ]
+    },
+    {
+      "id": "CAS-045",
+      "phrase": "Un bon d'achat sans fournisseur est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-007"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "REL-002"
+      },
+      "traduit": [
+        "PHR-051"
+      ]
+    },
+    {
+      "id": "CAS-046",
+      "phrase": "Un bon d'achat adressé à F-01 pour la colle COL-0310, dont le fournisseur habituel est F-03, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-005",
+        "RG-007",
+        "Q-011"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F1"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": 2.95
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-054"
+      ]
+    },
+    {
+      "id": "CAS-047",
+      "phrase": "Un second bon d'achat adressé au même fournisseur F-03, pour la même colle, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-013"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": 2.95
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-055"
+      ]
+    },
+    {
+      "id": "CAS-048",
+      "phrase": "Une seconde ligne de colle COL-0310 dans un bon d'achat qui en contient déjà une est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-032",
+        "Q-016"
+      ],
+      "etapes": [
+        {
+          "inserer": "REL-003",
+          "alias": "Z",
+          "valeurs": {
+            "ENT-003": "BC",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": 2.95
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "REL-003"
+      },
+      "traduit": [
+        "PHR-056"
+      ]
+    },
+    {
+      "id": "CAS-049",
+      "phrase": "Un bon d'achat de 0,01 mètre de câble est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-027",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCAB",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "CAB",
+            "ATT-019": 0.01,
+            "ATT-020": 0.62
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-057"
+      ]
+    },
+    {
+      "id": "CAS-050",
+      "phrase": "Un bon d'achat de 0 colle est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 0,
+            "ATT-020": 2.95
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-010"
+      },
+      "traduit": [
+        "PHR-058"
+      ]
+    },
+    {
+      "id": "CAS-051",
+      "phrase": "Un bon d'achat de -3 colles est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": -3,
+            "ATT-020": 2.95
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-010"
+      },
+      "traduit": [
+        "PHR-059"
+      ]
+    },
+    {
+      "id": "CAS-052",
+      "phrase": "Un bon d'achat avec une colle à 0,00 € est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": 0
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-060"
+      ]
+    },
+    {
+      "id": "CAS-053",
+      "phrase": "Un bon d'achat avec une colle à -2,95 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": -2.95
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-005"
+      },
+      "traduit": [
+        "PHR-061"
+      ]
+    },
+    {
+      "id": "CAS-054",
+      "phrase": "Sur un bon d'achat en cours, corriger le prix de la colle de 2,95 € à 3,10 €, sans changer la fiche du produit, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-044",
+        "Q-068"
+      ],
+      "etapes": [
+        {
+          "modifier": "LBCCOL",
+          "valeurs": {
+            "ATT-020": 3.1
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-062"
+      ]
+    },
+    {
+      "id": "CAS-055",
+      "phrase": "Sur un bon d'achat reçu, corriger le prix de la colle de 2,95 € à 3,10 € est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "RG-044",
+        "Q-021",
+        "Q-068"
+      ],
+      "etapes": [
+        {
+          "modifier": "LBRCOL",
+          "valeurs": {
+            "ATT-020": 3.1
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-037"
+      },
+      "traduit": [
+        "PHR-063"
+      ]
+    },
+    {
+      "id": "CAS-056",
+      "phrase": "Sur un bon d'achat reçu, passer la quantité de colles de 60 à 50 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "modifier": "LBRCOL",
+          "valeurs": {
+            "ATT-019": 50
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-037"
+      },
+      "traduit": [
+        "PHR-064"
+      ]
+    },
+    {
+      "id": "CAS-057",
+      "phrase": "Ajouter un marteau à un bon d'achat déjà reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LBRM",
+          "valeurs": {
+            "ENT-003": "BR",
+            "ENT-001": "M",
+            "ATT-019": 1,
+            "ATT-020": 8
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-037"
+      },
+      "traduit": [
+        "PHR-065"
+      ]
+    },
+    {
+      "id": "CAS-058",
+      "phrase": "Retirer la colle d'un bon d'achat déjà reçu, qui contient aussi du câble, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "supprimer": "LBRCOL"
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-037"
+      },
+      "traduit": [
+        "PHR-066"
+      ]
+    },
+    {
+      "id": "CAS-059",
+      "phrase": "Un bon d'achat à l'état « expédié » est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-008"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "expédié",
+            "REL-002": "F3"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "format",
+        "element": "ATT-018"
+      },
+      "traduit": [
+        "PHR-067"
+      ]
+    },
+    {
+      "id": "CAS-060",
+      "phrase": "Un bon d'achat à l'état « partiellement reçu », avec 50 colles arrivées sur 60, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-008",
+        "RG-026",
+        "Q-007"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "partiellement reçu"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "format",
+        "element": "ATT-018"
+      },
+      "traduit": [
+        "PHR-068"
+      ]
+    },
+    {
+      "id": "CAS-061",
+      "phrase": "Passer à « reçu » un bon d'achat en cours de 60 colles, avec sa date de réception, est accepté : le stock passe de 4 à 64.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-009",
+        "RG-034",
+        "RG-042",
+        "Q-018"
+      ],
+      "etapes": [
+        {
+          "modifier": "COL",
+          "valeurs": {
+            "ATT-007": 64
+          }
+        },
+        {
+          "modifier": "CAB",
+          "valeurs": {
+            "ATT-007": 550
+          }
+        },
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "reçu",
+            "ATT-054": "2026-11-10"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-069"
+      ]
+    },
+    {
+      "id": "CAS-062",
+      "phrase": "Sur un bon en cours de 60 colles dont 50 sont arrivées, ramener la quantité à 50 puis passer le bon à « reçu » est accepté : le stock passe de 4 à 54.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-009",
+        "RG-026",
+        "Q-066"
+      ],
+      "etapes": [
+        {
+          "modifier": "LBCCOL",
+          "valeurs": {
+            "ATT-019": 50
+          }
+        },
+        {
+          "modifier": "COL",
+          "valeurs": {
+            "ATT-007": 54
+          }
+        },
+        {
+          "modifier": "CAB",
+          "valeurs": {
+            "ATT-007": 550
+          }
+        },
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "reçu",
+            "ATT-054": "2026-11-10"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-071"
+      ]
+    },
+    {
+      "id": "CAS-063",
+      "phrase": "Sur un bon en cours de colle et de câble, retirer le câble qui n'est pas arrivé est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-026",
+        "Q-066"
+      ],
+      "etapes": [
+        {
+          "supprimer": "LBCCAB"
+        }
+      ],
+      "traduit": [
+        "PHR-072"
+      ]
+    },
+    {
+      "id": "CAS-064",
+      "phrase": "Annuler un bon d'achat en cours est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "annulé"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-075"
+      ]
+    },
+    {
+      "id": "CAS-065",
+      "phrase": "Annuler un bon d'achat déjà reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ],
+      "etapes": [
+        {
+          "modifier": "BR",
+          "valeurs": {
+            "ATT-018": "annulé",
+            "ATT-054": null
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-028"
+      },
+      "traduit": [
+        "PHR-076"
+      ]
+    },
+    {
+      "id": "CAS-066",
+      "phrase": "Remettre « en cours » un bon d'achat reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ],
+      "etapes": [
+        {
+          "modifier": "BR",
+          "valeurs": {
+            "ATT-018": "en cours",
+            "ATT-054": null
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-028"
+      },
+      "traduit": [
+        "PHR-077"
+      ]
+    },
+    {
+      "id": "CAS-067",
+      "phrase": "Remettre « en cours » un bon d'achat annulé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ],
+      "etapes": [
+        {
+          "modifier": "BX",
+          "valeurs": {
+            "ATT-018": "en cours"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-028"
+      },
+      "traduit": [
+        "PHR-078"
+      ]
+    },
+    {
+      "id": "CAS-068",
+      "phrase": "Passer à « reçu » un bon d'achat annulé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-018"
+      ],
+      "etapes": [
+        {
+          "modifier": "BX",
+          "valeurs": {
+            "ATT-018": "reçu",
+            "ATT-054": "2026-11-10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-028"
+      },
+      "traduit": [
+        "PHR-079"
+      ]
+    },
+    {
+      "id": "CAS-069",
+      "phrase": "Passer un bon d'achat à « reçu » sans date de réception est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-042",
+        "Q-063"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "reçu"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-025"
+      },
+      "traduit": [
+        "PHR-080"
+      ]
+    },
+    {
+      "id": "CAS-070",
+      "phrase": "Un bon d'achat en cours qui porte une date de réception est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-042",
+        "Q-063"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3",
+            "ATT-054": "2026-11-10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-026"
+      },
+      "traduit": [
+        "PHR-081"
+      ]
+    },
+    {
+      "id": "CAS-071",
+      "phrase": "Un bon d'achat annulé qui porte une date de réception est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-042",
+        "Q-063"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "annulé",
+            "ATT-054": "2026-11-10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-026"
+      },
+      "traduit": [
+        "PHR-082"
+      ]
+    },
+    {
+      "id": "CAS-072",
+      "phrase": "Un bon d'achat du 03/11/2026 reçu le 03/11/2026 est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "reçu",
+            "ATT-054": "2026-11-03"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-083"
+      ]
+    },
+    {
+      "id": "CAS-073",
+      "phrase": "Un bon d'achat du 03/11/2026 reçu le 02/11/2026 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-018": "reçu",
+            "ATT-054": "2026-11-02"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-021"
+      },
+      "traduit": [
+        "PHR-084"
+      ]
+    },
+    {
+      "id": "CAS-074",
+      "phrase": "La liste des achats en cours montre un bon en cours avec son numéro, sa date, son fournisseur, ses produits et leurs quantités : c'est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-029",
+        "Q-036"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LNCOL",
+          "valeurs": {
+            "ENT-003": "N",
+            "ENT-001": "COL",
+            "ATT-019": 60,
+            "ATT-020": 2.95
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-085"
+      ]
+    },
+    {
+      "id": "CAS-075",
+      "phrase": "Une commande de C-0012 avec un seul produit, 10 boîtes de vis, saisie sans date, sans statut et sans remise, est acceptée : elle prend la date du jour, le statut « en préparation » et une remise de 0 %.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-011",
+        "RG-013",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-087"
+      ]
+    },
+    {
+      "id": "CAS-076",
+      "phrase": "Une commande sans client est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-011"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "REL-004"
+      },
+      "traduit": [
+        "PHR-088"
+      ]
+    },
+    {
+      "id": "CAS-077",
+      "phrase": "Une seconde commande du même client C-0012, pour le même produit, est acceptée, et les deux se retrouvent à partir du client avec leur date, leur statut et leurs quantités.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-028",
+        "Q-013",
+        "Q-036"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-092"
+      ]
+    },
+    {
+      "id": "CAS-078",
+      "phrase": "Une seconde ligne de 5 boîtes de vis VIS-0440 dans une commande qui en contient déjà 10 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-032",
+        "Q-016"
+      ],
+      "etapes": [
+        {
+          "inserer": "REL-005",
+          "alias": "Z",
+          "valeurs": {
+            "ENT-005": "CP",
+            "ENT-001": "VIS",
+            "ATT-035": 5,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "REL-005"
+      },
+      "traduit": [
+        "PHR-093"
+      ]
+    },
+    {
+      "id": "CAS-079",
+      "phrase": "Dans une commande en préparation, passer la quantité de boîtes de vis de 10 à 15 est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-032",
+        "RG-041",
+        "Q-016"
+      ],
+      "etapes": [
+        {
+          "modifier": "LCPVIS",
+          "valeurs": {
+            "ATT-035": 15
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-094"
+      ]
+    },
+    {
+      "id": "CAS-080",
+      "phrase": "Une commande de 12,5 mètres de câble est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-012",
+        "Q-027"
+      ],
+      "etapes": [
+        {
+          "inserer": "REL-005",
+          "alias": "LCPCAB",
+          "valeurs": {
+            "ENT-005": "CP",
+            "ENT-001": "CAB",
+            "ATT-035": 12.5,
+            "ATT-036": 1.35,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-095"
+      ]
+    },
+    {
+      "id": "CAS-081",
+      "phrase": "Une commande de 0 boîte de vis est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 0,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-011"
+      },
+      "traduit": [
+        "PHR-096"
+      ]
+    },
+    {
+      "id": "CAS-082",
+      "phrase": "Une commande de -3 boîtes de vis est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": -3,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-011"
+      },
+      "traduit": [
+        "PHR-097"
+      ]
+    },
+    {
+      "id": "CAS-083",
+      "phrase": "Un produit ajouté à une commande sans quantité est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-012",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-035"
+      },
+      "traduit": [
+        "PHR-098"
+      ]
+    },
+    {
+      "id": "CAS-084",
+      "phrase": "Une remise de 10 % sur une commande est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-013",
+        "Q-001"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 10,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-099"
+      ]
+    },
+    {
+      "id": "CAS-085",
+      "phrase": "Une remise de 10,01 % sur une commande est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-013",
+        "Q-001"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 10.01,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-012"
+      },
+      "traduit": [
+        "PHR-100"
+      ]
+    },
+    {
+      "id": "CAS-086",
+      "phrase": "Une remise de -1 % sur une commande est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-057"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": -1,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-012"
+      },
+      "traduit": [
+        "PHR-101"
+      ]
+    },
+    {
+      "id": "CAS-087",
+      "phrase": "Ajouter à une commande des vis à 6,90 €, le prix de leur fiche ce jour-là, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-012",
+        "RG-043",
+        "Q-020",
+        "Q-067"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-103"
+      ]
+    },
+    {
+      "id": "CAS-088",
+      "phrase": "Ajouter à une commande un produit à 0,00 € dont la fiche indique aussi 0,00 € est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-067"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LCPM",
+          "valeurs": {
+            "ENT-005": "CP",
+            "ENT-001": "M",
+            "ATT-035": 1,
+            "ATT-036": 0,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-106"
+      ]
+    },
+    {
+      "id": "CAS-089",
+      "phrase": "Passer le prix des vis de 6,90 € à 7,20 € sur la fiche du produit est accepté, et la commande en préparation qui en contient les garde à 6,90 €.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-022",
+        "Q-020"
+      ],
+      "etapes": [
+        {
+          "modifier": "VIS",
+          "valeurs": {
+            "ATT-006": 7.2
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-108"
+      ]
+    },
+    {
+      "id": "CAS-090",
+      "phrase": "Un marteau passé hier de 15,00 € à 16,00 € et ajouté aujourd'hui à 16,00 € dans une commande de la semaine dernière, encore en préparation, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-022",
+        "RG-043",
+        "Q-067"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "modifier": "M",
+          "valeurs": {
+            "ATT-006": 16
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LCPM",
+          "valeurs": {
+            "ENT-005": "CP",
+            "ENT-001": "M",
+            "ATT-035": 1,
+            "ATT-036": 16,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-110"
+      ]
+    },
+    {
+      "id": "CAS-091",
+      "phrase": "Passer le taux de TVA d'un produit de 20 % à 10 % sur sa fiche est accepté, et les commandes qui le contiennent déjà gardent 20 %.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-043",
+        "Q-022"
+      ],
+      "etapes": [
+        {
+          "modifier": "VIS",
+          "valeurs": {
+            "ATT-009": 10
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-111"
+      ]
+    },
+    {
+      "id": "CAS-092",
+      "phrase": "Une commande au statut « SAISIE » est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-014",
+        "Q-030"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "SAISIE",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "format",
+        "element": "ATT-033"
+      },
+      "traduit": [
+        "PHR-112"
+      ]
+    },
+    {
+      "id": "CAS-093",
+      "phrase": "Livrer une commande en préparation, avec le numéro BL-2026-0150 et une date de livraison, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-016",
+        "RG-033",
+        "RG-038",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-113"
+      ]
+    },
+    {
+      "id": "CAS-094",
+      "phrase": "Annuler une commande en préparation est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "annulée"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-114"
+      ]
+    },
+    {
+      "id": "CAS-095",
+      "phrase": "Annuler une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-015",
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "annulée",
+            "ATT-043": null,
+            "ATT-044": null
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-115"
+      ]
+    },
+    {
+      "id": "CAS-096",
+      "phrase": "Annuler une commande facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-033": "annulée",
+            "ATT-043": null,
+            "ATT-044": null,
+            "ATT-046": null,
+            "ATT-047": null,
+            "ATT-048": null,
+            "ATT-050": null,
+            "ATT-051": null,
+            "ATT-052": null,
+            "ATT-053": null
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-116"
+      ]
+    },
+    {
+      "id": "CAS-097",
+      "phrase": "Passer une commande directement de « en préparation » à « facturée » est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-018",
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-117"
+      ]
+    },
+    {
+      "id": "CAS-098",
+      "phrase": "Remettre « en préparation » une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "en préparation",
+            "ATT-043": null,
+            "ATT-044": null
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-118"
+      ]
+    },
+    {
+      "id": "CAS-099",
+      "phrase": "Remettre « livrée » une commande facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-046": null,
+            "ATT-047": null,
+            "ATT-048": null,
+            "ATT-050": null,
+            "ATT-051": null,
+            "ATT-052": null,
+            "ATT-053": null
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-119"
+      ]
+    },
+    {
+      "id": "CAS-100",
+      "phrase": "Remettre « en préparation » une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CX",
+          "valeurs": {
+            "ATT-033": "en préparation"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-120"
+      ]
+    },
+    {
+      "id": "CAS-101",
+      "phrase": "Livrer une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-017"
+      ],
+      "etapes": [
+        {
+          "modifier": "CX",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      },
+      "traduit": [
+        "PHR-121"
+      ]
+    },
+    {
+      "id": "CAS-102",
+      "phrase": "Livrer une commande de 7 perceuses quand il en reste 7 est accepté : le stock passe à 0.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-003",
+        "RG-017"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNPER",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "PER",
+            "ATT-035": 7,
+            "ATT-036": 89,
+            "ATT-049": 20
+          }
+        },
+        {
+          "modifier": "PER",
+          "valeurs": {
+            "ATT-007": 0
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-122"
+      ]
+    },
+    {
+      "id": "CAS-103",
+      "phrase": "Livrer une commande de 8 perceuses quand il en reste 7 est refusé : la sortie de stock écrite par l'application donnerait -1.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-003",
+        "RG-017"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNPER",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "PER",
+            "ATT-035": 8,
+            "ATT-036": 89,
+            "ATT-049": 20
+          }
+        },
+        {
+          "modifier": "PER",
+          "valeurs": {
+            "ATT-007": -1
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-001"
+      },
+      "traduit": [
+        "PHR-123"
+      ]
+    },
+    {
+      "id": "CAS-104",
+      "phrase": "Deux commandes en préparation d'une perceuse chacune, alors qu'il n'en reste qu'une, sont acceptées et le stock reste à 1.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-017",
+        "Q-031"
+      ],
+      "etapes": [
+        {
+          "modifier": "PER",
+          "valeurs": {
+            "ATT-007": 1
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNPER",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "PER",
+            "ATT-035": 1,
+            "ATT-036": 89,
+            "ATT-049": 20
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "M",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0201",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LMPER",
+          "valeurs": {
+            "ENT-005": "M",
+            "ENT-001": "PER",
+            "ATT-035": 1,
+            "ATT-036": 89,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-124"
+      ]
+    },
+    {
+      "id": "CAS-105",
+      "phrase": "Livrer la seconde de deux commandes d'une perceuse, quand la première livrée a pris la dernière, est refusé : la sortie de stock écrite par l'application donnerait -1.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-017",
+        "Q-031"
+      ],
+      "etapes": [
+        {
+          "modifier": "PER",
+          "valeurs": {
+            "ATT-007": 1
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNPER",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "PER",
+            "ATT-035": 1,
+            "ATT-036": 89,
+            "ATT-049": 20
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "M",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0201",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LMPER",
+          "valeurs": {
+            "ENT-005": "M",
+            "ENT-001": "PER",
+            "ATT-035": 1,
+            "ATT-036": 89,
+            "ATT-049": 20
+          }
+        },
+        {
+          "modifier": "PER",
+          "valeurs": {
+            "ATT-007": 0
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        },
+        {
+          "modifier": "PER",
+          "valeurs": {
+            "ATT-007": -1
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-001"
+      },
+      "traduit": [
+        "PHR-125"
+      ]
+    },
+    {
+      "id": "CAS-106",
+      "phrase": "Un même bon de livraison BL-2026-0143 pour deux commandes de C-0012 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-016",
+        "RG-045",
+        "Q-048"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0143",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-017"
+      },
+      "traduit": [
+        "PHR-128"
+      ]
+    },
+    {
+      "id": "CAS-107",
+      "phrase": "Livrer une commande sans numéro de bon de livraison est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-023"
+      },
+      "traduit": [
+        "PHR-129"
+      ]
+    },
+    {
+      "id": "CAS-108",
+      "phrase": "Livrer une commande sans date de livraison est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-023"
+      },
+      "traduit": [
+        "PHR-130"
+      ]
+    },
+    {
+      "id": "CAS-109",
+      "phrase": "Une commande en préparation qui porte déjà un numéro de bon de livraison est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12",
+            "ATT-043": "BL-2026-0150"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-022"
+      },
+      "traduit": [
+        "PHR-131"
+      ]
+    },
+    {
+      "id": "CAS-110",
+      "phrase": "Une commande annulée qui porte une date de livraison est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "annulée",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-022"
+      },
+      "traduit": [
+        "PHR-132"
+      ]
+    },
+    {
+      "id": "CAS-111",
+      "phrase": "Une commande du 02/11/2026 livrée le 02/11/2026 est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-02"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-133"
+      ]
+    },
+    {
+      "id": "CAS-112",
+      "phrase": "Une commande du 02/11/2026 livrée le 01/11/2026 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-01"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-019"
+      },
+      "traduit": [
+        "PHR-134"
+      ]
+    },
+    {
+      "id": "CAS-113",
+      "phrase": "Passer de 10 à 12 boîtes de vis dans une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "modifier": "LCLVIS",
+          "valeurs": {
+            "ATT-035": 12
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      },
+      "traduit": [
+        "PHR-135"
+      ]
+    },
+    {
+      "id": "CAS-114",
+      "phrase": "Ajouter un marteau à une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LCLM",
+          "valeurs": {
+            "ENT-005": "CL",
+            "ENT-001": "M",
+            "ATT-035": 1,
+            "ATT-036": 15,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      },
+      "traduit": [
+        "PHR-136"
+      ]
+    },
+    {
+      "id": "CAS-115",
+      "phrase": "Retirer les vis d'une commande livrée, qui contient aussi du câble, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "supprimer": "LCLVIS"
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      },
+      "traduit": [
+        "PHR-137"
+      ]
+    },
+    {
+      "id": "CAS-116",
+      "phrase": "Passer la remise de 0 % à 5 % sur une commande en préparation est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-013",
+        "RG-041"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-034": 5
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-138"
+      ]
+    },
+    {
+      "id": "CAS-117",
+      "phrase": "Passer la remise de 0 % à 5 % sur une commande livrée mais pas encore facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-059"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-034": 5
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-030"
+      },
+      "traduit": [
+        "PHR-139"
+      ]
+    },
+    {
+      "id": "CAS-118",
+      "phrase": "Facturer le 05/11/2026 une commande livrée le même jour, avec le numéro FA-2026-0150, une échéance au 05/12/2026 et le nom et l'adresse du client, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-018",
+        "RG-019",
+        "RG-036",
+        "RG-038",
+        "Q-003"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-140"
+      ]
+    },
+    {
+      "id": "CAS-119",
+      "phrase": "Une facture du 05/11/2026 pour une commande livrée le 06/11/2026 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-036",
+        "Q-058"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-044": "2026-11-06"
+          }
+        },
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-020"
+      },
+      "traduit": [
+        "PHR-141"
+      ]
+    },
+    {
+      "id": "CAS-120",
+      "phrase": "Une commande livrée et pas encore facturée est acceptée, sans aucune donnée de facture.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-018",
+        "RG-038",
+        "Q-014"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-143"
+      ]
+    },
+    {
+      "id": "CAS-121",
+      "phrase": "Une commande au statut « livrée » qui porte déjà un numéro de facture est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-046": "FA-2026-0150"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-023"
+      },
+      "traduit": [
+        "PHR-144"
+      ]
+    },
+    {
+      "id": "CAS-122",
+      "phrase": "Facturer une commande sans numéro de facture est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-145"
+      ]
+    },
+    {
+      "id": "CAS-123",
+      "phrase": "Facturer une commande sans date de facture est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-146"
+      ]
+    },
+    {
+      "id": "CAS-124",
+      "phrase": "Facturer une commande sans échéance est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-147"
+      ]
+    },
+    {
+      "id": "CAS-125",
+      "phrase": "Facturer une commande sans nom facturé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-148"
+      ]
+    },
+    {
+      "id": "CAS-126",
+      "phrase": "Facturer une commande sans adresse facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-038",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-149"
+      ]
+    },
+    {
+      "id": "CAS-127",
+      "phrase": "Facturer une commande sans code postal facturé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-150"
+      ]
+    },
+    {
+      "id": "CAS-128",
+      "phrase": "Facturer une commande sans ville facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0150",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-024"
+      },
+      "traduit": [
+        "PHR-151"
+      ]
+    },
+    {
+      "id": "CAS-129",
+      "phrase": "Une facture de fin de mois FA-2026-0139 pour trois commandes du même client est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-018",
+        "RG-045",
+        "Q-014"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2026-0139",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-018"
+      },
+      "traduit": [
+        "PHR-153"
+      ]
+    },
+    {
+      "id": "CAS-130",
+      "phrase": "Une commande avec un produit à 20 % de TVA et un autre à 10 %, et une remise de 5 %, est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "Q-049"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 10,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 5,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": 20
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNM",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "M",
+            "ATT-035": 1,
+            "ATT-036": 15,
+            "ATT-049": 10
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-155"
+      ]
+    },
+    {
+      "id": "CAS-131",
+      "phrase": "Changer l'adresse sur la fiche d'un client déjà facturé est accepté, et sa facture garde l'ancienne adresse.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-020",
+        "Q-023",
+        "Q-024"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL12",
+          "valeurs": {
+            "ATT-026": "9 rue Nouvelle"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-158"
+      ]
+    },
+    {
+      "id": "CAS-132",
+      "phrase": "Remplacer l'adresse d'une facture émise par la nouvelle adresse du client qui a déménagé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-023"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-051": "9 rue Nouvelle"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-159"
+      ]
+    },
+    {
+      "id": "CAS-133",
+      "phrase": "Changer le nom facturé d'une facture émise le mois dernier est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-023"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-050": "Autre Nom"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-160"
+      ]
+    },
+    {
+      "id": "CAS-134",
+      "phrase": "Changer la date d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-047": "2026-11-06"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-161"
+      ]
+    },
+    {
+      "id": "CAS-135",
+      "phrase": "Repousser de 15 jours l'échéance d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-019",
+        "RG-020",
+        "Q-051"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-048": "2026-12-20"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-162"
+      ]
+    },
+    {
+      "id": "CAS-136",
+      "phrase": "Passer la remise de 5 % à 10 % sur une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-041"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-034": 10
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-166"
+      ]
+    },
+    {
+      "id": "CAS-137",
+      "phrase": "Changer le numéro d'une commande déjà livrée et facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0300"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-184"
+      ]
+    },
+    {
+      "id": "CAS-138",
+      "phrase": "Changer le numéro d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-046",
+        "Q-071"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-046": "FA-2026-0300"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-187"
+      ]
+    },
+    {
+      "id": "CAS-139",
+      "phrase": "Changer la quantité de vis d'une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-041"
+      ],
+      "etapes": [
+        {
+          "modifier": "LCFVIS",
+          "valeurs": {
+            "ATT-035": 12
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      },
+      "traduit": [
+        "PHR-163"
+      ]
+    },
+    {
+      "id": "CAS-140",
+      "phrase": "Passer le prix des vis de 6,90 € à 7,20 € sur une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-022"
+      ],
+      "etapes": [
+        {
+          "modifier": "LCFVIS",
+          "valeurs": {
+            "ATT-036": 7.2
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      },
+      "traduit": [
+        "PHR-164"
+      ]
+    },
+    {
+      "id": "CAS-141",
+      "phrase": "Passer la TVA d'un produit de 20 % à 10 % sur une facture émise est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "Q-022"
+      ],
+      "etapes": [
+        {
+          "modifier": "LCFVIS",
+          "valeurs": {
+            "ATT-049": 10
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      },
+      "traduit": [
+        "PHR-165"
+      ]
+    },
+    {
+      "id": "CAS-142",
+      "phrase": "Une commande numérotée CMD-2026-9999 est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-9999",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-168"
+      ]
+    },
+    {
+      "id": "CAS-143",
+      "phrase": "Une commande numérotée CMD-2026-10000 est acceptée.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-10000",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-169"
+      ]
+    },
+    {
+      "id": "CAS-144",
+      "phrase": "Une commande numérotée CMD-2026-00157, avec cinq chiffres sans dépasser 9999, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-00157",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-014"
+      },
+      "traduit": [
+        "PHR-170"
+      ]
+    },
+    {
+      "id": "CAS-145",
+      "phrase": "Une commande numérotée CMD-2026-157, avec trois chiffres, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-157",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-014"
+      },
+      "traduit": [
+        "PHR-171"
+      ]
+    },
+    {
+      "id": "CAS-146",
+      "phrase": "Une commande numérotée CMD-2026-100000, avec six chiffres, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-100000",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-014"
+      },
+      "traduit": [
+        "PHR-172"
+      ]
+    },
+    {
+      "id": "CAS-147",
+      "phrase": "Une commande numérotée 157 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-053"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "157",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-014"
+      },
+      "traduit": [
+        "PHR-173"
+      ]
+    },
+    {
+      "id": "CAS-148",
+      "phrase": "Une commande sans numéro est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "obligation",
+        "element": "ATT-031"
+      },
+      "traduit": [
+        "PHR-174"
+      ]
+    },
+    {
+      "id": "CAS-149",
+      "phrase": "Un bon d'achat numéroté CMD-2026-0061 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "CMD-2026-0061",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-013"
+      },
+      "traduit": [
+        "PHR-175"
+      ]
+    },
+    {
+      "id": "CAS-150",
+      "phrase": "Un bon de livraison numéroté FA-2026-0143 est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "FA-2026-0143",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-015"
+      },
+      "traduit": [
+        "PHR-176"
+      ]
+    },
+    {
+      "id": "CAS-151",
+      "phrase": "Une facture numérotée BL-2026-0139 est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-037",
+        "Q-054"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "BL-2026-0139",
+            "ATT-047": "2026-11-05",
+            "ATT-048": "2026-12-05",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-016"
+      },
+      "traduit": [
+        "PHR-177"
+      ]
+    },
+    {
+      "id": "CAS-152",
+      "phrase": "Une seconde commande portant le numéro CMD-2026-0157, déjà pris, est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-065"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0157",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "ENT-005"
+      },
+      "traduit": [
+        "PHR-178"
+      ]
+    },
+    {
+      "id": "CAS-153",
+      "phrase": "Un second bon d'achat portant le numéro BA-2026-0061, déjà pris, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-045",
+        "Q-063"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0061",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "ENT-003"
+      },
+      "traduit": [
+        "PHR-179"
+      ]
+    },
+    {
+      "id": "CAS-154",
+      "phrase": "Redonner à une nouvelle commande le numéro d'une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "RG-046",
+        "Q-015"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0159",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "identifiant",
+        "element": "ENT-005"
+      },
+      "traduit": [
+        "PHR-180"
+      ]
+    },
+    {
+      "id": "CAS-155",
+      "phrase": "Changer le numéro d'un bon d'achat reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ],
+      "etapes": [
+        {
+          "modifier": "BR",
+          "valeurs": {
+            "ATT-015": "BA-2026-0300"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-035"
+      },
+      "traduit": [
+        "PHR-185"
+      ]
+    },
+    {
+      "id": "CAS-156",
+      "phrase": "Changer le numéro du bon de livraison d'une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-043": "BL-2026-0300"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-030"
+      },
+      "traduit": [
+        "PHR-186"
+      ]
+    },
+    {
+      "id": "CAS-157",
+      "phrase": "Supprimer le client C-0099, créé par erreur et sans commande, puis donner le code C-0099 à un nouveau client est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-046",
+        "Q-015",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        },
+        {
+          "supprimer": "K"
+        },
+        {
+          "inserer": "ENT-004",
+          "alias": "K2",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2026-10-01"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-188"
+      ]
+    },
+    {
+      "id": "CAS-158",
+      "phrase": "Supprimer un client dont la seule commande est annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-023",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "supprimer": "CL13"
+        }
+      ],
+      "viole": {
+        "nature": "lien",
+        "element": "REL-004"
+      },
+      "traduit": [
+        "PHR-189"
+      ]
+    },
+    {
+      "id": "CAS-159",
+      "phrase": "Supprimer un produit créé par erreur, jamais commandé ni acheté, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "supprimer": "M"
+        }
+      ],
+      "traduit": [
+        "PHR-190"
+      ]
+    },
+    {
+      "id": "CAS-160",
+      "phrase": "Supprimer un produit présent dans une commande est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LCPM",
+          "valeurs": {
+            "ENT-005": "CP",
+            "ENT-001": "M",
+            "ATT-035": 1,
+            "ATT-036": 15,
+            "ATT-049": 20
+          }
+        },
+        {
+          "supprimer": "M"
+        }
+      ],
+      "viole": {
+        "nature": "lien",
+        "element": "REL-005",
+        "patte": "ENT-001"
+      },
+      "traduit": [
+        "PHR-191"
+      ]
+    },
+    {
+      "id": "CAS-161",
+      "phrase": "Supprimer un produit présent seulement dans un bon d'achat est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F1"
+          }
+        },
+        {
+          "inserer": "REL-003",
+          "alias": "LBCM",
+          "valeurs": {
+            "ENT-003": "BC",
+            "ENT-001": "M",
+            "ATT-019": 1,
+            "ATT-020": 8
+          }
+        },
+        {
+          "supprimer": "M"
+        }
+      ],
+      "viole": {
+        "nature": "lien",
+        "element": "REL-003",
+        "patte": "ENT-001"
+      },
+      "traduit": [
+        "PHR-192"
+      ]
+    },
+    {
+      "id": "CAS-162",
+      "phrase": "Supprimer un fournisseur créé par erreur, sans produit ni bon d'achat, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10"
+          }
+        },
+        {
+          "supprimer": "F"
+        }
+      ],
+      "traduit": [
+        "PHR-193"
+      ]
+    },
+    {
+      "id": "CAS-163",
+      "phrase": "Supprimer un fournisseur sans bon d'achat mais désigné comme fournisseur habituel d'un produit est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10"
+          }
+        },
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 20,
+            "REL-001": "F"
+          }
+        },
+        {
+          "supprimer": "F"
+        }
+      ],
+      "viole": {
+        "nature": "lien",
+        "element": "REL-001"
+      },
+      "traduit": [
+        "PHR-194"
+      ]
+    },
+    {
+      "id": "CAS-164",
+      "phrase": "Supprimer un fournisseur qui n'est le fournisseur habituel d'aucun produit mais à qui un bon d'achat est adressé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-031",
+        "Q-025"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10"
+          }
+        },
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F"
+          }
+        },
+        {
+          "supprimer": "F"
+        }
+      ],
+      "viole": {
+        "nature": "lien",
+        "element": "REL-002"
+      },
+      "traduit": [
+        "PHR-195"
+      ]
+    },
+    {
+      "id": "CAS-165",
+      "phrase": "Supprimer une commande en préparation est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "Q-026"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "supprimer": "N"
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-029"
+      },
+      "traduit": [
+        "PHR-196"
+      ]
+    },
+    {
+      "id": "CAS-166",
+      "phrase": "Supprimer un bon d'achat en cours est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "Q-026"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "en cours",
+            "REL-002": "F3"
+          }
+        },
+        {
+          "supprimer": "N"
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-034"
+      },
+      "traduit": [
+        "PHR-197"
+      ]
+    },
+    {
+      "id": "CAS-167",
+      "phrase": "Remplacer par des valeurs neutres le nom et les coordonnées d'un client particulier dont la dernière commande date de plus de 3 ans est accepté : sa fiche et ses commandes restent.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-039",
+        "Q-035"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2015-01-05"
+          }
+        },
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2016-0001",
+            "ATT-032": "2016-02-01",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "K"
+          }
+        },
+        {
+          "modifier": "K",
+          "valeurs": {
+            "ATT-024": "Client anonymisé",
+            "ATT-026": "-",
+            "ATT-027": "-",
+            "ATT-028": "-",
+            "ATT-029": null,
+            "ATT-030": "-"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-198"
+      ]
+    },
+    {
+      "id": "CAS-168",
+      "phrase": "Anonymiser la fiche d'un client particulier créée il y a plus de 3 ans, sans aucune commande, est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-039",
+        "Q-070"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-004",
+          "alias": "K",
+          "valeurs": {
+            "ATT-023": "C-0099",
+            "ATT-024": "Client Exemple",
+            "ATT-025": "Particulier",
+            "ATT-026": "5 rue du Modèle",
+            "ATT-027": "00000",
+            "ATT-028": "Exempleville",
+            "ATT-030": "01 99 00 10 20",
+            "ATT-055": "2020-01-05"
+          }
+        },
+        {
+          "modifier": "K",
+          "valeurs": {
+            "ATT-024": "Client anonymisé",
+            "ATT-026": "-",
+            "ATT-027": "-",
+            "ATT-028": "-",
+            "ATT-029": null,
+            "ATT-030": "-"
+          }
+        }
+      ],
+      "traduit": [
+        "PHR-200"
+      ]
+    },
+    {
+      "id": "CAS-169",
+      "phrase": "Anonymiser le nom et l'adresse d'une facture de 9 ans d'un client particulier, dont la fiche est déjà anonymisée, est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-039",
+        "Q-056"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2017-0001",
+            "ATT-032": "2017-02-01",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL13"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2017-0001",
+            "ATT-044": "2017-02-02"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2017-0001",
+            "ATT-047": "2017-02-02",
+            "ATT-048": "2017-03-03",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-050": "Client anonymisé",
+            "ATT-051": "-",
+            "ATT-052": "-",
+            "ATT-053": "-"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-203"
+      ]
+    },
+    {
+      "id": "CAS-170",
+      "phrase": "Anonymiser le nom et l'adresse d'une facture de 11 ans d'un client professionnel est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-020",
+        "RG-039"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2015-0001",
+            "ATT-032": "2015-02-01",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2015-0001",
+            "ATT-044": "2015-02-02"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2015-0001",
+            "ATT-047": "2015-02-02",
+            "ATT-048": "2015-03-03",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-050": "Client anonymisé",
+            "ATT-051": "-",
+            "ATT-052": "-",
+            "ATT-053": "-"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-204"
+      ]
+    },
+    {
+      "id": "CAS-171",
+      "phrase": "Supprimer une commande facturée il y a 11 ans est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-040",
+        "Q-069"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2015-0001",
+            "ATT-032": "2015-02-01",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL13"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "livrée",
+            "ATT-043": "BL-2015-0001",
+            "ATT-044": "2015-02-02"
+          }
+        },
+        {
+          "modifier": "N",
+          "valeurs": {
+            "ATT-033": "facturée",
+            "ATT-046": "FA-2015-0001",
+            "ATT-047": "2015-02-02",
+            "ATT-048": "2015-03-03",
+            "ATT-050": "Menuiserie Dubois",
+            "ATT-051": "4 rue des Essais",
+            "ATT-052": "00000",
+            "ATT-053": "Exempleville"
+          }
+        },
+        {
+          "supprimer": "N"
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      },
+      "traduit": [
+        "PHR-205"
+      ]
+    },
+    {
+      "id": "CAS-172",
+      "phrase": "Créer une commande déjà livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-072"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "livrée",
+            "ATT-034": 0,
+            "REL-004": "CL12",
+            "ATT-043": "BL-2026-0150",
+            "ATT-044": "2026-11-05"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-027"
+      }
+    },
+    {
+      "id": "CAS-173",
+      "phrase": "Créer un bon d'achat déjà reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-072"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-003",
+          "alias": "N",
+          "valeurs": {
+            "ATT-015": "BA-2026-0070",
+            "ATT-016": "2026-11-03",
+            "ATT-018": "reçu",
+            "REL-002": "F3",
+            "ATT-054": "2026-11-10"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-028"
+      }
+    },
+    {
+      "id": "CAS-174",
+      "phrase": "Changer la remise d'une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-073"
+      ],
+      "etapes": [
+        {
+          "modifier": "CX",
+          "valeurs": {
+            "ATT-034": 5
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-032"
+      }
+    },
+    {
+      "id": "CAS-175",
+      "phrase": "Changer le client d'une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-073"
+      ],
+      "etapes": [
+        {
+          "modifier": "CX",
+          "valeurs": {
+            "REL-004": "CL12"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-032"
+      }
+    },
+    {
+      "id": "CAS-176",
+      "phrase": "Changer la quantité d'une ligne d'une commande annulée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-033",
+        "Q-073"
+      ],
+      "etapes": [
+        {
+          "modifier": "LCXPER",
+          "valeurs": {
+            "ATT-035": 2
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-033"
+      }
+    },
+    {
+      "id": "CAS-177",
+      "phrase": "Changer le fournisseur d'un bon d'achat annulé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-073"
+      ],
+      "etapes": [
+        {
+          "modifier": "BX",
+          "valeurs": {
+            "REL-002": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-036"
+      }
+    },
+    {
+      "id": "CAS-178",
+      "phrase": "Changer la quantité d'une ligne d'un bon d'achat annulé est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-034",
+        "Q-073"
+      ],
+      "etapes": [
+        {
+          "modifier": "LBXCOL",
+          "valeurs": {
+            "ATT-019": 30
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-037"
+      }
+    },
+    {
+      "id": "CAS-179",
+      "phrase": "Changer le client d'une commande en préparation est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-041",
+        "Q-074"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "REL-004": "CL13"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CAS-180",
+      "phrase": "Changer le client d'une commande livrée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-074"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "REL-004": "CL13"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-030"
+      }
+    },
+    {
+      "id": "CAS-181",
+      "phrase": "Changer le fournisseur d'un bon d'achat en cours est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-041",
+        "Q-074"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "REL-002": "F1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CAS-182",
+      "phrase": "Changer le fournisseur d'un bon d'achat reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-074"
+      ],
+      "etapes": [
+        {
+          "modifier": "BR",
+          "valeurs": {
+            "REL-002": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-035"
+      }
+    },
+    {
+      "id": "CAS-183",
+      "phrase": "Corriger la date de livraison d'une commande livrée et pas encore facturée est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-041",
+        "Q-075"
+      ],
+      "etapes": [
+        {
+          "modifier": "CL",
+          "valeurs": {
+            "ATT-044": "2026-11-04"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CAS-184",
+      "phrase": "Corriger la date de livraison d'une commande facturée est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-075"
+      ],
+      "etapes": [
+        {
+          "modifier": "CF",
+          "valeurs": {
+            "ATT-044": "2026-11-04"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-031"
+      }
+    },
+    {
+      "id": "CAS-185",
+      "phrase": "Corriger la date de réception d'un bon d'achat reçu est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-041",
+        "Q-076"
+      ],
+      "etapes": [
+        {
+          "modifier": "BR",
+          "valeurs": {
+            "ATT-054": "2026-10-26"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-035"
+      }
+    },
+    {
+      "id": "CAS-186",
+      "phrase": "Un produit à 100 % de TVA est accepté.",
+      "attendu": "accepte",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 100,
+            "REL-001": "F1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CAS-187",
+      "phrase": "Un produit à 100,01 % de TVA est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-001",
+          "alias": "M",
+          "valeurs": {
+            "ATT-001": "MAR-0100",
+            "ATT-002": "Marteau 500 g",
+            "ATT-003": "Outillage",
+            "ATT-004": "pièce",
+            "ATT-005": 8.0,
+            "ATT-006": 15.0,
+            "ATT-007": 10,
+            "ATT-008": 2,
+            "ATT-009": 100.01,
+            "REL-001": "F1"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-007"
+      }
+    },
+    {
+      "id": "CAS-188",
+      "phrase": "Une ligne de commande à -1 % de TVA est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": 6.9,
+            "ATT-049": -1
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-008"
+      }
+    },
+    {
+      "id": "CAS-189",
+      "phrase": "Une ligne de commande à un prix de vente de -6,90 € est refusée.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-005",
+          "alias": "N",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0200",
+            "ATT-032": "2026-11-02",
+            "ATT-033": "en préparation",
+            "ATT-034": 0,
+            "REL-004": "CL12"
+          }
+        },
+        {
+          "inserer": "REL-005",
+          "alias": "LNVIS",
+          "valeurs": {
+            "ENT-005": "N",
+            "ENT-001": "VIS",
+            "ATT-035": 10,
+            "ATT-036": -6.9,
+            "ATT-049": 20
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-006"
+      }
+    },
+    {
+      "id": "CAS-190",
+      "phrase": "Un fournisseur avec un délai de -1 jour est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "etapes": [
+        {
+          "inserer": "ENT-002",
+          "alias": "F",
+          "valeurs": {
+            "ATT-010": "F-10",
+            "ATT-011": "Outils du Centre",
+            "ATT-012": "contact@centre.example",
+            "ATT-013": "01 99 00 20 10",
+            "ATT-014": -1
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-009"
+      }
+    },
+    {
+      "id": "CAS-191",
+      "phrase": "Changer le numéro d'une commande encore en préparation est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ],
+      "etapes": [
+        {
+          "modifier": "CP",
+          "valeurs": {
+            "ATT-031": "CMD-2026-0300"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-029"
+      }
+    },
+    {
+      "id": "CAS-192",
+      "phrase": "Changer le numéro d'un bon d'achat encore en cours est refusé.",
+      "attendu": "refuse",
+      "justifie_par": [
+        "RG-046",
+        "Q-071"
+      ],
+      "etapes": [
+        {
+          "modifier": "BC",
+          "valeurs": {
+            "ATT-015": "BA-2026-0300"
+          }
+        }
+      ],
+      "viole": {
+        "nature": "contrainte",
+        "element": "CTR-034"
+      }
+    }
+  ],
+  "non_traduites": [
+    {
+      "phrase": "PHR-021",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-029",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-048",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-052",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-089",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-102",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-126",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-127",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-152",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-167",
+      "question": "Q-078"
+    },
+    {
+      "phrase": "PHR-053",
+      "question": "Q-079"
+    },
+    {
+      "phrase": "PHR-073",
+      "question": "Q-079"
+    },
+    {
+      "phrase": "PHR-090",
+      "question": "Q-079"
+    },
+    {
+      "phrase": "PHR-091",
+      "question": "Q-079"
+    },
+    {
+      "phrase": "PHR-104",
+      "question": "Q-080"
+    },
+    {
+      "phrase": "PHR-105",
+      "question": "Q-080"
+    },
+    {
+      "phrase": "PHR-107",
+      "question": "Q-080"
+    },
+    {
+      "phrase": "PHR-109",
+      "question": "Q-080"
+    },
+    {
+      "phrase": "PHR-070",
+      "question": "Q-081"
+    },
+    {
+      "phrase": "PHR-074",
+      "question": "Q-081"
+    },
+    {
+      "phrase": "PHR-142",
+      "question": "Q-082"
+    },
+    {
+      "phrase": "PHR-154",
+      "question": "Q-082"
+    },
+    {
+      "phrase": "PHR-156",
+      "question": "Q-082"
+    },
+    {
+      "phrase": "PHR-157",
+      "question": "Q-082"
+    },
+    {
+      "phrase": "PHR-030",
+      "question": "Q-083"
+    },
+    {
+      "phrase": "PHR-031",
+      "question": "Q-083"
+    },
+    {
+      "phrase": "PHR-086",
+      "question": "Q-083"
+    },
+    {
+      "phrase": "PHR-181",
+      "question": "Q-084"
+    },
+    {
+      "phrase": "PHR-182",
+      "question": "Q-084"
+    },
+    {
+      "phrase": "PHR-183",
+      "question": "Q-084"
+    },
+    {
+      "phrase": "PHR-202",
+      "question": "Q-085"
+    },
+    {
+      "phrase": "PHR-024",
+      "question": "Q-086"
+    },
+    {
+      "phrase": "PHR-199",
+      "question": "Q-086"
+    },
+    {
+      "phrase": "PHR-201",
+      "question": "Q-086"
+    }
+  ],
+  "lectures": [
+    {
+      "id": "LEC-001",
+      "phrase": "La fiche complète du produit VIS-0440, avec son fournisseur habituel",
+      "ecran": "ECR-001",
+      "depuis": "ENT-001",
+      "donnees": [
+        "ATT-001",
+        "ATT-002",
+        "ATT-003",
+        "ATT-004",
+        "ATT-005",
+        "ATT-006",
+        "ATT-007",
+        "ATT-008",
+        "ATT-009",
+        {
+          "donnee": "ATT-010",
+          "chemin": [
+            {
+              "association": "REL-001",
+              "vers": "ENT-002"
+            }
+          ]
+        }
+      ],
+      "filtre": [
+        {
+          "donnee": "ATT-001",
+          "operateur": "=",
+          "valeur": "VIS-0440"
+        }
+      ]
+    },
+    {
+      "id": "LEC-002",
+      "phrase": "Une commande avec son client et ses lignes, pour la saisie, le bon de livraison et la facture",
+      "ecran": "ECR-002",
+      "depuis": "ENT-005",
+      "donnees": [
+        "ATT-031",
+        "ATT-032",
+        "ATT-033",
+        "ATT-034",
+        "ATT-023",
+        "ATT-024",
+        "ATT-026",
+        "ATT-027",
+        "ATT-028",
+        "ATT-043",
+        "ATT-044",
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053",
+        "ATT-001",
+        "ATT-002",
+        "ATT-035",
+        "ATT-036",
+        "ATT-049"
+      ],
+      "filtre": [
+        {
+          "donnee": "ATT-031",
+          "operateur": "=",
+          "valeur": "CMD-2026-0157"
+        }
+      ],
+      "tri": [
+        {
+          "donnee": "ATT-001",
+          "sens": "croissant"
+        }
+      ]
+    },
+    {
+      "id": "LEC-003",
+      "phrase": "Les produits avec leur stock, leur seuil et leur fournisseur ; l'application garde ceux dont le stock est plus petit que le seuil",
+      "source": "RG-027",
+      "depuis": "ENT-001",
+      "donnees": [
+        "ATT-001",
+        "ATT-002",
+        "ATT-007",
+        "ATT-008",
+        {
+          "donnee": "ATT-011",
+          "chemin": [
+            {
+              "association": "REL-001",
+              "vers": "ENT-002"
+            }
+          ]
+        }
+      ],
+      "tri": [
+        {
+          "donnee": "ATT-001",
+          "sens": "croissant"
+        }
+      ],
+      "attendu": [
+        [
+          "CAB-0315",
+          "Câble électrique 3G1,5",
+          350,
+          100,
+          "Fournitures Démo"
+        ],
+        [
+          "COL-0310",
+          "Colle de montage 310 ml",
+          4,
+          20,
+          "Fournitures Démo"
+        ],
+        [
+          "PER-0750",
+          "Perceuse à percussion 750 W",
+          7,
+          5,
+          "Visserie du Nord"
+        ],
+        [
+          "VIS-0440",
+          "Vis bois 4x40, boîte de 200",
+          120,
+          30,
+          "Visserie du Nord"
+        ]
+      ]
+    },
+    {
+      "id": "LEC-004",
+      "phrase": "Les commandes du client C-0012, avec leur date, leur statut, leurs produits et leurs quantités",
+      "source": "RG-028",
+      "depuis": "ENT-005",
+      "donnees": [
+        "ATT-031",
+        "ATT-032",
+        "ATT-033",
+        "ATT-001",
+        "ATT-035"
+      ],
+      "filtre": [
+        {
+          "donnee": "ATT-023",
+          "operateur": "=",
+          "valeur": "C-0012"
+        }
+      ],
+      "tri": [
+        {
+          "donnee": "ATT-031",
+          "sens": "croissant"
+        },
+        {
+          "donnee": "ATT-001",
+          "sens": "croissant"
+        }
+      ],
+      "attendu": [
+        [
+          "CMD-2026-0157",
+          "2026-11-02",
+          "facturée",
+          "CAB-0315",
+          50
+        ],
+        [
+          "CMD-2026-0157",
+          "2026-11-02",
+          "facturée",
+          "VIS-0440",
+          10
+        ],
+        [
+          "CMD-2026-0158",
+          "2026-11-02",
+          "livrée",
+          "CAB-0315",
+          50
+        ],
+        [
+          "CMD-2026-0158",
+          "2026-11-02",
+          "livrée",
+          "VIS-0440",
+          10
+        ],
+        [
+          "CMD-2026-0160",
+          "2026-11-02",
+          "en préparation",
+          "VIS-0440",
+          10
+        ]
+      ]
+    },
+    {
+      "id": "LEC-005",
+      "phrase": "Les bons d'achat en cours, avec leur date, leur fournisseur, leurs produits et leurs quantités",
+      "source": "RG-029",
+      "depuis": "ENT-003",
+      "donnees": [
+        "ATT-015",
+        "ATT-016",
+        {
+          "donnee": "ATT-011",
+          "chemin": [
+            {
+              "association": "REL-002",
+              "vers": "ENT-002"
+            }
+          ]
+        },
+        {
+          "donnee": "ATT-001",
+          "chemin": [
+            {
+              "association": "REL-003",
+              "vers": "ENT-001"
+            }
+          ]
+        },
+        {
+          "donnee": "ATT-019",
+          "chemin": [
+            {
+              "association": "REL-003"
+            }
+          ]
+        }
+      ],
+      "filtre": [
+        {
+          "donnee": "ATT-018",
+          "operateur": "=",
+          "valeur": "en cours"
+        }
+      ],
+      "tri": [
+        {
+          "donnee": "ATT-015",
+          "sens": "croissant"
+        },
+        {
+          "donnee": "ATT-001",
+          "sens": "croissant",
+          "chemin": [
+            {
+              "association": "REL-003",
+              "vers": "ENT-001"
+            }
+          ]
+        }
+      ],
+      "attendu": [
+        [
+          "BA-2026-0061",
+          "2026-11-03",
+          "Fournitures Démo",
+          "CAB-0315",
+          200
+        ],
+        [
+          "BA-2026-0061",
+          "2026-11-03",
+          "Fournitures Démo",
+          "COL-0310",
+          60
+        ]
+      ]
+    }
+  ]
+}

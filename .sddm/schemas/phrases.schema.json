@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phrases de cas du testeur isolé",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "phrases",
+    "sans_phrase"
+  ],
+  "properties": {
+    "phrases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phrase",
+          "attendu",
+          "justifie_par"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^PHR-[0-9]{3,}$"
+          },
+          "phrase": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attendu": {
+            "enum": [
+              "accepte",
+              "refuse"
+            ]
+          },
+          "justifie_par": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(RG|Q)-[0-9]{3,}$"
+            }
+          }
+        }
+      }
+    },
+    "sans_phrase": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "raison"
+        ],
+        "properties": {
+          "regle": {
+            "type": "string",
+            "pattern": "^RG-[0-9]{3,}$"
+          },
+          "raison": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question": {
+            "type": "string",
+            "pattern": "^Q-[0-9]{3,}$"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "regle"
+            ]
+          },
+          {
+            "required": [
+              "question"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

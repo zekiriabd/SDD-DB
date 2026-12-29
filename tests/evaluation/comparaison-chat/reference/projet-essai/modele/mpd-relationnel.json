@@ -1,0 +1,1013 @@
+{
+  "type": "relationnel",
+  "tables": [
+    {
+      "nom": "client",
+      "origine": "ENT-001",
+      "commentaire": "client",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "numero_client",
+          "origine": "ATT-001",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "numero_client"
+        },
+        {
+          "nom": "nom",
+          "origine": "ATT-002",
+          "type": {
+            "base": "texte",
+            "longueur": 150,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "nom"
+        },
+        {
+          "nom": "email",
+          "origine": "ATT-003",
+          "type": {
+            "base": "texte",
+            "longueur": 254,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "email"
+        },
+        {
+          "nom": "rue",
+          "origine": "ATT-004",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "rue"
+        },
+        {
+          "nom": "code_postal",
+          "origine": "ATT-005",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "code_postal"
+        },
+        {
+          "nom": "ville",
+          "origine": "ATT-006",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "ville"
+        },
+        {
+          "nom": "pays",
+          "origine": "ATT-007",
+          "type": {
+            "base": "texte",
+            "longueur": 60,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "pays"
+        },
+        {
+          "nom": "archive_le",
+          "origine": "ATT-008",
+          "type": {
+            "base": "date_heure",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "archive_le"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_client",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_client_numero_client",
+          "colonnes": [
+            "numero_client"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-001"
+          ]
+        }
+      ],
+      "cles_etrangeres": [],
+      "checks": [],
+      "index": [],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "commande",
+      "origine": "ENT-002",
+      "commentaire": "commande",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "numero_commande",
+          "origine": "ATT-010",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "numero_commande"
+        },
+        {
+          "nom": "date_commande",
+          "origine": "ATT-011",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "date_commande"
+        },
+        {
+          "nom": "statut",
+          "origine": "ATT-012",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": "brouillon"
+          },
+          "commentaire": "statut"
+        },
+        {
+          "nom": "taux_remise",
+          "origine": "ATT-013",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 5,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 0
+          },
+          "commentaire": "taux_remise"
+        },
+        {
+          "nom": "client_id",
+          "origine": "REL-001",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association PASSER"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_commande",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_commande_numero_commande",
+          "colonnes": [
+            "numero_commande"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-002"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_commande_client_id",
+          "colonnes": [
+            "client_id"
+          ],
+          "table": "client",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-001"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_commande_taux_remise",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "taux_remise",
+            "min": 0,
+            "max": 20,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-011",
+            "Q-001"
+          ]
+        },
+        {
+          "nom": "ck_commande_statut",
+          "expression": {
+            "type": "valeurs",
+            "colonne": "statut",
+            "valeurs": [
+              "brouillon",
+              "validée",
+              "annulée",
+              "expédiée"
+            ]
+          },
+          "justifie_par": [
+            "RG-005",
+            "RG-006",
+            "Q-010",
+            "Q-011"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_commande_client_id",
+          "colonnes": [
+            "client_id"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "nom": "tr_commande_statut",
+          "colonne": "statut",
+          "initiales": [
+            "brouillon"
+          ],
+          "transitions": [
+            [
+              "brouillon",
+              "validée"
+            ],
+            [
+              "brouillon",
+              "annulée"
+            ],
+            [
+              "validée",
+              "expédiée"
+            ],
+            [
+              "validée",
+              "annulée"
+            ]
+          ],
+          "interdit_si": [
+            {
+              "vers": "annulée",
+              "table": "facture",
+              "liens": [
+                [
+                  "id",
+                  "commande_id"
+                ]
+              ],
+              "colonne": "statut",
+              "valeurs": [
+                "validée"
+              ]
+            }
+          ],
+          "justifie_par": [
+            "RG-005",
+            "RG-006",
+            "Q-010",
+            "Q-011"
+          ]
+        }
+      ],
+      "verrous": [
+        {
+          "nom": "tr_commande_verrou_1",
+          "condition": {
+            "table": "commande",
+            "liens": [],
+            "colonne": "statut",
+            "valeurs": [
+              "validée",
+              "expédiée",
+              "annulée"
+            ]
+          },
+          "colonnes_libres": [
+            "statut"
+          ],
+          "justifie_par": [
+            "Q-019"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "facture",
+      "origine": "ENT-004",
+      "commentaire": "facture",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "numero_facture",
+          "origine": "ATT-030",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "numero_facture"
+        },
+        {
+          "nom": "date_facture",
+          "origine": "ATT-031",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "date_facture"
+        },
+        {
+          "nom": "statut",
+          "origine": "ATT-032",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": "brouillon"
+          },
+          "commentaire": "statut"
+        },
+        {
+          "nom": "nom_client_fige",
+          "origine": "ATT-033",
+          "type": {
+            "base": "texte",
+            "longueur": 150,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "nom_client_fige"
+        },
+        {
+          "nom": "rue_figee",
+          "origine": "ATT-034",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "rue_figee"
+        },
+        {
+          "nom": "code_postal_fige",
+          "origine": "ATT-035",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "code_postal_fige"
+        },
+        {
+          "nom": "ville_figee",
+          "origine": "ATT-036",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "ville_figee"
+        },
+        {
+          "nom": "pays_fige",
+          "origine": "ATT-037",
+          "type": {
+            "base": "texte",
+            "longueur": 60,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "pays_fige"
+        },
+        {
+          "nom": "total_ht",
+          "origine": "ATT-038",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 14,
+            "echelle": 2
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "total_ht"
+        },
+        {
+          "nom": "total_tva",
+          "origine": "ATT-039",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 14,
+            "echelle": 2
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "total_tva"
+        },
+        {
+          "nom": "total_ttc",
+          "origine": "ATT-040",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 14,
+            "echelle": 2
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "total_ttc"
+        },
+        {
+          "nom": "commande_id",
+          "origine": "REL-003",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association FACTURER"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_facture",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_facture_commande_id",
+          "colonnes": [
+            "commande_id"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "REL-003"
+          ]
+        },
+        {
+          "nom": "uq_facture_numero_facture",
+          "colonnes": [
+            "numero_facture"
+          ],
+          "ignore_nuls": true,
+          "justifie_par": [
+            "Q-017"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_facture_commande_id",
+          "colonnes": [
+            "commande_id"
+          ],
+          "table": "commande",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-003"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_facture_statut",
+          "expression": {
+            "type": "valeurs",
+            "colonne": "statut",
+            "valeurs": [
+              "brouillon",
+              "validée"
+            ]
+          },
+          "justifie_par": [
+            "Q-017"
+          ]
+        }
+      ],
+      "index": [],
+      "transitions": [],
+      "verrous": [
+        {
+          "nom": "tr_facture_verrou_1",
+          "condition": {
+            "table": "facture",
+            "liens": [],
+            "colonne": "statut",
+            "valeurs": [
+              "validée"
+            ]
+          },
+          "colonnes_libres": [],
+          "justifie_par": [
+            "RG-010"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "produit",
+      "origine": "ENT-003",
+      "commentaire": "produit",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "reference",
+          "origine": "ATT-020",
+          "type": {
+            "base": "texte",
+            "longueur": 30,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "reference"
+        },
+        {
+          "nom": "libelle",
+          "origine": "ATT-021",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "libelle"
+        },
+        {
+          "nom": "prix_ht",
+          "origine": "ATT-022",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 12,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "prix_ht"
+        },
+        {
+          "nom": "taux_tva",
+          "origine": "ATT-023",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 5,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "taux_tva"
+        },
+        {
+          "nom": "stock_physique",
+          "origine": "ATT-024",
+          "type": {
+            "base": "entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 0
+          },
+          "commentaire": "stock_physique"
+        },
+        {
+          "nom": "stock_reserve",
+          "origine": "ATT-025",
+          "type": {
+            "base": "entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 0
+          },
+          "commentaire": "stock_reserve"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_produit",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_produit_reference",
+          "colonnes": [
+            "reference"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-003"
+          ]
+        }
+      ],
+      "cles_etrangeres": [],
+      "checks": [
+        {
+          "nom": "ck_produit_stock_reserve",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "stock_reserve",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-007"
+          ]
+        },
+        {
+          "nom": "ck_produit_stock_reserve_stock_physique",
+          "expression": {
+            "type": "comparaison",
+            "gauche": "stock_reserve",
+            "operateur": "<=",
+            "droite": "stock_physique"
+          },
+          "justifie_par": [
+            "RG-007"
+          ]
+        }
+      ],
+      "index": [],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "contenir",
+      "origine": "REL-002",
+      "commentaire": "Association CONTENIR",
+      "colonnes": [
+        {
+          "nom": "commande_id",
+          "origine": "REL-002",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association CONTENIR"
+        },
+        {
+          "nom": "produit_id",
+          "origine": "REL-002",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association CONTENIR"
+        },
+        {
+          "nom": "quantite",
+          "origine": "ATT-050",
+          "type": {
+            "base": "entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "quantite"
+        },
+        {
+          "nom": "libelle_fige",
+          "origine": "ATT-051",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "libelle_fige"
+        },
+        {
+          "nom": "prix_ht_fige",
+          "origine": "ATT-052",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 12,
+            "echelle": 2
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "prix_ht_fige"
+        },
+        {
+          "nom": "taux_tva_fige",
+          "origine": "ATT-053",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 5,
+            "echelle": 2
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "taux_tva_fige"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_contenir",
+        "colonnes": [
+          "commande_id",
+          "produit_id"
+        ]
+      },
+      "uniques": [],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_contenir_commande_id",
+          "colonnes": [
+            "commande_id"
+          ],
+          "table": "commande",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "cascade",
+          "origine": "REL-002"
+        },
+        {
+          "nom": "fk_contenir_produit_id",
+          "colonnes": [
+            "produit_id"
+          ],
+          "table": "produit",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-002"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_contenir_quantite",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "quantite",
+            "min": 0,
+            "max": null,
+            "min_exclu": true,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-003"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_contenir_produit_id",
+          "colonnes": [
+            "produit_id"
+          ]
+        }
+      ],
+      "transitions": [],
+      "verrous": [
+        {
+          "nom": "tr_contenir_verrou_1",
+          "condition": {
+            "table": "commande",
+            "liens": [
+              [
+                "commande_id",
+                "id"
+              ]
+            ],
+            "colonne": "statut",
+            "valeurs": [
+              "validée",
+              "expédiée",
+              "annulée"
+            ]
+          },
+          "colonnes_libres": [],
+          "justifie_par": [
+            "Q-019"
+          ]
+        }
+      ]
+    }
+  ],
+  "avertissements": [
+    "FACTURER : association 1-1, clé étrangère placée dans facture"
+  ],
+  "hors_base": [
+    "CONTENIR : le minimum de 1 côté commande n'est pas garanti par la base, à contrôler dans l'application",
+    "RG-003 Une commande contient au moins une ligne. Une ligne porte sur un produit et une quantité. : « au moins une ligne » est contrôlé à la validation de la commande (D16)",
+    "RG-008 La validation d'une commande réserve le stock. : réservation, libération et sortie du stock dans la même transaction que le changement de statut (D8, D9, D18)",
+    "RG-009 Une commande validée donne lieu à une facture. : création de la facture en brouillon à la validation, suppression si la commande est annulée avant (D17)",
+    "RG-012 Un client supprimé disparaît de la base. : archivage si le client a des commandes, puis refus de nouvelles commandes (D3, D20)"
+  ]
+}

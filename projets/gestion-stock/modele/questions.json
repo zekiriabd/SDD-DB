@@ -1,0 +1,2630 @@
+{
+  "questions": [
+    {
+      "id": "Q-001",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "Quel est le plafond de la remise ? Le document de besoin (SRC-001) dit : « Une remise peut être accordée sur la commande. Elle ne dépasse jamais 10 %. » L'ancien écran de saisie (SRC-010) affiche : « REMISE % (MAXI 15) ».",
+      "choix": [
+        "10 %, comme dans le document de besoin",
+        "15 %, comme dans l'ancienne application",
+        "Autre"
+      ],
+      "recommandation": "10 %, comme dans le document de besoin",
+      "raison": "Le document de besoin décrit ce qui est voulu maintenant ; l'ancien écran montre seulement l'ancien fonctionnement.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "10 %, comme dans le document de besoin",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-013",
+        "ATT-034",
+        "SRC-001",
+        "SRC-010"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Fixe la borne que la base refuse de dépasser."
+    },
+    {
+      "id": "Q-002",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "Le stock peut-il devenir négatif ? Le document de besoin (SRC-001) dit : « Le stock d'un produit ne peut jamais être négatif. » L'ancienne fiche article (SRC-009) propose la case « AUTORISER STOCK NEGATIF », cochée.",
+      "choix": [
+        "Jamais négatif, et la case disparaît",
+        "Négatif permis, produit par produit, avec la case",
+        "Autre"
+      ],
+      "recommandation": "Jamais négatif, et la case disparaît",
+      "raison": "La règle est écrite sans exception, et un stock négatif cache souvent une erreur de saisie.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Jamais négatif, et la case disparaît",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-003",
+        "ATT-007",
+        "SRC-001",
+        "SRC-009"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Décide si la base refuse une sortie trop grande, et si une donnée « stock négatif permis » existe."
+    },
+    {
+      "id": "Q-003",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "Quel est le délai de paiement d'une facture ? Le document de besoin (SRC-001) dit : « La facture est payable à 30 jours. » La facture fournie (SRC-007) dit : « Conditions : paiement à 45 jours. », avec une échéance au 20/12/2026 pour une date du 05/11/2026.",
+      "choix": [
+        "30 jours pour toutes les factures",
+        "45 jours pour toutes les factures",
+        "Un délai propre à chaque client",
+        "Autre"
+      ],
+      "recommandation": "30 jours pour toutes les factures",
+      "raison": "C'est la règle écrite pour le nouveau système ; un délai unique évite une donnée de plus.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "30 jours pour toutes les factures",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-019",
+        "ATT-048",
+        "SRC-001",
+        "SRC-007"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Fixe le calcul de l'échéance, et dit si un délai doit être gardé par client ou par facture."
+    },
+    {
+      "id": "Q-004",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "L'email d'un client est-il obligatoire ? Le document de besoin (SRC-001) dit : « Un client a un code client, un nom, une adresse, un email et un téléphone. » Les notes de réunion (SRC-002) disent : « Il arrive qu'un client commande sans avoir d'email. »",
+      "choix": [
+        "Facultatif",
+        "Obligatoire",
+        "Autre"
+      ],
+      "recommandation": "Facultatif",
+      "raison": "Un cas réel sans email est déjà présent dans le fichier des clients (C-0013) : l'exiger bloquerait des ventes.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Facultatif",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-010",
+        "RG-024",
+        "ATT-029",
+        "SRC-001",
+        "SRC-002"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Rend l'email obligatoire ou non sur la fiche du client."
+    },
+    {
+      "id": "Q-005",
+      "serie": "metier",
+      "sujet": "perimetre",
+      "question": "Le bon de livraison et la facture doivent-ils être des éléments à part, ou la commande garde-t-elle simplement leurs numéros et leurs dates ?",
+      "choix": [
+        "Leurs numéros et leurs dates sur la commande",
+        "Deux éléments à part, reliés à la commande",
+        "Autre"
+      ],
+      "recommandation": "Leurs numéros et leurs dates sur la commande",
+      "raison": "Si une commande est livrée et facturée en une seule fois, ces documents répètent la commande : deux tables de moins pour un petit projet.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Leurs numéros et leurs dates sur la commande",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005"
+      ],
+      "depend_de": [
+        "Q-006",
+        "Q-014",
+        "Q-048"
+      ],
+      "origine": "extraction",
+      "enjeu": "Décide de l'existence de deux entités."
+    },
+    {
+      "id": "Q-006",
+      "serie": "metier",
+      "sujet": "cardinalite",
+      "question": "Une commande peut-elle être livrée en plusieurs fois ? Exemple : 30 mètres de câble lundi, les 20 autres jeudi, avec deux bons de livraison.",
+      "choix": [
+        "Non : une seule livraison, complète",
+        "Oui : plusieurs bons de livraison, avec la quantité livrée à chaque fois",
+        "Autre"
+      ],
+      "recommandation": "Non : une seule livraison, complète",
+      "raison": "Le bon fourni livre exactement ce qui est commandé, et la sortie de stock se fait « quand la commande est livrée ».",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : une seule livraison, complète",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-016",
+        "RG-026"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Décide combien de bons de livraison a une commande, et si la quantité livrée est une donnée à part."
+    },
+    {
+      "id": "Q-007",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Un bon d'achat peut-il être reçu en plusieurs fois ? Les notes disent « presque toujours » en une seule fois.",
+      "choix": [
+        "Non : une seule réception par bon ; pour un reste, on refait un bon",
+        "Oui : garder la quantité déjà reçue de chaque produit",
+        "Autre"
+      ],
+      "recommandation": "Non : une seule réception par bon ; pour un reste, on refait un bon",
+      "raison": "L'état « reçu » est unique et le cas est rare : refaire un bon pour le reste suffit. Ce que devient la quantité du premier bon est l'objet de Q-066.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : une seule réception par bon ; pour un reste, on refait un bon",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-026",
+        "RG-009",
+        "CPT-003"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute ou non une quantité reçue par ligne et un état « partiellement reçu »."
+    },
+    {
+      "id": "Q-008",
+      "serie": "metier",
+      "sujet": "reprise_existant",
+      "question": "L'ancienne fiche article a un champ « EMPLACEMENT » (exemple : ALLEE 3 - B2), absent du nouveau besoin. Le garder ?",
+      "choix": [
+        "L'abandonner",
+        "Le garder, facultatif",
+        "Autre"
+      ],
+      "recommandation": "L'abandonner",
+      "raison": "Le document de besoin ne le demande pas et il n'y a qu'un petit dépôt.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'abandonner",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "ECR-001"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute ou non une donnée au produit.",
+      "sans_effet": "Champ abandonné : aucune donnée n'est créée."
+    },
+    {
+      "id": "Q-009",
+      "serie": "metier",
+      "sujet": "reprise_existant",
+      "question": "L'ancienne fiche article a un champ « CODE BARRE », vide dans l'exemple. Le garder ?",
+      "choix": [
+        "L'abandonner",
+        "Le garder, facultatif et unique",
+        "Autre"
+      ],
+      "recommandation": "L'abandonner",
+      "raison": "Il est vide dans l'exemple et le document de besoin n'en parle pas.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'abandonner",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "ECR-001"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute ou non une donnée au produit.",
+      "sans_effet": "Champ abandonné : aucune donnée n'est créée."
+    },
+    {
+      "id": "Q-010",
+      "serie": "metier",
+      "sujet": "reprise_existant",
+      "question": "Les champs « ZONE LIBRE 1 » (fiche article) et « NO FAX » (saisie de commande) sont vides dans l'ancienne application. Les abandonner ? Et le bouton « QUITTER », sans effet sur les données ?",
+      "choix": [
+        "Abandonner les trois",
+        "En garder au moins un, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Abandonner les trois",
+      "raison": "Une zone sans sens défini accueille n'importe quoi, et le fax n'est plus cité nulle part.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Abandonner les trois",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ECR-001",
+        "ECR-002"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Évite de reprendre des données sans usage.",
+      "sans_effet": "Champs abandonnés : aucune donnée n'est créée."
+    },
+    {
+      "id": "Q-011",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Un bon d'achat peut-il contenir un produit dont ce n'est pas le fournisseur habituel ? Exemple : commander la colle COL-0310 chez F-01, car F-03 est en rupture.",
+      "choix": [
+        "Oui, exceptionnellement",
+        "Non, seulement les produits de ce fournisseur",
+        "Autre"
+      ],
+      "recommandation": "Oui, exceptionnellement",
+      "raison": "Le mot « habituel » laisse penser que d'autres achats existent.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui, exceptionnellement",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-005",
+        "RG-007"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Dit si la base ou l'application doit vérifier que le fournisseur du bon est celui du produit."
+    },
+    {
+      "id": "Q-012",
+      "serie": "metier",
+      "sujet": "cardinalite",
+      "question": "Un produit peut-il exister sans fournisseur habituel, et un fournisseur sans aucun produit ?",
+      "choix": [
+        "Produit : toujours un fournisseur ; fournisseur : zéro, un ou plusieurs produits",
+        "Produit : fournisseur facultatif ; fournisseur : zéro, un ou plusieurs produits",
+        "Autre"
+      ],
+      "recommandation": "Produit : toujours un fournisseur ; fournisseur : zéro, un ou plusieurs produits",
+      "raison": "La liste des produits à commander affiche le fournisseur, et tous les produits du fichier en ont un ; on crée un fournisseur avant ses produits.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Produit : toujours un fournisseur ; fournisseur : zéro, un ou plusieurs produits",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "LIE-001"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Rend le lien obligatoire ou non."
+    },
+    {
+      "id": "Q-013",
+      "serie": "metier",
+      "sujet": "cardinalite",
+      "question": "Peut-on avoir un produit jamais acheté ni commandé, un fournisseur sans bon d'achat et un client sans commande ?",
+      "choix": [
+        "Oui dans tous les cas, puis autant d'achats et de commandes qu'on veut",
+        "Non, chaque fiche se crée avec son premier achat ou sa première commande",
+        "Autre"
+      ],
+      "recommandation": "Oui dans tous les cas, puis autant d'achats et de commandes qu'on veut",
+      "raison": "On crée la fiche d'abord et on l'utilise ensuite.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui dans tous les cas, puis autant d'achats et de commandes qu'on veut",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "LIE-002",
+        "LIE-003",
+        "LIE-004",
+        "LIE-005"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Fixe le minimum et le maximum de quatre liens."
+    },
+    {
+      "id": "Q-014",
+      "serie": "metier",
+      "sujet": "cardinalite",
+      "question": "Une commande a-t-elle une seule facture, et une facture concerne-t-elle une seule commande ? Exemple refusé : une facture de fin de mois pour trois commandes.",
+      "choix": [
+        "Une facture au plus par commande, une seule commande par facture",
+        "Une facture peut regrouper plusieurs commandes",
+        "Autre"
+      ],
+      "recommandation": "Une facture au plus par commande, une seule commande par facture",
+      "raison": "La facture fournie cite une seule commande et reprend exactement ses lignes.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Une facture au plus par commande, une seule commande par facture",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-018"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Décide si la facture peut se confondre avec la commande."
+    },
+    {
+      "id": "Q-015",
+      "serie": "metier",
+      "sujet": "identification",
+      "question": "Les codes et numéros déjà utilisés (référence de produit, code fournisseur, code client, numéros de bon d'achat, de commande, de bon de livraison et de facture) identifient-ils chaque élément, sans jamais être réutilisés ?",
+      "choix": [
+        "Oui, tous uniques, et jamais réutilisés une fois employés dans un document ; le code d'une fiche jamais utilisée puis supprimée peut resservir",
+        "Non, certains peuvent se répéter ou resservir, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Oui, tous uniques, et jamais réutilisés une fois employés dans un document ; le code d'une fiche jamais utilisée puis supprimée peut resservir",
+      "raison": "Chaque document porte son numéro et cite le code du client ou du fournisseur : le redonner tromperait le lecteur. Une fiche supprimée sans avoir servi n'apparaît nulle part. L'ancien écran écrit autrement le numéro de commande : voir Q-053.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui, tous uniques, et jamais réutilisés une fois employés dans un document ; le code d'une fiche jamais utilisée puis supprimée peut resservir",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-002",
+        "CPT-003",
+        "CPT-004",
+        "CPT-005"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Donne l'identifiant de chaque élément."
+    },
+    {
+      "id": "Q-016",
+      "serie": "metier",
+      "sujet": "identification",
+      "question": "Le même produit peut-il apparaître sur deux lignes d'une même commande, ou d'un même bon d'achat ? Exemple : 10 boîtes de vis, puis encore 5 boîtes.",
+      "choix": [
+        "Non : une seule ligne par produit, on augmente la quantité",
+        "Oui, plusieurs lignes possibles",
+        "Autre"
+      ],
+      "recommandation": "Non : une seule ligne par produit, on augmente la quantité",
+      "raison": "Une ligne par produit évite les doublons et suffit à tous les documents fournis.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : une seule ligne par produit, on augmente la quantité",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003",
+        "CPT-005",
+        "LIE-003",
+        "LIE-005"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Décide si le couple commande et produit suffit à identifier une ligne."
+    },
+    {
+      "id": "Q-017",
+      "serie": "metier",
+      "sujet": "cycle_de_vie",
+      "question": "Quels passages d'un statut à l'autre sont permis pour une commande ?",
+      "choix": [
+        "En préparation, puis livrée, puis facturée ; annulation seulement en préparation ; aucun retour en arrière",
+        "Pareil, avec un retour possible de livrée à en préparation",
+        "Autre"
+      ],
+      "recommandation": "En préparation, puis livrée, puis facturée ; annulation seulement en préparation ; aucun retour en arrière",
+      "raison": "Cela respecte « une commande livrée ne peut plus être annulée », et une facture émise ne change plus.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "En préparation, puis livrée, puis facturée ; annulation seulement en préparation ; aucun retour en arrière",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "ATT-033"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Donne les passages que la base refusera, et donc ceux du bon de livraison et de la facture."
+    },
+    {
+      "id": "Q-018",
+      "serie": "metier",
+      "sujet": "cycle_de_vie",
+      "question": "Quels passages d'un état à l'autre sont permis pour un bon d'achat ?",
+      "choix": [
+        "En cours, puis reçu ou annulé ; ces deux états sont définitifs",
+        "Un bon reçu peut encore être annulé",
+        "Autre"
+      ],
+      "recommandation": "En cours, puis reçu ou annulé ; ces deux états sont définitifs",
+      "raison": "Une fois les quantités entrées en stock, annuler le bon fausserait le stock.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "En cours, puis reçu ou annulé ; ces deux états sont définitifs",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003",
+        "ATT-018"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Donne les passages que la base refusera."
+    },
+    {
+      "id": "Q-019",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "Faut-il garder l'historique des mouvements de stock (entrées, sorties, corrections d'inventaire), ou seulement la quantité actuelle ?",
+      "choix": [
+        "Seulement la quantité actuelle",
+        "Un journal de tous les mouvements",
+        "Un journal des seules corrections d'inventaire",
+        "Autre"
+      ],
+      "recommandation": "Seulement la quantité actuelle",
+      "raison": "Aucune liste demandée n'a besoin de l'historique. Les livraisons gardent leur date sur la commande ; pour les achats, la date de réception fait l'objet de Q-052.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Seulement la quantité actuelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "RG-021"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non une entité « mouvement de stock »."
+    },
+    {
+      "id": "Q-020",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "À quel moment le prix de vente est-il figé sur la commande ?",
+      "choix": [
+        "Au moment où le produit est ajouté à la commande",
+        "À la livraison",
+        "À la facturation",
+        "Autre"
+      ],
+      "recommandation": "Au moment où le produit est ajouté à la commande",
+      "raison": "Le client donne son accord sur le prix du bon de commande, et la facture fournie porte les mêmes prix. Un produit ajouté plus tard prend le prix du jour de l'ajout : voir Q-067.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Au moment où le produit est ajouté à la commande",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "ATT-036"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Dit quand le prix de la fiche est recopié sur la ligne."
+    },
+    {
+      "id": "Q-021",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "Le prix d'achat du bon d'achat reste-t-il tel quel quand le prix d'achat du produit change ensuite ?",
+      "choix": [
+        "Oui : corrigible jusqu'à la réception, puis figé",
+        "Non, il suit la fiche du produit",
+        "Autre"
+      ],
+      "recommandation": "Oui : corrigible jusqu'à la réception, puis figé",
+      "raison": "C'est le fournisseur qui fixe ce prix : on peut devoir le corriger avant la réception. La fiche du produit ne le change jamais : voir Q-068.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui : corrigible jusqu'à la réception, puis figé",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003",
+        "ATT-020"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Dit si le prix de la ligne d'achat est une copie figée."
+    },
+    {
+      "id": "Q-022",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "Le taux de TVA change-t-il parfois ? Une ancienne facture doit-elle garder son taux ?",
+      "choix": [
+        "Garder le taux sur chaque ligne de la commande, figé quand le produit y est ajouté",
+        "Un taux unique de 20 %, jamais gardé",
+        "Autre"
+      ],
+      "recommandation": "Garder le taux sur chaque ligne de la commande, figé quand le produit y est ajouté",
+      "raison": "« Une facture émise ne doit plus changer » : relire le taux de la fiche fausserait une ancienne facture. Même moment que le prix de vente.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Garder le taux sur chaque ligne de la commande, figé quand le produit y est ajouté",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "ATT-009",
+        "RG-020"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non le taux de TVA à la ligne de commande."
+    },
+    {
+      "id": "Q-023",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "Si un client déménage, une facture déjà émise doit-elle garder l'ancien nom et l'ancienne adresse ?",
+      "choix": [
+        "Oui : nom et adresse recopiés au moment de la facture",
+        "Non : la facture affiche toujours la fiche actuelle du client",
+        "Autre"
+      ],
+      "recommandation": "Oui : nom et adresse recopiés au moment de la facture",
+      "raison": "« Une facture émise ne doit plus changer » vaut aussi pour son destinataire.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui : nom et adresse recopiés au moment de la facture",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "CPT-004",
+        "RG-020"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non une copie du nom et de l'adresse."
+    },
+    {
+      "id": "Q-024",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "Faut-il garder les anciennes valeurs des fiches client et fournisseur (nom, coordonnées), en dehors de ce qui est recopié sur une facture ? Et le bon de livraison doit-il garder autre chose que son numéro et sa date ?",
+      "choix": [
+        "Non, seule la valeur actuelle compte et le bon de livraison ne garde rien de plus",
+        "Oui, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Non, seule la valeur actuelle compte et le bon de livraison ne garde rien de plus",
+      "raison": "Aucune source ne demande ces anciennes valeurs.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, seule la valeur actuelle compte et le bon de livraison ne garde rien de plus",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-002",
+        "CPT-004",
+        "CPT-005"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Évite des tables d'historique inutiles.",
+      "sans_effet": "Aucun historique à ajouter au modèle."
+    },
+    {
+      "id": "Q-025",
+      "serie": "metier",
+      "sujet": "suppression",
+      "question": "Que fait-on d'un client, d'un produit ou d'un fournisseur déjà utilisé dans une commande ou un achat, quand on n'en veut plus ?",
+      "choix": [
+        "Suppression refusée s'il est utilisé ; permise sinon",
+        "Suppression refusée, et un indicateur « inactif » le retire des listes",
+        "Autre"
+      ],
+      "recommandation": "Suppression refusée s'il est utilisé ; permise sinon",
+      "raison": "La règle sur les clients s'étend naturellement aux deux autres, sans donnée de plus.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Suppression refusée s'il est utilisé ; permise sinon",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-002",
+        "CPT-004",
+        "RG-023"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe les suppressions refusées, et ajoute ou non un indicateur."
+    },
+    {
+      "id": "Q-026",
+      "serie": "metier",
+      "sujet": "suppression",
+      "question": "Peut-on supprimer une commande, un bon d'achat, un bon de livraison ou une facture ?",
+      "choix": [
+        "Non : on annule une commande ou un achat, on ne supprime rien",
+        "Oui, tant que rien n'est livré ni reçu",
+        "Autre"
+      ],
+      "recommandation": "Non : on annule une commande ou un achat, on ne supprime rien",
+      "raison": "L'état « annulé » existe pour cela, et la suite des numéros reste complète.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non : on annule une commande ou un achat, on ne supprime rien",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003",
+        "CPT-005"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Dit ce que l'application doit interdire."
+    },
+    {
+      "id": "Q-027",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Les quantités peuvent-elles avoir des décimales ? Exemple : 12,5 mètres de câble.",
+      "choix": [
+        "Oui, deux décimales pour toutes les quantités",
+        "Non, seulement des nombres entiers",
+        "Autre"
+      ],
+      "recommandation": "Oui, deux décimales pour toutes les quantités",
+      "raison": "Le câble se vend au mètre ; une boîte se note simplement 1,00.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui, deux décimales pour toutes les quantités",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-007",
+        "ATT-008",
+        "ATT-019",
+        "ATT-035"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe le type du stock, du seuil et de toutes les quantités."
+    },
+    {
+      "id": "Q-028",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Tous les montants sont-ils en euros, avec deux décimales, et l'application en français seulement ?",
+      "choix": [
+        "Oui",
+        "Non, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Oui",
+      "raison": "Tous les documents sont en euros, avec deux décimales.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-003",
+        "CPT-005"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Évite une donnée « devise »."
+    },
+    {
+      "id": "Q-029",
+      "serie": "metier",
+      "sujet": "synonymes",
+      "question": "Ces mots désignent-ils la même chose : produit et article ; catégorie et famille ; seuil d'alerte et stock mini ; bon de commande et commande ; vente et commande ?",
+      "choix": [
+        "Oui, chaque paire est la même chose",
+        "Non, au moins une paire est différente, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Oui, chaque paire est la même chose",
+      "raison": "Les écrans et les documents les emploient pour les mêmes valeurs, par exemple VIS-0440 et le seuil 30.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui, chaque paire est la même chose",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-005",
+        "ATT-003",
+        "ATT-008"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Évite de créer deux fois le même élément."
+    },
+    {
+      "id": "Q-030",
+      "serie": "metier",
+      "sujet": "synonymes",
+      "question": "L'ancien état « SAISIE » d'une commande est-il le même que « en préparation » ?",
+      "choix": [
+        "Oui, « en préparation » le remplace",
+        "Non, c'est une étape de plus avant la préparation",
+        "Autre"
+      ],
+      "recommandation": "Oui, « en préparation » le remplace",
+      "raison": "Le document de besoin donne quatre statuts, sans « saisie », et les trois autres correspondent.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui, « en préparation » le remplace",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-033",
+        "ECR-002",
+        "RG-014"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe la liste des statuts."
+    },
+    {
+      "id": "Q-031",
+      "serie": "metier",
+      "sujet": "acces_simultanes",
+      "question": "Deux commandes en préparation veulent la même perceuse, et il n'en reste qu'une. Qui l'obtient ?",
+      "choix": [
+        "La première livrée ; la seconde livraison est refusée faute de stock",
+        "Le stock est réservé dès la commande",
+        "Autre"
+      ],
+      "recommandation": "La première livrée ; la seconde livraison est refusée faute de stock",
+      "raison": "Le document de besoin fait sortir le stock à la livraison seulement.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "La première livrée ; la seconde livraison est refusée faute de stock",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-007",
+        "RG-017"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non une quantité réservée."
+    },
+    {
+      "id": "Q-032",
+      "serie": "metier",
+      "sujet": "tracabilite",
+      "question": "Dans cette première version, faut-il enregistrer qui a créé ou modifié une fiche, et quand ?",
+      "choix": [
+        "Non, reporté à une prochaine version",
+        "Oui, la date seulement",
+        "Oui, la date et la personne",
+        "Autre"
+      ],
+      "recommandation": "Non, reporté à une prochaine version",
+      "raison": "Les notes repoussent déjà le suivi des changements de prix. La date de création du client sert seulement au délai de conservation.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, reporté à une prochaine version. Seule exception : la date de création de la fiche client (Q-070).",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-025"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non des colonnes de suivi."
+    },
+    {
+      "id": "Q-033",
+      "serie": "metier",
+      "sujet": "acteurs",
+      "question": "Qui utilise l'application, et pour quoi faire ?",
+      "choix": [
+        "La vendeuse saisit clients et commandes, le magasinier suit stock, achats et livraisons, la gérante gère produits, prix et factures",
+        "Tout le monde fait tout",
+        "Autre"
+      ],
+      "recommandation": "La vendeuse saisit clients et commandes, le magasinier suit stock, achats et livraisons, la gérante gère produits, prix et factures",
+      "raison": "Ce sont les trois rôles présents à la réunion.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "La vendeuse saisit clients et commandes, le magasinier suit stock, achats et livraisons, la gérante gère produits, prix et factures",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "SRC-002"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Précise le rôle de chacun, sans changer les tables.",
+      "sans_effet": "Rôles des utilisateurs : utiles à l'application, sans donnée dans la base."
+    },
+    {
+      "id": "Q-034",
+      "serie": "metier",
+      "sujet": "droits",
+      "question": "Faut-il gérer des droits différents selon l'utilisateur dans la base ?",
+      "choix": [
+        "Non, une seule société, les 5 utilisateurs voient tout",
+        "Oui, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Non, une seule société, les 5 utilisateurs voient tout",
+      "raison": "Un seul dépôt, cinq utilisateurs, et aucune source ne parle de droits.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, une seule société, les 5 utilisateurs voient tout",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non des utilisateurs et des droits.",
+      "sans_effet": "Aucun droit à gérer dans la base."
+    },
+    {
+      "id": "Q-035",
+      "serie": "metier",
+      "sujet": "donnees_personnelles",
+      "question": "Combien de temps garder les coordonnées de la fiche d'un client particulier qui ne commande plus ?",
+      "choix": [
+        "3 ans après sa dernière commande, puis anonymisation",
+        "Sans limite",
+        "Autre"
+      ],
+      "recommandation": "3 ans après sa dernière commande, puis anonymisation",
+      "raison": "Une durée limitée est la pratique courante. La fiche reste, car ses commandes y sont rattachées, mais ses coordonnées sont remplacées. Les copies sur les factures sont l'objet de Q-056.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "3 ans après sa dernière commande, puis anonymisation",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-004"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe une règle de conservation, traitée par l'application."
+    },
+    {
+      "id": "Q-036",
+      "serie": "metier",
+      "sujet": "restitutions",
+      "question": "Les trois listes du document de besoin (produits à commander, commandes d'un client, achats en cours) et les quatre documents imprimés suffisent-ils ?",
+      "choix": [
+        "Oui, rien de plus pour cette version",
+        "Non, il manque une liste, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Oui, rien de plus pour cette version",
+      "raison": "Ce sont les seuls besoins écrits.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui, rien de plus pour cette version",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-027",
+        "RG-028",
+        "RG-029"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Vérifie que chaque chiffre attendu a sa donnée."
+    },
+    {
+      "id": "Q-037",
+      "serie": "metier",
+      "sujet": "sous_types",
+      "question": "Un client professionnel a-t-il des données ou des règles propres (numéro SIRET, délai de paiement, remise) que n'a pas un particulier ?",
+      "choix": [
+        "Non, un simple type « Pro » ou « Particulier » suffit",
+        "Oui, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Non, un simple type « Pro » ou « Particulier » suffit",
+      "raison": "Le fichier des clients a les mêmes colonnes pour les deux.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non, un simple type « Pro » ou « Particulier » suffit",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-004",
+        "ATT-025"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Décide s'il faut deux sortes de clients."
+    },
+    {
+      "id": "Q-038",
+      "serie": "metier",
+      "sujet": "valeurs_multiples",
+      "question": "Un client ou un fournisseur a-t-il parfois plusieurs adresses, emails ou téléphones à garder ? Exemple : livrer sur un chantier.",
+      "choix": [
+        "Non, un seul de chaque",
+        "Oui, plusieurs adresses par client",
+        "Autre"
+      ],
+      "recommandation": "Non, un seul de chaque",
+      "raison": "Les fichiers n'en ont qu'un de chaque, et le bon de livraison reprend l'adresse du client.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non, un seul de chaque",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-002",
+        "CPT-004"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non une table d'adresses.",
+      "sans_effet": "Une seule adresse, un seul email et un seul téléphone : les données restent telles quelles."
+    },
+    {
+      "id": "Q-039",
+      "serie": "metier",
+      "sujet": "referentiels",
+      "question": "Les catégories et les unités sont-elles choisies dans une liste que l'on gère, ou écrites librement sur la fiche du produit ?",
+      "choix": [
+        "Écrites librement sur la fiche",
+        "Une liste gérée par la gérante",
+        "Une liste fixe",
+        "Autre"
+      ],
+      "recommandation": "Écrites librement sur la fiche",
+      "raison": "Aucune source ne donne d'information propre à une catégorie ; cela évite deux tables dans un petit projet.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Écrites librement sur la fiche",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-003",
+        "ATT-004"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Ajoute ou non des tables « catégorie » et « unité »."
+    },
+    {
+      "id": "Q-040",
+      "serie": "metier",
+      "sujet": "reprise_existant",
+      "question": "Les autres champs des deux anciens écrans (code, libellé, famille, stock, stock mini, prix, numéro, date, client, remise, état, lignes) sont-ils repris ?",
+      "choix": [
+        "Oui, avec les noms et les règles du nouveau besoin",
+        "Non, certains sont abandonnés, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Oui, avec les noms et les règles du nouveau besoin",
+      "raison": "Ils existent tous dans le nouveau besoin.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui, avec les noms et les règles du nouveau besoin",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ECR-001",
+        "ECR-002"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Confirme la destination de chaque champ ancien.",
+      "sans_effet": "Se lit dans l'inventaire des écrans, champ par champ (garder ou changer)."
+    },
+    {
+      "id": "Q-041",
+      "serie": "metier",
+      "sujet": "reprise_existant",
+      "question": "Faut-il reprendre les données de l'ancienne application, et échanger des données avec un autre système ?",
+      "choix": [
+        "Non : on repart des fichiers produits, clients et fournisseurs, sans échange",
+        "Oui, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Non : on repart des fichiers produits, clients et fournisseurs, sans échange",
+      "raison": "L'ancienne application sert seulement à récupérer des idées.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non : on repart des fichiers produits, clients et fournisseurs, sans échange",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "SRC-006",
+        "SRC-008"
+      ],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Dit si d'anciens numéros doivent être conservés.",
+      "sans_effet": "Aucune donnée ni table de plus."
+    },
+    {
+      "id": "Q-042",
+      "serie": "metier",
+      "sujet": "calcul",
+      "question": "Les totaux (lignes, HT, remise, net, TVA, TTC) sont-ils recalculés à chaque affichage ou gardés ?",
+      "choix": [
+        "Recalculés, car prix, quantités, remise et taux de TVA sont gardés",
+        "Gardés quand la facture est émise",
+        "Autre"
+      ],
+      "recommandation": "Recalculés, car prix, quantités, remise et taux de TVA sont gardés",
+      "raison": "Toutes les valeurs de départ étant figées, le résultat est toujours le même.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Recalculés, car prix, quantités, remise et taux de TVA sont gardés",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-038",
+        "ATT-042",
+        "ATT-022"
+      ],
+      "depend_de": [
+        "Q-022"
+      ],
+      "origine": "extraction",
+      "enjeu": "Dit si les totaux sont stockés."
+    },
+    {
+      "id": "Q-043",
+      "serie": "metier",
+      "sujet": "calcul",
+      "question": "Un produit dont le stock est exactement égal à son seuil est-il à commander ? Exemple : stock 30, seuil 30.",
+      "choix": [
+        "Non, seulement quand le stock est plus petit que le seuil",
+        "Oui, dès qu'il l'atteint",
+        "Autre"
+      ],
+      "recommandation": "Non, seulement quand le stock est plus petit que le seuil",
+      "raison": "Le document dit « passe sous son seuil ».",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, seulement quand le stock est plus petit que le seuil",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-004",
+        "RG-027"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Fixe le filtre de la liste des produits à commander."
+    },
+    {
+      "id": "Q-044",
+      "serie": "metier",
+      "sujet": "perimetre",
+      "question": "Faut-il noter qu'une facture est payée ?",
+      "choix": [
+        "Non, le suivi des paiements relève de la comptabilité, hors du projet",
+        "Oui, une date de paiement",
+        "Autre"
+      ],
+      "recommandation": "Non, le suivi des paiements relève de la comptabilité, hors du projet",
+      "raison": "La comptabilité est hors du projet et aucun document ne montre de paiement.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, le suivi des paiements relève de la comptabilité, hors du projet",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "RG-030"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute ou non une donnée de paiement."
+    },
+    {
+      "id": "Q-045",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Le bon de commande porte « Commande prise au comptoir ». Faut-il garder la façon dont la commande est passée (comptoir, téléphone, email) ?",
+      "choix": [
+        "Non",
+        "Oui, une liste de canaux",
+        "Autre"
+      ],
+      "recommandation": "Non",
+      "raison": "Aucune règle ni aucune liste ne s'en sert.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "SRC-004"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute ou non une donnée à la commande.",
+      "sans_effet": "Aucune donnée n'est créée ; la mention est dans les éléments ignorés."
+    },
+    {
+      "id": "Q-046",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Si la désignation d'un produit change, les anciennes factures doivent-elles garder l'ancienne ?",
+      "choix": [
+        "Non : une référence garde le même produit, on corrige seulement une faute",
+        "Oui, recopier la désignation sur chaque ligne",
+        "Autre"
+      ],
+      "recommandation": "Non : une référence garde le même produit, on corrige seulement une faute",
+      "raison": "Un produit différent reçoit une nouvelle référence ; la correction d'une faute ne change pas ce qui a été vendu.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non : une référence garde le même produit, on corrige seulement une faute",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-002",
+        "RG-020"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute ou non une copie de la désignation sur la ligne."
+    },
+    {
+      "id": "Q-047",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Le fichier des fournisseurs a une colonne « Délai (jours) » (3, 7 et 5), absente du document de besoin et sans autre explication. Que veut-elle dire, et faut-il la garder ?",
+      "choix": [
+        "Délai de livraison du fournisseur, gardé et facultatif",
+        "Délai de paiement accordé par le fournisseur, gardé et facultatif",
+        "Ne pas la garder",
+        "Autre"
+      ],
+      "recommandation": "Délai de livraison du fournisseur, gardé et facultatif",
+      "raison": "Des délais de 3 à 7 jours ressemblent à une livraison, pas à un paiement ; BA-2026-0061, du 03/11, souhaite d'ailleurs F-03 pour le 10/11. Utile pour prévoir la date souhaitée.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Délai de livraison du fournisseur, gardé et facultatif",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-014",
+        "RG-006"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Garde ou retire une donnée du fournisseur."
+    },
+    {
+      "id": "Q-048",
+      "serie": "metier",
+      "sujet": "cardinalite",
+      "question": "Un bon de livraison peut-il regrouper plusieurs commandes d'un même client ? Exemple : deux commandes de C-0012 livrées ensemble avec un seul bon.",
+      "choix": [
+        "Non : un bon de livraison concerne une seule commande",
+        "Oui, plusieurs commandes sur un même bon",
+        "Autre"
+      ],
+      "recommandation": "Non : un bon de livraison concerne une seule commande",
+      "raison": "Le bon fourni a une seule zone « Commande », et la facture suit la même logique.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : un bon de livraison concerne une seule commande",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-016"
+      ],
+      "depend_de": [],
+      "origine": "relecteur",
+      "enjeu": "Décide si le bon de livraison peut se confondre avec la commande."
+    },
+    {
+      "id": "Q-049",
+      "serie": "metier",
+      "sujet": "calcul",
+      "question": "Si une commande mélange deux taux de TVA, comment répartir la remise et calculer la TVA ?",
+      "choix": [
+        "Même pourcentage de remise pour chaque taux, puis TVA calculée taux par taux",
+        "Interdire deux taux dans une même commande",
+        "Autre"
+      ],
+      "recommandation": "Même pourcentage de remise pour chaque taux, puis TVA calculée taux par taux",
+      "raison": "Le taux est propre à chaque produit. Chaque ligne de TVA imprimée est arrondie, et leur somme doit donner le total imprimé. La facture FA-2026-0139 se retrouve exactement : 184,20, remise 9,21, net 174,99, TVA 35,00, TTC 209,99.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Même pourcentage de remise pour chaque taux, puis TVA calculée taux par taux. Pour le net HT, la TVA et le TTC : on arrondit au centime pour chaque taux, puis on additionne. Le montant de la remise est le total HT moins le net HT.",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-039",
+        "ATT-040",
+        "ATT-041"
+      ],
+      "depend_de": [
+        "Q-022"
+      ],
+      "origine": "relecteur",
+      "enjeu": "Donne la formule du net HT et de la TVA."
+    },
+    {
+      "id": "Q-050",
+      "serie": "metier",
+      "sujet": "calcul",
+      "question": "Comment arrondir les montants ? Exemples : 12,5 m à 1,35 € donnent 16,875 € ; 174,99 € à 20 % donnent 34,998 €, imprimé 35,00 €.",
+      "choix": [
+        "Chaque montant au centime le plus proche, le demi-centime vers le haut",
+        "Seulement le total TTC",
+        "Autre"
+      ],
+      "recommandation": "Chaque montant au centime le plus proche, le demi-centime vers le haut",
+      "raison": "C'est ce que montre la facture fournie pour la TVA.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Chaque montant au centime le plus proche, le demi-centime vers le haut",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-037",
+        "ATT-040",
+        "ATT-041"
+      ],
+      "depend_de": [],
+      "origine": "relecteur",
+      "enjeu": "Garantit que l'écran et le papier affichent le même total."
+    },
+    {
+      "id": "Q-051",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "L'échéance imprimée sur une facture doit-elle rester la même si le délai de paiement change plus tard ?",
+      "choix": [
+        "Oui : calculée à l'émission, puis gardée telle quelle",
+        "Non : toujours recalculée",
+        "Autre"
+      ],
+      "recommandation": "Oui : calculée à l'émission, puis gardée telle quelle",
+      "raison": "« Une facture émise ne doit plus changer », et l'échéance y est imprimée.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui : calculée à l'émission, puis gardée telle quelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-048",
+        "RG-019",
+        "RG-020"
+      ],
+      "depend_de": [
+        "Q-003"
+      ],
+      "origine": "relecteur",
+      "enjeu": "L'échéance devient une donnée gardée, plus un calcul."
+    },
+    {
+      "id": "Q-052",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "Faut-il garder la date de réception d'un bon d'achat, c'est-à-dire le jour où les quantités entrent en stock ?",
+      "choix": [
+        "Oui, remplie quand le bon passe à « reçu »",
+        "Non",
+        "Autre"
+      ],
+      "recommandation": "Oui, remplie quand le bon passe à « reçu »",
+      "raison": "Sans elle, on ne sait pas quand le stock a augmenté : le bon n'a que sa date et la date souhaitée.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui, remplie quand le bon passe à « reçu »",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003",
+        "RG-009"
+      ],
+      "depend_de": [],
+      "origine": "relecteur",
+      "enjeu": "Ajoute une date au bon d'achat."
+    },
+    {
+      "id": "Q-053",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "La même commande diffère entre deux sources. Le bon de commande (SRC-004) porte « N° CMD-2026-0157 » et trois lignes, dont « CAB-0315 Câble électrique 3G1,5 50 1,35 € 67,50 € ». L'ancien écran (SRC-010), pour le même client et la même date, affiche « NO CDE » 157 et deux lignes, sans le câble. Laquelle fait foi ?",
+      "choix": [
+        "Le bon de commande : numéro complet CMD-2026-0157 et trois lignes",
+        "L'ancien écran : numéro 157 et deux lignes",
+        "Autre"
+      ],
+      "recommandation": "Le bon de commande : numéro complet CMD-2026-0157 et trois lignes",
+      "raison": "Le bon de livraison et la facture citent CMD-2026-0157 avec les trois mêmes lignes ; l'ancien écran sert seulement d'idée.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Le bon de commande : numéro complet CMD-2026-0157 et trois lignes",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-031",
+        "SRC-004",
+        "SRC-010",
+        "ECR-002"
+      ],
+      "depend_de": [],
+      "origine": "relecteur",
+      "enjeu": "Fixe la forme du numéro de commande."
+    },
+    {
+      "id": "Q-054",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Les numéros ont quatre chiffres par an (CMD-2026-0157). Avec 40 commandes par jour, environ 12 000 par an, on dépasse 9999. Que faire ?",
+      "choix": [
+        "Préfixe, année, puis quatre chiffres, et cinq au-delà de 9999",
+        "Toujours cinq chiffres",
+        "Autre"
+      ],
+      "recommandation": "Préfixe, année, puis quatre chiffres, et cinq au-delà de 9999",
+      "raison": "Les numéros déjà imprimés restent valables et la suite ne se bloque pas. Même forme pour les quatre documents : BA, CMD, BL et FA.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Préfixe, année, puis quatre chiffres, et cinq au-delà de 9999",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-015",
+        "ATT-031",
+        "ATT-043",
+        "ATT-046",
+        "SRC-002"
+      ],
+      "depend_de": [
+        "Q-053"
+      ],
+      "origine": "extraction",
+      "enjeu": "Fixe la forme que la base accepte."
+    },
+    {
+      "id": "Q-055",
+      "serie": "metier",
+      "sujet": "cycle_de_vie",
+      "question": "Une fiche produit, fournisseur ou client passe-t-elle par des états (actif, bloqué, archivé) ?",
+      "choix": [
+        "Non, aucune",
+        "Oui, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Non, aucune",
+      "raison": "Aucune source n'en parle, et une fiche utilisée est déjà protégée contre la suppression.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, aucune",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-002",
+        "CPT-004"
+      ],
+      "depend_de": [
+        "Q-025"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Évite un statut inutile.",
+      "sans_effet": "Aucun statut n'est ajouté à ces fiches."
+    },
+    {
+      "id": "Q-056",
+      "serie": "metier",
+      "sujet": "donnees_personnelles",
+      "question": "Le nom et l'adresse recopiés sur une facture sont-ils aussi effacés quand la fiche du client est anonymisée ?",
+      "choix": [
+        "Non : gardés 10 ans après la date de la facture, puis anonymisés",
+        "Oui, en même temps que la fiche",
+        "Autre"
+      ],
+      "recommandation": "Non : gardés 10 ans après la date de la facture, puis anonymisés",
+      "raison": "Une facture émise ne change plus ; 10 ans est la durée habituelle des pièces comptables en France, à confirmer par un vrai projet. La suite est l'objet de Q-069. Comme pour la fiche (Q-035), cela vise les clients particuliers.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non : gardés 10 ans après la date de la facture, puis anonymisés",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005",
+        "RG-020"
+      ],
+      "depend_de": [
+        "Q-023",
+        "Q-035"
+      ],
+      "origine": "extraction",
+      "enjeu": "Fixe la conservation des copies."
+    },
+    {
+      "id": "Q-057",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "La base doit-elle refuser une quantité commandée ou achetée nulle ou négative, et un prix, un seuil ou un taux négatif ?",
+      "choix": [
+        "Oui",
+        "Non, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Oui",
+      "raison": "Une ligne à 0 ou à -3 n'a pas de sens ici : aucun retour de marchandise n'est décrit. Un prix de vente de 0 reste possible, mais il vient seulement d'une fiche à 0, jamais d'une saisie sur la commande.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-005",
+        "ATT-006",
+        "ATT-008",
+        "ATT-009",
+        "ATT-019",
+        "ATT-020",
+        "ATT-034",
+        "ATT-035",
+        "ATT-036"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ajoute des bornes sur les nombres."
+    },
+    {
+      "id": "Q-058",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Les dates doivent-elles se suivre : livraison au plus tôt le jour de la commande, facture au plus tôt le jour de la livraison, réception au plus tôt le jour du bon d'achat ?",
+      "choix": [
+        "Oui, le même jour étant permis",
+        "Non",
+        "Autre"
+      ],
+      "recommandation": "Oui, le même jour étant permis",
+      "raison": "Les documents fournis suivent cet ordre : 02/11, 05/11, 05/11.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui, le même jour étant permis",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-032",
+        "ATT-044",
+        "ATT-047",
+        "ATT-016"
+      ],
+      "depend_de": [
+        "Q-052"
+      ],
+      "origine": "extraction",
+      "enjeu": "Ajoute des comparaisons de dates."
+    },
+    {
+      "id": "Q-059",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Peut-on encore modifier les lignes et la remise d'une commande livrée, ou les lignes d'un bon d'achat reçu ?",
+      "choix": [
+        "Non, elles se figent à la livraison ou à la réception",
+        "Oui, jusqu'à la facture pour une commande",
+        "Autre"
+      ],
+      "recommandation": "Non, elles se figent à la livraison ou à la réception",
+      "raison": "Le stock a déjà bougé avec ces quantités : les changer le fausserait.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, elles se figent à la livraison ou à la réception",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003",
+        "CPT-005",
+        "RG-020"
+      ],
+      "depend_de": [
+        "Q-017",
+        "Q-018"
+      ],
+      "origine": "extraction",
+      "enjeu": "Dit à quel moment un élément se fige."
+    },
+    {
+      "id": "Q-060",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Connaître la catégorie d'un produit suffit-il à connaître son taux de TVA, toujours ?",
+      "choix": [
+        "Non : le taux est propre à chaque produit",
+        "Oui",
+        "Autre"
+      ],
+      "recommandation": "Non : le taux est propre à chaque produit",
+      "raison": "Tous les produits du fichier sont à 20 %, ce qui ne prouve rien pour les suivants.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non : le taux est propre à chaque produit",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-003",
+        "ATT-009"
+      ],
+      "depend_de": [
+        "Q-039"
+      ],
+      "origine": "extraction",
+      "enjeu": "Un « oui » placerait le taux dans une table de catégories.",
+      "sans_effet": "Aucune dépendance : le taux reste une donnée du produit."
+    },
+    {
+      "id": "Q-061",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Fiche « Produit », à confirmer ou à corriger. Référence : texte de 20, obligatoire, unique ; Désignation : texte de 150, obligatoire ; Catégorie : texte de 50, obligatoire ; Unité de vente : texte de 20, obligatoire ; Prix d'achat HT : nombre à 2 décimales, 10 chiffres, obligatoire ; Prix de vente HT : nombre à 2 décimales, 10 chiffres, obligatoire ; Quantité en stock : nombre à 2 décimales, 10 chiffres, obligatoire, par défaut 0 ; Seuil d'alerte : nombre à 2 décimales, 10 chiffres, obligatoire, par défaut 0 ; Taux de TVA : nombre à 2 décimales, 5 chiffres, obligatoire, par défaut 20.",
+      "choix": [
+        "Confirmée telle quelle",
+        "À corriger, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Confirmée telle quelle",
+      "raison": "Obligations tirées des règles (« un client a… ») ou de ce qu'il faut pour travailler ; longueurs et valeurs par défaut proposées, assez larges pour les exemples fournis.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Confirmée telle quelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001"
+      ],
+      "depend_de": [
+        "Q-027",
+        "Q-039"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe le type, la longueur, l'obligation et la valeur par défaut de chaque donnée."
+    },
+    {
+      "id": "Q-062",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Fiche « Fournisseur », à confirmer ou à corriger. Code fournisseur : texte de 20, obligatoire, unique ; Nom du fournisseur : texte de 100, obligatoire ; Email du fournisseur : texte de 254, obligatoire ; Téléphone du fournisseur : texte de 20, obligatoire ; Délai de livraison du fournisseur : entier, facultatif.",
+      "choix": [
+        "Confirmée telle quelle",
+        "À corriger, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Confirmée telle quelle",
+      "raison": "Obligations tirées des règles (« un client a… ») ou de ce qu'il faut pour travailler ; longueurs et valeurs par défaut proposées, assez larges pour les exemples fournis.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Confirmée telle quelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-002"
+      ],
+      "depend_de": [
+        "Q-047"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe le type, la longueur, l'obligation et la valeur par défaut de chaque donnée."
+    },
+    {
+      "id": "Q-063",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Fiche « Bon d'achat », à confirmer ou à corriger. Numéro de bon d'achat : texte de 20, obligatoire, unique ; Date du bon d'achat : date, obligatoire, par défaut aujourd'hui ; Date de livraison souhaitée : date, facultatif ; État du bon d'achat : texte de 20, obligatoire, par défaut en cours ; Quantité achetée : nombre à 2 décimales, 10 chiffres, obligatoire ; Prix d'achat HT du bon : nombre à 2 décimales, 10 chiffres, obligatoire ; Date de réception : date, facultatif. La date de réception devient obligatoire quand le bon est reçu, et reste vide sinon.",
+      "choix": [
+        "Confirmée telle quelle",
+        "À corriger, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Confirmée telle quelle",
+      "raison": "Obligations tirées des règles (« un client a… ») ou de ce qu'il faut pour travailler ; longueurs et valeurs par défaut proposées, assez larges pour les exemples fournis.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Confirmée telle quelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-003"
+      ],
+      "depend_de": [
+        "Q-027",
+        "Q-052"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe le type, la longueur, l'obligation et la valeur par défaut de chaque donnée."
+    },
+    {
+      "id": "Q-064",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Fiche « Client », à confirmer ou à corriger. Code client : texte de 20, obligatoire, unique ; Nom du client : texte de 100, obligatoire ; Type de client : texte de 20, obligatoire ; Adresse du client : texte de 200, obligatoire ; Code postal du client : texte de 10, obligatoire ; Ville du client : texte de 100, obligatoire ; Email du client : texte de 254, facultatif ; Téléphone du client : texte de 20, obligatoire ; Date de création : date, obligatoire, par défaut aujourd'hui.",
+      "choix": [
+        "Confirmée telle quelle",
+        "À corriger, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Confirmée telle quelle",
+      "raison": "Obligations tirées des règles (« un client a… ») ou de ce qu'il faut pour travailler ; longueurs et valeurs par défaut proposées, assez larges pour les exemples fournis.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Confirmée telle quelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-004"
+      ],
+      "depend_de": [
+        "Q-004"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe le type, la longueur, l'obligation et la valeur par défaut de chaque donnée."
+    },
+    {
+      "id": "Q-065",
+      "serie": "metier",
+      "sujet": "formats",
+      "question": "Fiche « Commande », à confirmer ou à corriger. Numéro de commande : texte de 20, obligatoire, unique ; Date de commande : date, obligatoire, par défaut aujourd'hui ; Statut de la commande : texte de 20, obligatoire, par défaut en préparation ; Taux de remise : nombre à 2 décimales, 5 chiffres, obligatoire, par défaut 0 ; Quantité commandée : nombre à 2 décimales, 10 chiffres, obligatoire ; Prix de vente HT appliqué : nombre à 2 décimales, 10 chiffres, obligatoire ; Numéro de bon de livraison : texte de 20, facultatif, unique ; Date de livraison : date, facultatif ; Numéro de facture : texte de 20, facultatif, unique ; Date de facture : date, facultatif ; Date d'échéance : date, facultatif ; Taux de TVA appliqué : nombre à 2 décimales, 5 chiffres, obligatoire ; Nom facturé : texte de 100, facultatif ; Adresse facturée : texte de 200, facultatif ; Code postal facturé : texte de 10, facultatif ; Ville facturée : texte de 100, facultatif. Les données de livraison restent vides avant la livraison et deviennent obligatoires ensuite ; de même pour les données de facture.",
+      "choix": [
+        "Confirmée telle quelle",
+        "À corriger, à préciser",
+        "Autre"
+      ],
+      "recommandation": "Confirmée telle quelle",
+      "raison": "Obligations tirées des règles (« un client a… ») ou de ce qu'il faut pour travailler ; longueurs et valeurs par défaut proposées, assez larges pour les exemples fournis.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Confirmée telle quelle",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-005"
+      ],
+      "depend_de": [
+        "Q-005",
+        "Q-022",
+        "Q-023",
+        "Q-027",
+        "Q-051"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Fixe le type, la longueur, l'obligation et la valeur par défaut de chaque donnée."
+    },
+    {
+      "id": "Q-066",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Que fait-on quand il manque des produits à la réception d'un bon d'achat ? Exemple : 60 colles demandées, 50 arrivées.",
+      "choix": [
+        "Avant de passer le bon à « reçu », on ramène la quantité à 50 ; un produit pas arrivé du tout est retiré du bon ; le reste part sur un nouveau bon",
+        "On garde 60 sur le bon et on corrige le stock à la main",
+        "Autre"
+      ],
+      "recommandation": "Avant de passer le bon à « reçu », on ramène la quantité à 50 ; un produit pas arrivé du tout est retiré du bon ; le reste part sur un nouveau bon",
+      "raison": "Le stock augmente de ce qui est entré, rien de plus.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Avant de passer le bon à « reçu », on ramène la quantité à 50 ; un produit pas arrivé du tout est retiré du bon ; le reste part sur un nouveau bon",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-026",
+        "RG-009",
+        "ATT-019"
+      ],
+      "depend_de": [
+        "Q-007",
+        "Q-059"
+      ],
+      "origine": "relecteur",
+      "enjeu": "Dit quelle quantité entre en stock, sans ajouter de quantité reçue."
+    },
+    {
+      "id": "Q-067",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "Le prix de vente d'une ligne de commande peut-il différer de celui de la fiche ? Q-020 et RG-022 disent que le prix de la fiche est recopié, puis figé. Mais Q-057 admettait un prix à 0 « pour un article offert », donc saisi à la main, et Q-059 ne fige les lignes qu'à la livraison.",
+      "choix": [
+        "Non : prix de la fiche au moment où le produit est ajouté, jamais saisi à la main, puis figé ; un produit ajouté plus tard prend le prix du jour de l'ajout",
+        "Oui : prix libre tant que la commande est en préparation",
+        "Autre"
+      ],
+      "recommandation": "Non : prix de la fiche au moment où le produit est ajouté, jamais saisi à la main, puis figé ; un produit ajouté plus tard prend le prix du jour de l'ajout",
+      "raison": "Un prix libre contournerait la remise maximale de 10 %.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : prix de la fiche au moment où le produit est ajouté, jamais saisi à la main, puis figé ; un produit ajouté plus tard prend le prix du jour de l'ajout",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-036",
+        "RG-022",
+        "RG-035",
+        "RG-013"
+      ],
+      "depend_de": [
+        "Q-020",
+        "Q-057",
+        "Q-059"
+      ],
+      "origine": "relecteur",
+      "enjeu": "Dit d'où vient le prix de la ligne et quand il se fige."
+    },
+    {
+      "id": "Q-068",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "Jusqu'à quand peut-on corriger le prix d'achat d'un bon d'achat ? Q-021 le figeait à l'établissement du bon, alors que Q-059 ne fige les lignes qu'à la réception.",
+      "choix": [
+        "Proposé depuis la fiche du produit, corrigible jusqu'à la réception, figé ensuite",
+        "Figé dès l'établissement du bon",
+        "Autre"
+      ],
+      "recommandation": "Proposé depuis la fiche du produit, corrigible jusqu'à la réception, figé ensuite",
+      "raison": "C'est le fournisseur qui fixe ce prix, pas la quincaillerie.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Proposé depuis la fiche du produit, corrigible jusqu'à la réception, figé ensuite",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-020",
+        "RG-007",
+        "RG-041"
+      ],
+      "depend_de": [
+        "Q-021",
+        "Q-059"
+      ],
+      "origine": "relecteur",
+      "enjeu": "Dit quand le prix de la ligne d'achat se fige."
+    },
+    {
+      "id": "Q-069",
+      "serie": "metier",
+      "sujet": "contradiction",
+      "question": "Que deviennent le nom et l'adresse copiés sur la facture d'un client particulier après 10 ans ? Les effacer contredit « Une facture émise ne doit plus changer. » (SRC-001, RG-020) ; supprimer la commande contredit Q-026 et RG-040.",
+      "choix": [
+        "Ils sont anonymisés, seule exception à RG-020 ; la commande, les montants et les numéros restent",
+        "Ils sont gardés sans limite",
+        "Autre"
+      ],
+      "recommandation": "Ils sont anonymisés, seule exception à RG-020 ; la commande, les montants et les numéros restent",
+      "raison": "La durée de conservation doit finir un jour, et les montants suffisent ensuite.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Ils sont anonymisés, seule exception à RG-020 ; la commande, les montants et les numéros restent",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-020",
+        "RG-039",
+        "RG-040",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ],
+      "depend_de": [
+        "Q-026",
+        "Q-056"
+      ],
+      "origine": "relecteur",
+      "enjeu": "Autorise un seul changement sur une facture émise."
+    },
+    {
+      "id": "Q-070",
+      "serie": "metier",
+      "sujet": "donnees_personnelles",
+      "question": "D'où part le délai de 3 ans pour un client particulier qui n'a jamais commandé ?",
+      "choix": [
+        "De la création de sa fiche : garder la date de création du client",
+        "Sa fiche est gardée sans limite",
+        "Autre"
+      ],
+      "recommandation": "De la création de sa fiche : garder la date de création du client",
+      "raison": "Q-013 permet un client sans commande : sans autre date, le délai ne commencerait jamais.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "De la création de sa fiche : garder la date de création du client",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-004",
+        "RG-039"
+      ],
+      "depend_de": [
+        "Q-013",
+        "Q-035"
+      ],
+      "origine": "relecteur",
+      "enjeu": "Ajoute une date de création au client, obligatoire et remplie automatiquement."
+    },
+    {
+      "id": "Q-071",
+      "serie": "metier",
+      "sujet": "identification",
+      "question": "Peut-on changer le code d'une fiche, ou le numéro d'un document, une fois qu'il a été employé dans un document ?",
+      "choix": [
+        "Non",
+        "Oui",
+        "Autre"
+      ],
+      "recommandation": "Non",
+      "raison": "Les documents imprimés le citent : la facture FA-2026-0139 cite C-0012 et CMD-2026-0157. Le changer libérerait aussi l'ancien code, qui pourrait alors resservir malgré Q-015.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-002",
+        "CPT-003",
+        "CPT-004",
+        "CPT-005"
+      ],
+      "depend_de": [
+        "Q-015"
+      ],
+      "origine": "extraction",
+      "enjeu": "Fige les codes et les numéros employés."
+    },
+    {
+      "id": "Q-072",
+      "serie": "metier",
+      "sujet": "cycle_de_vie",
+      "question": "Une commande ou un bon d'achat peut-il être créé directement livré, facturé, reçu ou annulé ?",
+      "choix": [
+        "Non : une commande commence « en préparation », un bon d'achat « en cours »",
+        "Oui",
+        "Autre"
+      ],
+      "recommandation": "Non : une commande commence « en préparation », un bon d'achat « en cours »",
+      "raison": "Sinon le stock ne bougerait pas, ou bougerait sans contrôle.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : une commande commence « en préparation », un bon d'achat « en cours »",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-033",
+        "RG-034"
+      ],
+      "depend_de": [
+        "Q-017",
+        "Q-018"
+      ],
+      "origine": "utilisateur",
+      "enjeu": "Fixe l'état de départ que la base impose."
+    },
+    {
+      "id": "Q-073",
+      "serie": "metier",
+      "sujet": "cycle_de_vie",
+      "question": "Une commande ou un bon d'achat annulé peut-il encore changer (lignes, remise, client, fournisseur) ?",
+      "choix": [
+        "Non, plus rien ne change",
+        "Oui",
+        "Autre"
+      ],
+      "recommandation": "Non, plus rien ne change",
+      "raison": "Il ne sert plus que de trace.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non, plus rien ne change",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-033",
+        "RG-034",
+        "RG-041"
+      ],
+      "depend_de": [
+        "Q-017",
+        "Q-018"
+      ],
+      "origine": "utilisateur",
+      "enjeu": "Fige l'élément annulé."
+    },
+    {
+      "id": "Q-074",
+      "serie": "metier",
+      "sujet": "cycle_de_vie",
+      "question": "Jusqu'à quand peut-on changer le client d'une commande, ou le fournisseur d'un bon d'achat ?",
+      "choix": [
+        "Client : seulement en préparation ; fournisseur : seulement en cours",
+        "À tout moment avant la facture ou la réception",
+        "Autre"
+      ],
+      "recommandation": "Client : seulement en préparation ; fournisseur : seulement en cours",
+      "raison": "Après, les documents sont imprimés.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Client : seulement en préparation ; fournisseur : seulement en cours",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "LIE-004",
+        "LIE-002",
+        "RG-041"
+      ],
+      "depend_de": [
+        "Q-059"
+      ],
+      "origine": "utilisateur",
+      "enjeu": "Fige deux liens."
+    },
+    {
+      "id": "Q-075",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "La date de livraison d'une commande peut-elle se corriger ?",
+      "choix": [
+        "Oui jusqu'à la facture, plus après",
+        "Non, dès la livraison",
+        "Autre"
+      ],
+      "recommandation": "Oui jusqu'à la facture, plus après",
+      "raison": "Une erreur de saisie doit pouvoir se corriger, mais une facture émise ne change plus.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Oui jusqu'à la facture, plus après",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-044",
+        "RG-041"
+      ],
+      "depend_de": [
+        "Q-059"
+      ],
+      "origine": "utilisateur",
+      "enjeu": "Laisse cette date libre tant que la commande est « livrée »."
+    },
+    {
+      "id": "Q-076",
+      "serie": "metier",
+      "sujet": "historisation",
+      "question": "La date de réception d'un bon d'achat peut-elle se corriger une fois le bon reçu ?",
+      "choix": [
+        "Non",
+        "Oui",
+        "Autre"
+      ],
+      "recommandation": "Non",
+      "raison": "Elle dit quand le stock a augmenté.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-054",
+        "RG-041"
+      ],
+      "depend_de": [
+        "Q-052",
+        "Q-059"
+      ],
+      "origine": "utilisateur",
+      "enjeu": "Fige cette date à la réception."
+    },
+    {
+      "id": "Q-077",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Quelles limites pour un taux de TVA et pour le délai d'un fournisseur ?",
+      "choix": [
+        "Taux de TVA entre 0 et 100 ; délai jamais négatif",
+        "Aucune limite de plus",
+        "Autre"
+      ],
+      "recommandation": "Taux de TVA entre 0 et 100 ; délai jamais négatif",
+      "raison": "Hors de ces limites, ce ne peut être qu'une erreur de saisie.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Taux de TVA entre 0 et 100 ; délai jamais négatif",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-009",
+        "ATT-049",
+        "ATT-014",
+        "RG-035"
+      ],
+      "depend_de": [
+        "Q-057"
+      ],
+      "origine": "utilisateur",
+      "enjeu": "Ajoute des bornes."
+    },
+    {
+      "id": "Q-078",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Certaines situations n'ont tout simplement pas de place dans le modèle : deux fournisseurs habituels, deux adresses, deux bons de livraison ou deux factures pour une commande, une remise par ligne, une livraison partielle, une date de paiement. Cela suffit-il pour les refuser ?",
+      "choix": [
+        "Oui : une seule case existe, rien ne permet d'en écrire une seconde",
+        "Non, il faut un contrôle de plus",
+        "Autre"
+      ],
+      "recommandation": "Oui : une seule case existe, rien ne permet d'en écrire une seconde",
+      "raison": "Aucun essai ne peut échouer, puisque la saisie elle-même est impossible.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Oui : une seule case existe, rien ne permet d'en écrire une seconde",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-001",
+        "CPT-003",
+        "CPT-004",
+        "CPT-005"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Aucun cas d'essai pour ces phrases."
+    },
+    {
+      "id": "Q-079",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "La base ne sait pas exiger qu'une commande ou un bon d'achat ait au moins une ligne : l'en-tête s'enregistre avant ses lignes. Qui le vérifie ?",
+      "choix": [
+        "L'application s'en charge : en-tête et lignes ensemble, et refus de retirer la dernière ligne",
+        "Accepter des commandes vides",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge : en-tête et lignes ensemble, et refus de retirer la dernière ligne",
+      "raison": "C'est la limite habituelle d'une base relationnelle.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge : en-tête et lignes ensemble, et refus de retirer la dernière ligne",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "LIE-003",
+        "LIE-005",
+        "RG-007",
+        "RG-011"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Le minimum 1 reste dans le modèle, mais n'est pas garanti par la base."
+    },
+    {
+      "id": "Q-080",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "La base ne sait pas comparer le prix ou le taux d'une ligne à celui de la fiche du produit au moment de l'ajout. Qui le garantit ?",
+      "choix": [
+        "L'application s'en charge : elle recopie le prix et le taux, sans champ de saisie",
+        "Accepter un prix différent",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge : elle recopie le prix et le taux, sans champ de saisie",
+      "raison": "Les contrôles disponibles comparent deux données de la même table seulement.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge : elle recopie le prix et le taux, sans champ de saisie",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-043",
+        "ATT-036",
+        "ATT-049"
+      ],
+      "depend_de": [
+        "Q-067"
+      ],
+      "origine": "extraction",
+      "enjeu": "Avant la livraison, un prix faux écrit directement dans la base ne serait pas refusé."
+    },
+    {
+      "id": "Q-081",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "La base ne fait pas bouger le stock toute seule à la réception ou à la livraison. Qui écrit le mouvement ?",
+      "choix": [
+        "L'application s'en charge : le changement d'état et le nouveau stock dans la même transaction, une seule fois",
+        "Corriger le stock à la main",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge : le changement d'état et le nouveau stock dans la même transaction, une seule fois",
+      "raison": "L'outil ne crée pas de mouvement automatique. La base garde un filet : elle refuse un stock négatif.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge : le changement d'état et le nouveau stock dans la même transaction, une seule fois",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-009",
+        "RG-017",
+        "ATT-007"
+      ],
+      "depend_de": [
+        "Q-031",
+        "Q-066"
+      ],
+      "origine": "extraction",
+      "enjeu": "Entrées et sorties de stock à programmer dans l'application."
+    },
+    {
+      "id": "Q-082",
+      "serie": "metier",
+      "sujet": "calcul",
+      "question": "Qui calcule les totaux, les arrondis et l'échéance à 30 jours ?",
+      "choix": [
+        "L'application s'en charge ; la base garde les valeurs de départ et fige l'échéance",
+        "Garder aussi les totaux dans la base",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge ; la base garde les valeurs de départ et fige l'échéance",
+      "raison": "Q-042 demande de recalculer les totaux ; la base ne sait pas vérifier « date de facture plus 30 jours ».",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge ; la base garde les valeurs de départ et fige l'échéance",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-019",
+        "ATT-042",
+        "ATT-048"
+      ],
+      "depend_de": [
+        "Q-042",
+        "Q-049",
+        "Q-050",
+        "Q-051"
+      ],
+      "origine": "extraction",
+      "enjeu": "Aucun total dans la base ; une échéance à 45 jours n'y serait pas refusée."
+    },
+    {
+      "id": "Q-083",
+      "serie": "metier",
+      "sujet": "restitutions",
+      "question": "Qui choisit les lignes des listes, surtout « stock plus petit que le seuil » ?",
+      "choix": [
+        "L'application s'en charge, à partir des données que la base sait relire",
+        "Garder une case « à commander » sur le produit",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge, à partir des données que la base sait relire",
+      "raison": "Une liste est une lecture : la base ne la refuse pas. L'outil ne sait pas non plus écrire une lecture qui compare le stock au seuil.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge, à partir des données que la base sait relire",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-027",
+        "RG-029"
+      ],
+      "depend_de": [
+        "Q-036",
+        "Q-043"
+      ],
+      "origine": "extraction",
+      "enjeu": "La comparaison du stock et du seuil est à programmer."
+    },
+    {
+      "id": "Q-084",
+      "serie": "metier",
+      "sujet": "identification",
+      "question": "La base ne sait pas interdire de renommer le code d'un client, d'un fournisseur ou d'un produit selon qu'un document le cite ou non. Qui le garantit ?",
+      "choix": [
+        "L'application s'en charge : le code n'est plus modifiable dès qu'un document le cite",
+        "Interdire tout changement de code, même avant usage",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge : le code n'est plus modifiable dès qu'un document le cite",
+      "raison": "Le blocage disponible dépend de l'état de l'élément lui-même, pas de l'existence d'un document qui le cite. Les numéros des documents livrés, reçus ou facturés, eux, sont figés par la base.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge : le code n'est plus modifiable dès qu'un document le cite",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-046"
+      ],
+      "depend_de": [
+        "Q-071"
+      ],
+      "origine": "extraction",
+      "enjeu": "Une partie de RG-046 reste à l'application."
+    },
+    {
+      "id": "Q-085",
+      "serie": "metier",
+      "sujet": "donnees_personnelles",
+      "question": "La base ne connaît pas l'ancienneté d'une facture. Doit-elle bloquer tout changement du nom et de l'adresse facturés, ou les laisser modifiables pour l'anonymisation après 10 ans ?",
+      "choix": [
+        "Bloquer : l'anonymisation après 10 ans passe par une opération de maintenance contrôlée, qui lève le blocage un instant",
+        "Laisser modifiables : l'application seule protège ces quatre données",
+        "Autre"
+      ],
+      "recommandation": "Bloquer : l'anonymisation après 10 ans passe par une opération de maintenance contrôlée, qui lève le blocage un instant",
+      "raison": "La facture est protégée tous les jours ; l'anonymisation n'arrivera pas avant 10 ans. Une erreur refusée se corrige, une facture modifiée en silence ne se voit pas.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Bloquer : l'anonymisation après 10 ans passe par une opération de maintenance contrôlée, qui lève le blocage un instant",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-020",
+        "RG-039",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ],
+      "depend_de": [
+        "Q-069"
+      ],
+      "origine": "extraction",
+      "enjeu": "Décide si le nom et l'adresse facturés sont figés avec le reste de la facture."
+    },
+    {
+      "id": "Q-086",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "La base ne sait pas vérifier l'ancienneté d'un client avant l'anonymisation de sa fiche, ni reconnaître une correction de désignation d'un changement de produit. Qui s'en charge ?",
+      "choix": [
+        "L'application s'en charge pour l'ancienneté et le type de client ; l'utilisateur pour la désignation",
+        "Interdire ces changements",
+        "Autre"
+      ],
+      "recommandation": "L'application s'en charge pour l'ancienneté et le type de client ; l'utilisateur pour la désignation",
+      "raison": "Ces règles dépendent du jour ou du sens d'un texte.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "L'application s'en charge pour l'ancienneté et le type de client ; l'utilisateur pour la désignation",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-039",
+        "RG-020",
+        "ATT-002"
+      ],
+      "depend_de": [
+        "Q-035",
+        "Q-046",
+        "Q-070"
+      ],
+      "origine": "extraction",
+      "enjeu": "Deux contrôles restent hors de la base."
+    },
+    {
+      "id": "Q-087",
+      "serie": "metier",
+      "sujet": "autre",
+      "question": "Dans la fiche d'un client, connaître le code postal suffit-il à connaître la ville ?",
+      "choix": [
+        "Non : un même code postal couvre plusieurs villes",
+        "Oui, il faut une table des codes postaux",
+        "Autre"
+      ],
+      "recommandation": "Non : un même code postal couvre plusieurs villes",
+      "raison": "Le fichier des clients le montre : 00000 pour Exempleville et pour Testbourg.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "Non : un même code postal couvre plusieurs villes",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "CPT-004"
+      ],
+      "depend_de": [],
+      "origine": "alerte",
+      "enjeu": "Un « oui » demanderait une entité de plus.",
+      "alerte": "TRANSITIVE:ATT-028"
+    },
+    {
+      "id": "Q-088",
+      "serie": "technique",
+      "sujet": "moteur",
+      "question": "Quelle base de données reçoit ce modèle ?",
+      "choix": [
+        "SQL Server",
+        "PostgreSQL",
+        "MySQL",
+        "Autre"
+      ],
+      "recommandation": "SQL Server",
+      "raison": "Aucun document n'impose de moteur. SQL Server est le seul installé directement sur ce poste : le script peut donc être réellement testé, sans téléchargement.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "SQL Server",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Le script est écrit pour ce moteur ; en changer demande une nouvelle génération et une nouvelle validation."
+    },
+    {
+      "id": "Q-089",
+      "serie": "technique",
+      "sujet": "version",
+      "question": "Quelle version de SQL Server vise-t-on ?",
+      "choix": [
+        "SQL Server 2019 (15.0.4382.1), celle de l'instance locale",
+        "Une version plus récente, à installer",
+        "Autre"
+      ],
+      "recommandation": "SQL Server 2019 (15.0.4382.1), celle de l'instance locale",
+      "raison": "Version lue sur l'instance LocalDB SddModelisation (SELECT @@VERSION), pas supposée. C'est celle où les tests sont joués.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "SQL Server 2019 (15.0.4382.1), celle de l'instance locale",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [
+        "Q-088"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Le script n'est prouvé que sur cette version."
+    },
+    {
+      "id": "Q-090",
+      "serie": "technique",
+      "sujet": "cle_primaire",
+      "question": "Comment numéroter les lignes en interne ? Hors de la base, les fiches gardent leurs codes et leurs numéros (VIS-0440, CMD-2026-0157).",
+      "choix": [
+        "BIGINT automatique",
+        "INT automatique",
+        "UUID",
+        "Mixte : BIGINT et UUID public"
+      ],
+      "recommandation": "BIGINT automatique",
+      "raison": "Aucun document ne parle de saisie hors ligne ; il n'y a ni échange avec un autre système (Q-041) ni autre société (Q-034), donc pas de fusion prévue ; ce sont les codes et les numéros du métier que l'on voit dehors. Trois « non » : BIGINT automatique.",
+      "bloquante": true,
+      "statut": "repondue",
+      "reponse": "BIGINT automatique",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Changer de clé plus tard oblige à refaire toutes les tables liées."
+    },
+    {
+      "id": "Q-091",
+      "serie": "technique",
+      "sujet": "nommage",
+      "question": "Comment écrire les noms des tables et des colonnes ?",
+      "choix": [
+        "snake_case (date_commande)",
+        "PascalCase (DateCommande)",
+        "Autre"
+      ],
+      "recommandation": "snake_case (date_commande)",
+      "raison": "Aucune convention dans les documents. snake_case passe sur toutes les bases sans guillemets.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "snake_case (date_commande)",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Tous les noms du script."
+    },
+    {
+      "id": "Q-092",
+      "serie": "technique",
+      "sujet": "classement",
+      "question": "« VIS-0440 » et « vis-0440 », est-ce la même référence ? Et « é » et « e », est-ce la même lettre ?",
+      "choix": [
+        "Majuscules et minuscules confondues, accents distingués",
+        "Tout compte : majuscules et accents",
+        "Majuscules et accents confondus",
+        "Autre"
+      ],
+      "recommandation": "Majuscules et minuscules confondues, accents distingués",
+      "raison": "Une référence tapée en minuscules désigne le même produit : sinon on créerait deux fiches pour lui. Les accents restent distingués, car aucun document ne demande de les confondre. Le choix est écrit dans le script au lieu de dépendre du réglage du serveur.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Majuscules et minuscules confondues, accents distingués",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-001",
+        "ATT-010",
+        "ATT-015",
+        "ATT-023",
+        "ATT-031",
+        "ATT-043",
+        "ATT-046"
+      ],
+      "depend_de": [],
+      "origine": "extraction",
+      "enjeu": "Ce qui compte comme doublon pour les codes et les numéros uniques."
+    },
+    {
+      "id": "Q-093",
+      "serie": "technique",
+      "sujet": "transactions",
+      "question": "Quelles opérations doivent réussir ou échouer ensemble ?",
+      "choix": [
+        "Trois : l'en-tête avec ses lignes ; la livraison avec la sortie de stock ; la réception avec l'entrée de stock",
+        "Chaque écriture seule",
+        "Autre"
+      ],
+      "recommandation": "Trois : l'en-tête avec ses lignes ; la livraison avec la sortie de stock ; la réception avec l'entrée de stock",
+      "raison": "Suite de Q-079 et de Q-081. Une commande sans ligne, ou une commande livrée sans sortie de stock, fausserait le stock et la facture.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Trois : l'en-tête avec ses lignes ; la livraison avec la sortie de stock ; la réception avec l'entrée de stock",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-007",
+        "RG-009",
+        "RG-011",
+        "RG-017"
+      ],
+      "depend_de": [
+        "Q-079",
+        "Q-081"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "À programmer dans l'application : la base ne regroupe pas ces écritures toute seule."
+    },
+    {
+      "id": "Q-094",
+      "serie": "technique",
+      "sujet": "transactions",
+      "question": "Deux livraisons partent en même temps pour le dernier produit : comment l'application retire-t-elle la quantité ?",
+      "choix": [
+        "Elle retire la quantité dans la base même (stock = stock - quantité), et annule toute la livraison si la base refuse",
+        "Elle lit le stock, calcule, puis écrit le résultat",
+        "Autre"
+      ],
+      "recommandation": "Elle retire la quantité dans la base même (stock = stock - quantité), et annule toute la livraison si la base refuse",
+      "raison": "La seconde écriture attend la première, puis trouve un stock négatif que la base refuse (RG-017) : la première livrée est servie, comme dit en Q-031. Lire puis écrire pourrait perdre une des deux sorties sans aucun refus.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Elle retire la quantité dans la base même (stock = stock - quantité), et annule toute la livraison si la base refuse",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "RG-017",
+        "ATT-007"
+      ],
+      "depend_de": [
+        "Q-031",
+        "Q-081"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Un stock faux sans message."
+    },
+    {
+      "id": "Q-095",
+      "serie": "technique",
+      "sujet": "transactions",
+      "question": "Deux personnes modifient la même fiche en même temps : ajoute-t-on une colonne de version pour prévenir la seconde ?",
+      "choix": [
+        "Non : le dernier enregistrement l'emporte, et l'application n'écrit que les champs changés, jamais le stock avec le reste de la fiche",
+        "Oui, une colonne de version sur les fiches",
+        "Autre"
+      ],
+      "recommandation": "Non : le dernier enregistrement l'emporte, et l'application n'écrit que les champs changés, jamais le stock avec le reste de la fiche",
+      "raison": "Cinq utilisateurs et aucune demande dans les documents : une colonne de plus alourdirait un petit projet. Le stock est le seul champ à risque, et il est protégé à part.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non : le dernier enregistrement l'emporte, et l'application n'écrit que les champs changés, jamais le stock avec le reste de la fiche",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [
+        "ATT-007"
+      ],
+      "depend_de": [
+        "Q-094"
+      ],
+      "origine": "extraction",
+      "enjeu": "Sans version, une correction peut en remplacer une autre sans avertir."
+    },
+    {
+      "id": "Q-096",
+      "serie": "technique",
+      "sujet": "volumes",
+      "question": "Quel volume prévoir ?",
+      "choix": [
+        "Hypothèse haute : 40 commandes par jour, environ 12 000 par an, 60 000 en cinq ans",
+        "Rythme des numéros vus : environ 190 commandes par an",
+        "Autre"
+      ],
+      "recommandation": "Hypothèse haute : 40 commandes par jour, environ 12 000 par an, 60 000 en cinq ans",
+      "raison": "SRC-002 dit environ 40 commandes par jour, soit 12 000 par an sur environ 300 jours (Q-054). Mais la commande du 02/11/2026 porte le numéro 157, ce qui donne environ 190 par an : les deux ne vont pas ensemble. On garde le plus grand, sans risque pour la base ; à confirmer par le métier. Autour : environ 800 produits, 300 clients et 5 utilisateurs.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Hypothèse haute : 40 commandes par jour, environ 12 000 par an, 60 000 en cinq ans",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [
+        "Q-054"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Les index et la taille ; aucune règle n'en dépend."
+    },
+    {
+      "id": "Q-097",
+      "serie": "technique",
+      "sujet": "volumes",
+      "question": "Faut-il des index en plus de ceux des codes, des numéros et des liens ?",
+      "choix": [
+        "Non, aucun pour l'instant",
+        "Oui, sur l'état des bons d'achat",
+        "Autre"
+      ],
+      "recommandation": "Non, aucun pour l'instant",
+      "raison": "LEC-001 et LEC-002 cherchent un code unique et LEC-004 un client : c'est déjà indexé. LEC-003 lit toute la table, environ 800 produits. LEC-005 cherche les bons « en cours » : trois états possibles, dans une table dont les documents ne donnent pas le volume (n° 61 en novembre). Un index de plus ralentirait les écritures sans gain visible.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Non, aucun pour l'instant",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [
+        "Q-096"
+      ],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Une lecture plus lente si les bons d'achat deviennent très nombreux ; l'index s'ajoute alors sans rien casser."
+    },
+    {
+      "id": "Q-098",
+      "serie": "technique",
+      "sujet": "exports",
+      "question": "Quels fichiers en plus du script SQL et des dessins ?",
+      "choix": [
+        "Tous : page interactive, draw.io, DBML, Mermaid et PlantUML",
+        "Page interactive seulement",
+        "Rien de plus",
+        "Autre"
+      ],
+      "recommandation": "Tous : page interactive, draw.io, DBML, Mermaid et PlantUML",
+      "raison": "C'est un essai : tout produire montre le résultat complet. PowerAMC, Erwin, MySQL Workbench et DBeaver importent le script SQL.",
+      "bloquante": false,
+      "statut": "repondue",
+      "reponse": "Tous : page interactive, draw.io, DBML, Mermaid et PlantUML",
+      "auteur": "Claude, réponse déléguée par l'utilisateur",
+      "date": "2026-12-29",
+      "concerne": [],
+      "depend_de": [],
+      "origine": "sujet_obligatoire",
+      "enjeu": "Aucun effet sur la base."
+    }
+  ]
+}

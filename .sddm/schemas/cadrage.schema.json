@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cadrage du projet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "objectif",
+    "hors_perimetre",
+    "methode",
+    "type_base",
+    "moteur_evoque",
+    "mode",
+    "anonymisation_confirmee",
+    "sources"
+  ],
+  "properties": {
+    "objectif": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hors_perimetre": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "methode": {
+      "enum": [
+        "merise",
+        "uml"
+      ]
+    },
+    "type_base": {
+      "enum": [
+        "relationnelle",
+        "nosql"
+      ]
+    },
+    "famille": {
+      "description": "Famille de base NoSQL. Absente : base relationnelle, ou projet d'avant ce choix.",
+      "enum": [
+        "document",
+        "cle_valeur",
+        "recherche",
+        "autre"
+      ]
+    },
+    "moteur_evoque": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "rapide",
+        "complet"
+      ]
+    },
+    "anonymisation_confirmee": {
+      "const": true
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "chemin",
+          "nature",
+          "sha256"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SRC-[0-9]{3,}$"
+          },
+          "chemin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nature": {
+            "enum": [
+              "regle",
+              "document",
+              "ecran-cible",
+              "ecran-legacy",
+              "base-legacy"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "moteur": {
+            "enum": [
+              "sqlserver",
+              "postgresql",
+              "mysql",
+              "oracle"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

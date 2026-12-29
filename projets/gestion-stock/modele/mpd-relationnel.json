@@ -1,0 +1,1982 @@
+{
+  "type": "relationnel",
+  "tables": [
+    {
+      "nom": "client",
+      "origine": "ENT-004",
+      "commentaire": "Professionnel ou particulier qui achète des produits.",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "code_client",
+          "origine": "ATT-023",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Code qui identifie le client."
+        },
+        {
+          "nom": "nom_du_client",
+          "origine": "ATT-024",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Nom de l'entreprise ou de la personne."
+        },
+        {
+          "nom": "type_de_client",
+          "origine": "ATT-025",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Distingue un client professionnel d'un particulier."
+        },
+        {
+          "nom": "adresse_du_client",
+          "origine": "ATT-026",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro et rue."
+        },
+        {
+          "nom": "code_postal_du_client",
+          "origine": "ATT-027",
+          "type": {
+            "base": "texte",
+            "longueur": 10,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Code postal de l'adresse."
+        },
+        {
+          "nom": "ville_du_client",
+          "origine": "ATT-028",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Ville de l'adresse."
+        },
+        {
+          "nom": "email_du_client",
+          "origine": "ATT-029",
+          "type": {
+            "base": "texte",
+            "longueur": 254,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Adresse électronique du client."
+        },
+        {
+          "nom": "telephone_du_client",
+          "origine": "ATT-030",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro de téléphone du client."
+        },
+        {
+          "nom": "date_de_creation_du_client",
+          "origine": "ATT-055",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "fonction": "aujourd_hui"
+          },
+          "commentaire": "Jour où la fiche du client est créée, rempli automatiquement. Elle sert de départ au délai de conservation d'un particulier qui n'a jamais commandé."
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_client",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_client_code_client",
+          "colonnes": [
+            "code_client"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-004"
+          ]
+        }
+      ],
+      "cles_etrangeres": [],
+      "checks": [
+        {
+          "nom": "ck_client_type_de_client",
+          "expression": {
+            "type": "valeurs",
+            "colonne": "type_de_client",
+            "valeurs": [
+              "Pro",
+              "Particulier"
+            ]
+          },
+          "justifie_par": [
+            "ATT-025"
+          ]
+        }
+      ],
+      "index": [],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "commande",
+      "origine": "ENT-005",
+      "commentaire": "Demande de produits passée par un client ; elle est livrée en une fois, puis facturée. Elle porte le numéro et la date de son bon de livraison et de sa facture.",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "numero_de_commande",
+          "origine": "ATT-031",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro qui identifie la commande."
+        },
+        {
+          "nom": "date_de_commande",
+          "origine": "ATT-032",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "fonction": "aujourd_hui"
+          },
+          "commentaire": "Date à laquelle le client passe la commande."
+        },
+        {
+          "nom": "statut_de_la_commande",
+          "origine": "ATT-033",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": "en préparation"
+          },
+          "commentaire": "Avancement de la commande."
+        },
+        {
+          "nom": "taux_de_remise",
+          "origine": "ATT-034",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 5,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 0
+          },
+          "commentaire": "Pourcentage de remise accordé sur toute la commande."
+        },
+        {
+          "nom": "numero_de_bon_de_livraison",
+          "origine": "ATT-043",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro qui identifie le bon de livraison."
+        },
+        {
+          "nom": "date_de_livraison",
+          "origine": "ATT-044",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Date à laquelle la commande est livrée au client."
+        },
+        {
+          "nom": "numero_de_facture",
+          "origine": "ATT-046",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro qui identifie la facture."
+        },
+        {
+          "nom": "date_de_facture",
+          "origine": "ATT-047",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Date à laquelle la facture est émise."
+        },
+        {
+          "nom": "date_d_echeance",
+          "origine": "ATT-048",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Date limite de paiement : date de facture plus 30 jours, calculée à l'émission puis gardée."
+        },
+        {
+          "nom": "nom_facture",
+          "origine": "ATT-050",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Nom du client recopié sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture."
+        },
+        {
+          "nom": "adresse_facturee",
+          "origine": "ATT-051",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro et rue du client recopiés sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture."
+        },
+        {
+          "nom": "code_postal_facture",
+          "origine": "ATT-052",
+          "type": {
+            "base": "texte",
+            "longueur": 10,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Code postal du client recopié sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture."
+        },
+        {
+          "nom": "ville_facturee",
+          "origine": "ATT-053",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Ville du client recopiée sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture."
+        },
+        {
+          "nom": "client_id",
+          "origine": "REL-004",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Passer"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_commande",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_commande_numero_de_commande",
+          "colonnes": [
+            "numero_de_commande"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-005"
+          ]
+        },
+        {
+          "nom": "uq_commande_numero_de_bon_de_livraison",
+          "colonnes": [
+            "numero_de_bon_de_livraison"
+          ],
+          "ignore_nuls": true,
+          "justifie_par": [
+            "RG-016",
+            "RG-045"
+          ]
+        },
+        {
+          "nom": "uq_commande_numero_de_facture",
+          "colonnes": [
+            "numero_de_facture"
+          ],
+          "ignore_nuls": true,
+          "justifie_par": [
+            "RG-018",
+            "RG-045"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_commande_client_id",
+          "colonnes": [
+            "client_id"
+          ],
+          "table": "client",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-004",
+          "patte": "ENT-004"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_commande_statut_de_la_commande",
+          "expression": {
+            "type": "valeurs",
+            "colonne": "statut_de_la_commande",
+            "valeurs": [
+              "en préparation",
+              "livrée",
+              "facturée",
+              "annulée"
+            ]
+          },
+          "justifie_par": [
+            "ATT-033"
+          ]
+        },
+        {
+          "nom": "ck_commande_taux_de_remise",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "taux_de_remise",
+            "min": 0,
+            "max": 10,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-013",
+            "RG-035"
+          ]
+        },
+        {
+          "nom": "ck_commande_numero_de_commande_format",
+          "expression": {
+            "type": "format",
+            "colonne": "numero_de_commande",
+            "modeles": [
+              "CMD-{chiffre:4}-{chiffre:4}",
+              "CMD-{chiffre:4}-1{chiffre:4}",
+              "CMD-{chiffre:4}-2{chiffre:4}",
+              "CMD-{chiffre:4}-3{chiffre:4}",
+              "CMD-{chiffre:4}-4{chiffre:4}",
+              "CMD-{chiffre:4}-5{chiffre:4}",
+              "CMD-{chiffre:4}-6{chiffre:4}",
+              "CMD-{chiffre:4}-7{chiffre:4}",
+              "CMD-{chiffre:4}-8{chiffre:4}",
+              "CMD-{chiffre:4}-9{chiffre:4}"
+            ]
+          },
+          "justifie_par": [
+            "RG-037"
+          ]
+        },
+        {
+          "nom": "ck_commande_numero_de_bon_de_livraison_format",
+          "expression": {
+            "type": "format",
+            "colonne": "numero_de_bon_de_livraison",
+            "modeles": [
+              "BL-{chiffre:4}-{chiffre:4}",
+              "BL-{chiffre:4}-1{chiffre:4}",
+              "BL-{chiffre:4}-2{chiffre:4}",
+              "BL-{chiffre:4}-3{chiffre:4}",
+              "BL-{chiffre:4}-4{chiffre:4}",
+              "BL-{chiffre:4}-5{chiffre:4}",
+              "BL-{chiffre:4}-6{chiffre:4}",
+              "BL-{chiffre:4}-7{chiffre:4}",
+              "BL-{chiffre:4}-8{chiffre:4}",
+              "BL-{chiffre:4}-9{chiffre:4}"
+            ]
+          },
+          "justifie_par": [
+            "RG-037"
+          ]
+        },
+        {
+          "nom": "ck_commande_numero_de_facture_format",
+          "expression": {
+            "type": "format",
+            "colonne": "numero_de_facture",
+            "modeles": [
+              "FA-{chiffre:4}-{chiffre:4}",
+              "FA-{chiffre:4}-1{chiffre:4}",
+              "FA-{chiffre:4}-2{chiffre:4}",
+              "FA-{chiffre:4}-3{chiffre:4}",
+              "FA-{chiffre:4}-4{chiffre:4}",
+              "FA-{chiffre:4}-5{chiffre:4}",
+              "FA-{chiffre:4}-6{chiffre:4}",
+              "FA-{chiffre:4}-7{chiffre:4}",
+              "FA-{chiffre:4}-8{chiffre:4}",
+              "FA-{chiffre:4}-9{chiffre:4}"
+            ]
+          },
+          "justifie_par": [
+            "RG-037"
+          ]
+        },
+        {
+          "nom": "ck_commande_date_de_livraison_date_de_commande",
+          "expression": {
+            "type": "comparaison",
+            "gauche": "date_de_livraison",
+            "operateur": ">=",
+            "droite": "date_de_commande"
+          },
+          "justifie_par": [
+            "RG-036"
+          ]
+        },
+        {
+          "nom": "ck_commande_date_de_facture_date_de_livraison",
+          "expression": {
+            "type": "comparaison",
+            "gauche": "date_de_facture",
+            "operateur": ">=",
+            "droite": "date_de_livraison"
+          },
+          "justifie_par": [
+            "RG-036"
+          ]
+        },
+        {
+          "nom": "ck_commande_statut_de_la_commande_numero_de_bon_de__238ec8d5",
+          "expression": {
+            "type": "condition",
+            "si": {
+              "colonne": "statut_de_la_commande",
+              "valeurs": [
+                "en préparation",
+                "annulée"
+              ]
+            },
+            "obligatoires": [],
+            "vides": [
+              "numero_de_bon_de_livraison",
+              "date_de_livraison",
+              "numero_de_facture",
+              "date_de_facture",
+              "date_d_echeance",
+              "nom_facture",
+              "adresse_facturee",
+              "code_postal_facture",
+              "ville_facturee"
+            ]
+          },
+          "justifie_par": [
+            "RG-038"
+          ]
+        },
+        {
+          "nom": "ck_commande_statut_de_la_commande_numero_de_bon_de__e14bf7b8",
+          "expression": {
+            "type": "condition",
+            "si": {
+              "colonne": "statut_de_la_commande",
+              "valeurs": [
+                "livrée"
+              ]
+            },
+            "obligatoires": [
+              "numero_de_bon_de_livraison",
+              "date_de_livraison"
+            ],
+            "vides": [
+              "numero_de_facture",
+              "date_de_facture",
+              "date_d_echeance",
+              "nom_facture",
+              "adresse_facturee",
+              "code_postal_facture",
+              "ville_facturee"
+            ]
+          },
+          "justifie_par": [
+            "RG-016",
+            "RG-038"
+          ]
+        },
+        {
+          "nom": "ck_commande_statut_de_la_commande_numero_de_bon_de__e14b_2",
+          "expression": {
+            "type": "condition",
+            "si": {
+              "colonne": "statut_de_la_commande",
+              "valeurs": [
+                "facturée"
+              ]
+            },
+            "obligatoires": [
+              "numero_de_bon_de_livraison",
+              "date_de_livraison",
+              "numero_de_facture",
+              "date_de_facture",
+              "date_d_echeance",
+              "nom_facture",
+              "adresse_facturee",
+              "code_postal_facture",
+              "ville_facturee"
+            ],
+            "vides": []
+          },
+          "justifie_par": [
+            "RG-038"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_commande_client_id",
+          "colonnes": [
+            "client_id"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "nom": "tr_commande_statut_de_la_commande",
+          "colonne": "statut_de_la_commande",
+          "initiales": [
+            "en préparation"
+          ],
+          "transitions": [
+            [
+              "en préparation",
+              "livrée"
+            ],
+            [
+              "en préparation",
+              "annulée"
+            ],
+            [
+              "livrée",
+              "facturée"
+            ]
+          ],
+          "interdit_si": [],
+          "justifie_par": [
+            "RG-014",
+            "RG-015",
+            "RG-018",
+            "RG-033"
+          ]
+        }
+      ],
+      "verrous": [
+        {
+          "nom": "tr_commande_verrou_1",
+          "condition": {
+            "table": "commande",
+            "liens": [],
+            "colonne": "statut_de_la_commande",
+            "valeurs": [
+              "en préparation"
+            ]
+          },
+          "colonnes_libres": [
+            "date_de_commande",
+            "statut_de_la_commande",
+            "taux_de_remise",
+            "numero_de_bon_de_livraison",
+            "date_de_livraison",
+            "numero_de_facture",
+            "date_de_facture",
+            "date_d_echeance",
+            "nom_facture",
+            "adresse_facturee",
+            "code_postal_facture",
+            "ville_facturee",
+            "client_id"
+          ],
+          "justifie_par": [
+            "RG-040",
+            "RG-046"
+          ]
+        },
+        {
+          "nom": "tr_commande_verrou_2",
+          "condition": {
+            "table": "commande",
+            "liens": [],
+            "colonne": "statut_de_la_commande",
+            "valeurs": [
+              "livrée"
+            ]
+          },
+          "colonnes_libres": [
+            "date_de_commande",
+            "statut_de_la_commande",
+            "date_de_livraison",
+            "numero_de_facture",
+            "date_de_facture",
+            "date_d_echeance",
+            "nom_facture",
+            "adresse_facturee",
+            "code_postal_facture",
+            "ville_facturee"
+          ],
+          "justifie_par": [
+            "RG-040",
+            "RG-041",
+            "RG-046"
+          ]
+        },
+        {
+          "nom": "tr_commande_verrou_3",
+          "condition": {
+            "table": "commande",
+            "liens": [],
+            "colonne": "statut_de_la_commande",
+            "valeurs": [
+              "facturée"
+            ]
+          },
+          "colonnes_libres": [
+            "statut_de_la_commande"
+          ],
+          "justifie_par": [
+            "RG-020",
+            "RG-040",
+            "RG-041",
+            "RG-046"
+          ]
+        },
+        {
+          "nom": "tr_commande_verrou_4",
+          "condition": {
+            "table": "commande",
+            "liens": [],
+            "colonne": "statut_de_la_commande",
+            "valeurs": [
+              "annulée"
+            ]
+          },
+          "colonnes_libres": [
+            "statut_de_la_commande"
+          ],
+          "justifie_par": [
+            "RG-033",
+            "RG-040",
+            "RG-046"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "fournisseur",
+      "origine": "ENT-002",
+      "commentaire": "Entreprise auprès de laquelle les produits sont achetés.",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "code_fournisseur",
+          "origine": "ATT-010",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Code qui identifie le fournisseur."
+        },
+        {
+          "nom": "nom_du_fournisseur",
+          "origine": "ATT-011",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Raison sociale du fournisseur."
+        },
+        {
+          "nom": "email_du_fournisseur",
+          "origine": "ATT-012",
+          "type": {
+            "base": "texte",
+            "longueur": 254,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Adresse électronique du fournisseur."
+        },
+        {
+          "nom": "telephone_du_fournisseur",
+          "origine": "ATT-013",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro de téléphone du fournisseur."
+        },
+        {
+          "nom": "delai_de_livraison_du_fournisseur",
+          "origine": "ATT-014",
+          "type": {
+            "base": "entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Nombre de jours entre la commande au fournisseur et sa livraison."
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_fournisseur",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_fournisseur_code_fournisseur",
+          "colonnes": [
+            "code_fournisseur"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-002"
+          ]
+        }
+      ],
+      "cles_etrangeres": [],
+      "checks": [
+        {
+          "nom": "ck_fournisseur_delai_de_livraison_du_fournisseur",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "delai_de_livraison_du_fournisseur",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035",
+            "Q-077"
+          ]
+        }
+      ],
+      "index": [],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "bon_d_achat",
+      "origine": "ENT-003",
+      "commentaire": "Demande d'achat de produits adressée à un fournisseur.",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "numero_de_bon_d_achat",
+          "origine": "ATT-015",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro qui identifie le bon d'achat."
+        },
+        {
+          "nom": "date_du_bon_d_achat",
+          "origine": "ATT-016",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "fonction": "aujourd_hui"
+          },
+          "commentaire": "Date à laquelle le bon d'achat est établi."
+        },
+        {
+          "nom": "date_de_livraison_souhaitee",
+          "origine": "ATT-017",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Date à laquelle on souhaite recevoir les produits du bon d'achat."
+        },
+        {
+          "nom": "etat_du_bon_d_achat",
+          "origine": "ATT-018",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": "en cours"
+          },
+          "commentaire": "Avancement du bon d'achat."
+        },
+        {
+          "nom": "date_de_reception",
+          "origine": "ATT-054",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Jour où les produits du bon d'achat sont reçus et entrent en stock."
+        },
+        {
+          "nom": "fournisseur_id",
+          "origine": "REL-002",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Adresser"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_bon_d_achat",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_bon_d_achat_numero_de_bon_d_achat",
+          "colonnes": [
+            "numero_de_bon_d_achat"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-003"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_bon_d_achat_fournisseur_id",
+          "colonnes": [
+            "fournisseur_id"
+          ],
+          "table": "fournisseur",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-002",
+          "patte": "ENT-002"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_bon_d_achat_etat_du_bon_d_achat",
+          "expression": {
+            "type": "valeurs",
+            "colonne": "etat_du_bon_d_achat",
+            "valeurs": [
+              "en cours",
+              "reçu",
+              "annulé"
+            ]
+          },
+          "justifie_par": [
+            "ATT-018"
+          ]
+        },
+        {
+          "nom": "ck_bon_d_achat_numero_de_bon_d_achat_format",
+          "expression": {
+            "type": "format",
+            "colonne": "numero_de_bon_d_achat",
+            "modeles": [
+              "BA-{chiffre:4}-{chiffre:4}",
+              "BA-{chiffre:4}-1{chiffre:4}",
+              "BA-{chiffre:4}-2{chiffre:4}",
+              "BA-{chiffre:4}-3{chiffre:4}",
+              "BA-{chiffre:4}-4{chiffre:4}",
+              "BA-{chiffre:4}-5{chiffre:4}",
+              "BA-{chiffre:4}-6{chiffre:4}",
+              "BA-{chiffre:4}-7{chiffre:4}",
+              "BA-{chiffre:4}-8{chiffre:4}",
+              "BA-{chiffre:4}-9{chiffre:4}"
+            ]
+          },
+          "justifie_par": [
+            "RG-037"
+          ]
+        },
+        {
+          "nom": "ck_bon_d_achat_date_de_reception_date_du_bon_d_achat",
+          "expression": {
+            "type": "comparaison",
+            "gauche": "date_de_reception",
+            "operateur": ">=",
+            "droite": "date_du_bon_d_achat"
+          },
+          "justifie_par": [
+            "RG-036"
+          ]
+        },
+        {
+          "nom": "ck_bon_d_achat_etat_du_bon_d_achat_date_de_reception",
+          "expression": {
+            "type": "condition",
+            "si": {
+              "colonne": "etat_du_bon_d_achat",
+              "valeurs": [
+                "reçu"
+              ]
+            },
+            "obligatoires": [
+              "date_de_reception"
+            ],
+            "vides": []
+          },
+          "justifie_par": [
+            "RG-042"
+          ]
+        },
+        {
+          "nom": "ck_bon_d_achat_etat_du_bon_d_achat_date_de_reception_2",
+          "expression": {
+            "type": "condition",
+            "si": {
+              "colonne": "etat_du_bon_d_achat",
+              "valeurs": [
+                "en cours",
+                "annulé"
+              ]
+            },
+            "obligatoires": [],
+            "vides": [
+              "date_de_reception"
+            ]
+          },
+          "justifie_par": [
+            "RG-042"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_bon_d_achat_fournisseur_id",
+          "colonnes": [
+            "fournisseur_id"
+          ]
+        }
+      ],
+      "transitions": [
+        {
+          "nom": "tr_bon_d_achat_etat_du_bon_d_achat",
+          "colonne": "etat_du_bon_d_achat",
+          "initiales": [
+            "en cours"
+          ],
+          "transitions": [
+            [
+              "en cours",
+              "reçu"
+            ],
+            [
+              "en cours",
+              "annulé"
+            ]
+          ],
+          "interdit_si": [],
+          "justifie_par": [
+            "RG-008",
+            "RG-034"
+          ]
+        }
+      ],
+      "verrous": [
+        {
+          "nom": "tr_bon_d_achat_verrou_1",
+          "condition": {
+            "table": "bon_d_achat",
+            "liens": [],
+            "colonne": "etat_du_bon_d_achat",
+            "valeurs": [
+              "en cours"
+            ]
+          },
+          "colonnes_libres": [
+            "date_du_bon_d_achat",
+            "date_de_livraison_souhaitee",
+            "etat_du_bon_d_achat",
+            "date_de_reception",
+            "fournisseur_id"
+          ],
+          "justifie_par": [
+            "RG-040",
+            "RG-046"
+          ]
+        },
+        {
+          "nom": "tr_bon_d_achat_verrou_2",
+          "condition": {
+            "table": "bon_d_achat",
+            "liens": [],
+            "colonne": "etat_du_bon_d_achat",
+            "valeurs": [
+              "reçu"
+            ]
+          },
+          "colonnes_libres": [
+            "date_du_bon_d_achat",
+            "date_de_livraison_souhaitee",
+            "etat_du_bon_d_achat"
+          ],
+          "justifie_par": [
+            "RG-040",
+            "RG-041",
+            "RG-046"
+          ]
+        },
+        {
+          "nom": "tr_bon_d_achat_verrou_3",
+          "condition": {
+            "table": "bon_d_achat",
+            "liens": [],
+            "colonne": "etat_du_bon_d_achat",
+            "valeurs": [
+              "annulé"
+            ]
+          },
+          "colonnes_libres": [
+            "etat_du_bon_d_achat"
+          ],
+          "justifie_par": [
+            "RG-034",
+            "RG-040",
+            "RG-046"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "produit",
+      "origine": "ENT-001",
+      "commentaire": "Article vendu par la quincaillerie et suivi en stock.",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "reference",
+          "origine": "ATT-001",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Code qui identifie le produit."
+        },
+        {
+          "nom": "designation",
+          "origine": "ATT-002",
+          "type": {
+            "base": "texte",
+            "longueur": 150,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Nom commercial du produit."
+        },
+        {
+          "nom": "categorie",
+          "origine": "ATT-003",
+          "type": {
+            "base": "texte",
+            "longueur": 50,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Famille à laquelle appartient le produit."
+        },
+        {
+          "nom": "unite_de_vente",
+          "origine": "ATT-004",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null,
+            "classement": "insensible_casse"
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Unité dans laquelle le produit est compté et vendu."
+        },
+        {
+          "nom": "prix_d_achat_ht",
+          "origine": "ATT-005",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Prix d'achat actuel d'une unité, hors taxes."
+        },
+        {
+          "nom": "prix_de_vente_ht",
+          "origine": "ATT-006",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Prix de vente actuel d'une unité, hors taxes."
+        },
+        {
+          "nom": "quantite_en_stock",
+          "origine": "ATT-007",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 0
+          },
+          "commentaire": "Quantité présente dans le dépôt, dans l'unité de vente."
+        },
+        {
+          "nom": "seuil_d_alerte",
+          "origine": "ATT-008",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 0
+          },
+          "commentaire": "Quantité sous laquelle il faut recommander le produit."
+        },
+        {
+          "nom": "taux_de_tva",
+          "origine": "ATT-009",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 5,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": {
+            "valeur": 20
+          },
+          "commentaire": "Taux de TVA actuel du produit."
+        },
+        {
+          "nom": "fournisseur_id",
+          "origine": "REL-001",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Fournir"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_produit",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_produit_reference",
+          "colonnes": [
+            "reference"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-001"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_produit_fournisseur_id",
+          "colonnes": [
+            "fournisseur_id"
+          ],
+          "table": "fournisseur",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-001",
+          "patte": "ENT-002"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_produit_quantite_en_stock",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "quantite_en_stock",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-003"
+          ]
+        },
+        {
+          "nom": "ck_produit_prix_d_achat_ht",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "prix_d_achat_ht",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        },
+        {
+          "nom": "ck_produit_prix_de_vente_ht",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "prix_de_vente_ht",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        },
+        {
+          "nom": "ck_produit_seuil_d_alerte",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "seuil_d_alerte",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        },
+        {
+          "nom": "ck_produit_taux_de_tva",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "taux_de_tva",
+            "min": 0,
+            "max": 100,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035",
+            "Q-077"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_produit_fournisseur_id",
+          "colonnes": [
+            "fournisseur_id"
+          ]
+        }
+      ],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "ligne_d_achat",
+      "origine": "REL-003",
+      "commentaire": "Association Ligne d'achat",
+      "colonnes": [
+        {
+          "nom": "bon_d_achat_id",
+          "origine": "REL-003",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Ligne d'achat"
+        },
+        {
+          "nom": "produit_id",
+          "origine": "REL-003",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Ligne d'achat"
+        },
+        {
+          "nom": "quantite_achetee",
+          "origine": "ATT-019",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Quantité demandée au fournisseur, pour chaque produit du bon d'achat, ramenée avant la réception à la quantité réellement arrivée."
+        },
+        {
+          "nom": "prix_d_achat_ht_du_bon",
+          "origine": "ATT-020",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Prix d'achat unitaire hors taxes, pour chaque produit du bon d'achat, proposé depuis la fiche du produit et corrigible jusqu'à la réception."
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_ligne_d_achat",
+        "colonnes": [
+          "bon_d_achat_id",
+          "produit_id"
+        ]
+      },
+      "uniques": [],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_ligne_d_achat_bon_d_achat_id",
+          "colonnes": [
+            "bon_d_achat_id"
+          ],
+          "table": "bon_d_achat",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-003",
+          "patte": "ENT-003"
+        },
+        {
+          "nom": "fk_ligne_d_achat_produit_id",
+          "colonnes": [
+            "produit_id"
+          ],
+          "table": "produit",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-003",
+          "patte": "ENT-001"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_ligne_d_achat_prix_d_achat_ht_du_bon",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "prix_d_achat_ht_du_bon",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        },
+        {
+          "nom": "ck_ligne_d_achat_quantite_achetee",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "quantite_achetee",
+            "min": 0,
+            "max": null,
+            "min_exclu": true,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_ligne_d_achat_produit_id",
+          "colonnes": [
+            "produit_id"
+          ]
+        }
+      ],
+      "transitions": [],
+      "verrous": [
+        {
+          "nom": "tr_ligne_d_achat_verrou_1",
+          "condition": {
+            "table": "bon_d_achat",
+            "liens": [
+              [
+                "bon_d_achat_id",
+                "id"
+              ]
+            ],
+            "colonne": "etat_du_bon_d_achat",
+            "valeurs": [
+              "reçu",
+              "annulé"
+            ]
+          },
+          "colonnes_libres": [],
+          "justifie_par": [
+            "RG-034",
+            "RG-041",
+            "RG-044"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "ligne_de_commande",
+      "origine": "REL-005",
+      "commentaire": "Association Ligne de commande",
+      "colonnes": [
+        {
+          "nom": "commande_id",
+          "origine": "REL-005",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Ligne de commande"
+        },
+        {
+          "nom": "produit_id",
+          "origine": "REL-005",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association Ligne de commande"
+        },
+        {
+          "nom": "quantite_commandee",
+          "origine": "ATT-035",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Quantité demandée par le client, pour chaque produit de la commande."
+        },
+        {
+          "nom": "prix_de_vente_ht_applique",
+          "origine": "ATT-036",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 10,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Prix de vente unitaire hors taxes de la fiche, recopié pour chaque produit de la commande, jamais saisi à la main."
+        },
+        {
+          "nom": "taux_de_tva_applique",
+          "origine": "ATT-049",
+          "type": {
+            "base": "decimal",
+            "longueur": null,
+            "precision": 5,
+            "echelle": 2
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Taux de TVA du produit, gardé pour chaque produit de la commande."
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_ligne_de_commande",
+        "colonnes": [
+          "commande_id",
+          "produit_id"
+        ]
+      },
+      "uniques": [],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_ligne_de_commande_commande_id",
+          "colonnes": [
+            "commande_id"
+          ],
+          "table": "commande",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-005",
+          "patte": "ENT-005"
+        },
+        {
+          "nom": "fk_ligne_de_commande_produit_id",
+          "colonnes": [
+            "produit_id"
+          ],
+          "table": "produit",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-005",
+          "patte": "ENT-001"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_ligne_de_commande_prix_de_vente_ht_applique",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "prix_de_vente_ht_applique",
+            "min": 0,
+            "max": null,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        },
+        {
+          "nom": "ck_ligne_de_commande_taux_de_tva_applique",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "taux_de_tva_applique",
+            "min": 0,
+            "max": 100,
+            "min_exclu": false,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035",
+            "Q-077"
+          ]
+        },
+        {
+          "nom": "ck_ligne_de_commande_quantite_commandee",
+          "expression": {
+            "type": "intervalle",
+            "colonne": "quantite_commandee",
+            "min": 0,
+            "max": null,
+            "min_exclu": true,
+            "max_exclu": false
+          },
+          "justifie_par": [
+            "RG-035"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_ligne_de_commande_produit_id",
+          "colonnes": [
+            "produit_id"
+          ]
+        }
+      ],
+      "transitions": [],
+      "verrous": [
+        {
+          "nom": "tr_ligne_de_commande_verrou_1",
+          "condition": {
+            "table": "commande",
+            "liens": [
+              [
+                "commande_id",
+                "id"
+              ]
+            ],
+            "colonne": "statut_de_la_commande",
+            "valeurs": [
+              "livrée",
+              "facturée",
+              "annulée"
+            ]
+          },
+          "colonnes_libres": [],
+          "justifie_par": [
+            "RG-020",
+            "RG-022",
+            "RG-033",
+            "RG-041"
+          ]
+        }
+      ]
+    }
+  ],
+  "avertissements": [
+    "bon_d_achat.Date du bon d'achat : « aujourd'hui » est le jour vu par la base, selon son fuseau horaire",
+    "client.Date de création du client : « aujourd'hui » est le jour vu par la base, selon son fuseau horaire",
+    "commande.Date de commande : « aujourd'hui » est le jour vu par la base, selon son fuseau horaire"
+  ],
+  "hors_base": [
+    "Ligne d'achat : le minimum de 1 côté bon_d_achat n'est pas garanti par la base, à contrôler dans l'application",
+    "Ligne de commande : le minimum de 1 côté commande n'est pas garanti par la base, à contrôler dans l'application",
+    "RG-004 Quand le stock d'un produit passe sous son seuil d'alerte, il faut le commander chez le fournisseur. : La base garde le stock et le seuil ; l'application les compare et propose le bon d'achat.",
+    "RG-007 Un bon d'achat est adressé à un seul fournisseur. Il contient un ou plusieurs produits, avec la quantité et le prix d'achat. : La base garantit le lien unique et obligatoire vers le client ou le fournisseur. L'application vérifie qu'il y a au moins une ligne, en enregistrant l'en-tête et les lignes dans la même transaction. Elle refuse aussi de retirer la dernière ligne (Q-079).",
+    "RG-009 Quand un bon d'achat est reçu, les quantités entrent en stock. : À la réception, l'application ajoute les quantités au stock et passe le bon à « reçu » dans la même transaction, une seule fois. La base ne fait pas ce mouvement.",
+    "RG-011 Une commande est passée par un seul client. Elle contient au moins un produit. : La base garantit le lien unique et obligatoire vers le client ou le fournisseur. L'application vérifie qu'il y a au moins une ligne, en enregistrant l'en-tête et les lignes dans la même transaction. Elle refuse aussi de retirer la dernière ligne (Q-079).",
+    "RG-017 Quand la commande est livrée, les quantités sortent du stock. : À la livraison, l'application retire les quantités du stock et passe la commande à « livrée » dans la même transaction. La base refuse seulement un stock négatif (RG-003).",
+    "RG-019 La facture est payable à 30 jours. : L'application calcule l'échéance, date de facture plus 30 jours, à l'émission. La base l'exige et la fige, mais ne vérifie pas les 30 jours.",
+    "RG-020 Une facture émise ne doit plus changer. : La base fige toute la commande facturée et ses lignes, nom et adresse facturés compris. L'anonymisation après 10 ans demande donc une opération de maintenance qui lève ce blocage. La désignation du produit reste modifiable : l'application rappelle qu'on n'y corrige qu'une faute.",
+    "RG-021 Le magasinier fait un inventaire une fois par an. Il corrige alors le stock à la main. : Correction directe de la quantité en stock ; aucune trace n'est gardée. La base refuse seulement une quantité négative.",
+    "RG-022 le prix de vente change souvent, les anciennes commandes doivent garder leur prix. : Le prix est gardé sur la ligne, séparé de la fiche ; la base le fige à la livraison ou à l'annulation. Avant, l'application ne permet pas de le changer.",
+    "RG-025 La gérante veut savoir qui a changé un prix, et quand. À voir plus tard, pas dans la première version. : Reporté à une prochaine version : rien à programmer maintenant.",
+    "RG-026 On reçoit presque toujours un bon d'achat en une seule fois. À préciser pour les livraisons clients. : L'application fait ramener chaque ligne à la quantité arrivée avant la réception. La base n'a qu'un état « reçu » et aucune quantité livrée ou reçue à part.",
+    "RG-027 Produits à commander : référence, désignation, stock, seuil d'alerte, fournisseur : Lecture : l'application garde les produits dont le stock est plus petit que le seuil.",
+    "RG-028 Commandes d'un client : numéro, date, statut, produits et quantités : Lecture LEC-004, à partir du client.",
+    "RG-029 Achats en cours : numéro, date, fournisseur, produits et quantités : Lecture LEC-005, filtrée sur l'état « en cours ».",
+    "RG-030 La comptabilité, la paie et le paiement en ligne ne font pas partie de ce projet. Il y a un seul dépôt. : Rien à contrôler : une seule quantité par produit et aucune donnée de paiement n'existent dans le modèle.",
+    "RG-039 Les coordonnées de la fiche d'un client particulier sont anonymisées 3 ans après sa dernière commande, ou 3 ans après la création de sa fiche s'il n'a jamais commandé ; son nom et son adresse recopiés sur une facture le sont 10 ans après la date de facture. : L'application anonymise les fiches après 3 ans, selon la dernière commande ou la date de création, pour les particuliers seulement. Pour les factures de plus de 10 ans, une opération de maintenance lève le blocage de la base.",
+    "RG-043 Le prix de vente et le taux de TVA d'une ligne de commande sont ceux de la fiche du produit au moment où il est ajouté ; ils ne se saisissent pas et ne changent plus. : L'application recopie le prix et le taux de la fiche quand le produit est ajouté, sans permettre de les saisir. La base ne compare pas la ligne à la fiche.",
+    "RG-044 Le prix d'achat d'une ligne de bon d'achat est proposé depuis la fiche du produit ; il se corrige jusqu'à la réception. : L'application propose le prix de la fiche ; la base le fige à la réception ou à l'annulation.",
+    "RG-046 Le numéro d'une commande ou d'un bon d'achat ne change jamais, dès sa création. Un autre code ou numéro employé dans un document ne change plus. Aucun n'est jamais redonné ; le code d'une fiche jamais utilisée puis supprimée peut resservir. : La base fige le numéro d'une commande et d'un bon d'achat dès leur création, celui du bon de livraison dès la livraison et celui de la facture dès l'émission. L'application empêche de changer le code d'un client, d'un fournisseur ou d'un produit déjà cité.",
+    "client.nom_du_client : donnée personnelle, conservation : 3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation",
+    "client.adresse_du_client : donnée personnelle, conservation : 3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation",
+    "client.code_postal_du_client : donnée personnelle, conservation : 3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation",
+    "client.ville_du_client : donnée personnelle, conservation : 3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation",
+    "client.email_du_client : donnée personnelle, conservation : 3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation",
+    "client.telephone_du_client : donnée personnelle, conservation : 3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation",
+    "commande.nom_facture : donnée personnelle, conservation : Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée",
+    "commande.adresse_facturee : donnée personnelle, conservation : Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée",
+    "commande.code_postal_facture : donnée personnelle, conservation : Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée",
+    "commande.ville_facturee : donnée personnelle, conservation : Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée",
+    "transactions : En-tête et lignes d'une commande ou d'un bon d'achat dans la même transaction. Passage à « livrée » et sortie de stock dans la même transaction ; passage à « reçu » et entrée de stock dans la même transaction, une seule fois.",
+    "acces_simultanes : Retirer la quantité dans la base même (stock = stock - quantité), jamais lire, calculer puis écrire ; si la base refuse un stock négatif, annuler toute la livraison. Sur une fiche, n'écrire que les champs changés, jamais le stock avec le reste.",
+    "volumes : Hypothèse haute de 40 commandes par jour. Le numéro 157 au 02/11/2026 suggère environ 190 commandes par an : à confirmer par le métier.",
+    "tracabilite : Pas d'auteur ni de date de modification dans cette version (Q-032).",
+    "droits : Pas de droits différents dans la base : les 5 utilisateurs voient tout (Q-034).",
+    "donnees_personnelles : Anonymisation à programmer. Celle des factures lève un instant le blocage du nom et de l'adresse facturés (Q-085)."
+  ]
+}

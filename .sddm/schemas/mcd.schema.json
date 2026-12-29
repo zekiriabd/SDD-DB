@@ -1,0 +1,1192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Modèle conceptuel de données",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entites",
+    "associations",
+    "contraintes"
+  ],
+  "properties": {
+    "entites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nom",
+          "definition",
+          "identifiant",
+          "attributs",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ENT-[0-9]{3,}$"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "identifiant": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nature",
+              "attributs"
+            ],
+            "properties": {
+              "nature": {
+                "enum": [
+                  "metier",
+                  "technique",
+                  "relatif",
+                  "herite"
+                ]
+              },
+              "attributs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^ATT-[0-9]{3,}$"
+                },
+                "uniqueItems": true
+              },
+              "relatif_a": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^ENT-[0-9]{3,}$"
+                }
+              }
+            }
+          },
+          "attributs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ATT-[0-9]{3,}$"
+            },
+            "uniqueItems": true
+          },
+          "isolement_justifie": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "liens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^LIE-[0-9]{3,}$"
+            },
+            "uniqueItems": true
+          },
+          "concept": {
+            "description": "Concept du dictionnaire que cette entité représente.",
+            "type": "string",
+            "pattern": "^CPT-[0-9]{3,}$"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "associations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nom",
+          "pattes",
+          "attributs",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^REL-[0-9]{3,}$"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pattes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "entite",
+                "min",
+                "max"
+              ],
+              "properties": {
+                "entite": {
+                  "type": "string",
+                  "pattern": "^ENT-[0-9]{3,}$"
+                },
+                "min": {
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "max": {
+                  "enum": [
+                    "1",
+                    "n"
+                  ]
+                },
+                "role": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "verbe": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "ref",
+                          "citation"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "source"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^SRC-[0-9]{3,}$"
+                          },
+                          "citation": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "lieu": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "ref"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "regle"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^RG-[0-9]{3,}$"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "ref"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "question"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^Q-[0-9]{3,}$"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "minItems": 1
+                }
+              }
+            },
+            "minItems": 2
+          },
+          "attributs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ATT-[0-9]{3,}$"
+            },
+            "uniqueItems": true
+          },
+          "phrases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "liens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^LIE-[0-9]{3,}$"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "contraintes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attribut",
+              "valeurs"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "valeurs"
+              },
+              "attribut": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "valeurs": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attribut",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "intervalle"
+              },
+              "attribut": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "min": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ]
+              },
+              "max": {
+                "type": [
+                  "number",
+                  "string",
+                  "null"
+                ]
+              },
+              "min_exclu": {
+                "type": "boolean"
+              },
+              "max_exclu": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "gauche",
+              "operateur",
+              "droite"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "comparaison"
+              },
+              "gauche": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "operateur": {
+                "enum": [
+                  "<",
+                  "<=",
+                  "=",
+                  "<>",
+                  ">=",
+                  ">"
+                ]
+              },
+              "droite": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attributs"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "unique"
+              },
+              "attributs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ATT-[0-9]{3,}|REL-[0-9]{3,}(/.+)?)$"
+                },
+                "minItems": 1
+              },
+              "si": {
+                "description": "Quand la contrainte s'applique : l'attribut a une de ces valeurs, ou bien il est vide (`vide: true`) ou rempli (`vide: false`).",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "attribut",
+                      "valeurs"
+                    ],
+                    "properties": {
+                      "attribut": {
+                        "type": "string",
+                        "pattern": "^(ATT)-[0-9]{3,}$"
+                      },
+                      "valeurs": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "attribut",
+                      "vide"
+                    ],
+                    "properties": {
+                      "attribut": {
+                        "type": "string",
+                        "pattern": "^(ATT)-[0-9]{3,}$"
+                      },
+                      "vide": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attribut",
+              "initiales",
+              "transitions"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "transitions"
+              },
+              "attribut": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "initiales": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "transitions": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "interdit_si": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "vers",
+                    "association",
+                    "attribut",
+                    "valeurs"
+                  ],
+                  "properties": {
+                    "vers": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "association": {
+                      "type": "string",
+                      "pattern": "^(REL)-[0-9]{3,}$"
+                    },
+                    "attribut": {
+                      "type": "string",
+                      "pattern": "^(ATT)-[0-9]{3,}$"
+                    },
+                    "valeurs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attribut",
+              "valeurs",
+              "cible"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "verrou"
+              },
+              "attribut": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "valeurs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "cible": {
+                "type": "string",
+                "pattern": "^(ENT|REL)-[0-9]{3,}$"
+              },
+              "sauf": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ATT|REL)-[0-9]{3,}$"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "si"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "condition"
+              },
+              "si": {
+                "description": "Quand la contrainte s'applique : l'attribut a une de ces valeurs, ou bien il est vide (`vide: true`) ou rempli (`vide: false`).",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "attribut",
+                      "valeurs"
+                    ],
+                    "properties": {
+                      "attribut": {
+                        "type": "string",
+                        "pattern": "^(ATT)-[0-9]{3,}$"
+                      },
+                      "valeurs": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "attribut",
+                      "vide"
+                    ],
+                    "properties": {
+                      "attribut": {
+                        "type": "string",
+                        "pattern": "^(ATT)-[0-9]{3,}$"
+                      },
+                      "vide": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "obligatoires": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ATT|REL)-[0-9]{3,}$"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "vides": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ATT|REL)-[0-9]{3,}$"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "obligatoires"
+                ]
+              },
+              {
+                "required": [
+                  "vides"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "elements",
+              "mode"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "exclusion"
+              },
+              "elements": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ATT|REL)-[0-9]{3,}$"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              },
+              "mode": {
+                "enum": [
+                  "au_plus_un",
+                  "au_moins_un",
+                  "exactement_un"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attribut",
+              "modeles"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "format"
+              },
+              "attribut": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "modeles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^([^{}]|\\{(chiffre|majuscule|minuscule|lettre|alphanumerique)(:[1-9][0-9]?)?\\}|\\{texte\\})+$"
+                },
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "association",
+              "max"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "maximum"
+              },
+              "association": {
+                "type": "string",
+                "pattern": "^(REL)-[0-9]{3,}$"
+              },
+              "patte": {
+                "type": "string",
+                "minLength": 1
+              },
+              "max": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "si": {
+                "description": "Quand la contrainte s'applique : l'attribut a une de ces valeurs, ou bien il est vide (`vide: true`) ou rempli (`vide: false`).",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "attribut",
+                      "valeurs"
+                    ],
+                    "properties": {
+                      "attribut": {
+                        "type": "string",
+                        "pattern": "^(ATT)-[0-9]{3,}$"
+                      },
+                      "valeurs": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "attribut",
+                      "vide"
+                    ],
+                    "properties": {
+                      "attribut": {
+                        "type": "string",
+                        "pattern": "^(ATT)-[0-9]{3,}$"
+                      },
+                      "vide": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "specialisations": {
+      "description": "Sous-types : chaque enfant est un élément du parent, avec ses données et ses liens propres.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "parent",
+          "enfants",
+          "exclusif",
+          "total",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SPE-[0-9]{3,}$"
+          },
+          "nom": {
+            "description": "Ce qui distingue les sous-types, par exemple « statut ». Sert à nommer la colonne du type.",
+            "type": "string",
+            "minLength": 1
+          },
+          "parent": {
+            "type": "string",
+            "pattern": "^ENT-[0-9]{3,}$"
+          },
+          "enfants": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ENT-[0-9]{3,}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "exclusif": {
+            "description": "Un élément du parent a au plus un de ces sous-types.",
+            "type": "boolean"
+          },
+          "total": {
+            "description": "Un élément du parent a au moins un de ces sous-types.",
+            "type": "boolean"
+          },
+          "discriminant": {
+            "description": "Donnée du parent qui dit déjà le sous-type, et sa valeur pour chaque enfant.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attribut",
+              "valeurs"
+            ],
+            "properties": {
+              "attribut": {
+                "type": "string",
+                "pattern": "^ATT-[0-9]{3,}$"
+              },
+              "valeurs": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^ENT-[0-9]{3,}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "liens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^LIE-[0-9]{3,}$"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

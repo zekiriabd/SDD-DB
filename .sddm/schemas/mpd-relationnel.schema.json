@@ -1,0 +1,971 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Schéma relationnel neutre",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "tables",
+    "avertissements",
+    "hors_base"
+  ],
+  "properties": {
+    "type": {
+      "const": "relationnel"
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nom",
+          "origine",
+          "commentaire",
+          "colonnes",
+          "cle_primaire",
+          "uniques",
+          "cles_etrangeres",
+          "checks",
+          "index",
+          "transitions",
+          "verrous"
+        ],
+        "properties": {
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origine": {
+            "type": "string",
+            "pattern": "^(ENT|REL)-[0-9]{3,}$"
+          },
+          "commentaire": {
+            "type": "string",
+            "minLength": 1
+          },
+          "colonnes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "origine",
+                "type",
+                "nullable",
+                "auto",
+                "defaut",
+                "commentaire"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "origine": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "base",
+                    "longueur",
+                    "precision",
+                    "echelle"
+                  ],
+                  "properties": {
+                    "base": {
+                      "enum": [
+                        "texte",
+                        "entier",
+                        "grand_entier",
+                        "decimal",
+                        "booleen",
+                        "date",
+                        "date_heure",
+                        "heure",
+                        "uuid",
+                        "binaire",
+                        "flottant",
+                        "json",
+                        "date_heure_fuseau"
+                      ]
+                    },
+                    "longueur": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "precision": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "echelle": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "classement": {
+                      "enum": [
+                        "sensible",
+                        "insensible_casse",
+                        "insensible_casse_accents"
+                      ]
+                    }
+                  }
+                },
+                "nullable": {
+                  "type": "boolean"
+                },
+                "auto": {
+                  "type": "boolean"
+                },
+                "defaut": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "valeur"
+                      ],
+                      "properties": {
+                        "valeur": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "fonction"
+                      ],
+                      "properties": {
+                        "fonction": {
+                          "enum": [
+                            "uuid",
+                            "uuid_aleatoire",
+                            "maintenant",
+                            "aujourd_hui"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "commentaire": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "numero_fourni": {
+                  "description": "Numéro automatique que l'on peut aussi fournir, pour reprendre l'existant.",
+                  "type": "boolean"
+                },
+                "calcul": {
+                  "description": "Valeur calculée par la base à partir de colonnes de la même table ; elle ne s'écrit pas.",
+                  "$ref": "#/$defs/calcul"
+                }
+              }
+            }
+          },
+          "cle_primaire": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nom",
+              "colonnes"
+            ],
+            "properties": {
+              "nom": {
+                "type": "string",
+                "minLength": 1
+              },
+              "colonnes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "uniques": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "colonnes",
+                "ignore_nuls",
+                "justifie_par"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "colonnes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "ignore_nuls": {
+                  "type": "boolean"
+                },
+                "justifie_par": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "condition": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "colonne",
+                        "valeurs"
+                      ],
+                      "properties": {
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "valeurs": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          "minItems": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "colonne",
+                        "vide"
+                      ],
+                      "properties": {
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "vide": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "cles_etrangeres": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "colonnes",
+                "table",
+                "colonnes_cibles",
+                "suppression",
+                "origine"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "colonnes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "table": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "colonnes_cibles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "suppression": {
+                  "enum": [
+                    "interdire",
+                    "cascade",
+                    "annuler"
+                  ]
+                },
+                "origine": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "patte": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "expression",
+                "justifie_par"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expression": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "colonne",
+                        "valeurs"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "valeurs"
+                        },
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "valeurs": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "colonne",
+                        "min",
+                        "max",
+                        "min_exclu",
+                        "max_exclu"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "intervalle"
+                        },
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "min": {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "max": {
+                          "type": [
+                            "number",
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "min_exclu": {
+                          "type": "boolean"
+                        },
+                        "max_exclu": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "gauche",
+                        "operateur",
+                        "droite"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "comparaison"
+                        },
+                        "gauche": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "operateur": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "droite": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "si",
+                        "obligatoires",
+                        "vides"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "condition"
+                        },
+                        "si": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "colonne",
+                                "valeurs"
+                              ],
+                              "properties": {
+                                "colonne": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "valeurs": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": [
+                                      "string",
+                                      "number",
+                                      "boolean"
+                                    ]
+                                  },
+                                  "minItems": 1
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "colonne",
+                                "vide"
+                              ],
+                              "properties": {
+                                "colonne": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "vide": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "obligatoires": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "vides": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "colonnes",
+                        "mode"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "presence"
+                        },
+                        "colonnes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "minItems": 2
+                        },
+                        "mode": {
+                          "enum": [
+                            "au_plus_un",
+                            "au_moins_un",
+                            "exactement_un"
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "colonne",
+                        "modeles"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "format"
+                        },
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "modeles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([^{}]|\\{(chiffre|majuscule|minuscule|lettre|alphanumerique)(:[1-9][0-9]?)?\\}|\\{texte\\})+$"
+                          },
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "justifie_par": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "index": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "colonnes"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "colonnes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "colonne",
+                "initiales",
+                "transitions",
+                "interdit_si",
+                "justifie_par"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "colonne": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "initiales": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "transitions": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "interdit_si": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "vers",
+                      "table",
+                      "liens",
+                      "colonne",
+                      "valeurs"
+                    ],
+                    "properties": {
+                      "vers": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "table": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "liens": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "colonne": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "valeurs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1
+                      }
+                    }
+                  }
+                },
+                "justifie_par": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "verrous": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "condition",
+                "colonnes_libres",
+                "justifie_par"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "condition": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "table",
+                    "liens",
+                    "colonne",
+                    "valeurs"
+                  ],
+                  "properties": {
+                    "table": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "liens": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "colonne": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "valeurs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    }
+                  }
+                },
+                "colonnes_libres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "justifie_par": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,59}$"
+          },
+          "maximums": {
+            "description": "Nombre maximum de lignes pour une même ligne liée.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "colonne",
+                "table",
+                "cible",
+                "max",
+                "justifie_par"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "colonne": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "table": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cible": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "condition": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "colonne",
+                        "valeurs"
+                      ],
+                      "properties": {
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "valeurs": {
+                          "type": "array",
+                          "items": {
+                            "type": [
+                              "string",
+                              "number",
+                              "boolean"
+                            ]
+                          },
+                          "minItems": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "colonne",
+                        "vide"
+                      ],
+                      "properties": {
+                        "colonne": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "vide": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "justifie_par": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "avertissements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "hors_base": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "calcul": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "termes"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "somme",
+            "difference",
+            "produit"
+          ]
+        },
+        "termes": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "colonne",
+                  "base"
+                ],
+                "properties": {
+                  "colonne": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "base": {
+                    "enum": [
+                      "entier",
+                      "grand_entier",
+                      "decimal"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "$ref": "#/$defs/calcul"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+Notes de réunion, gestion de stock (personnes fictives)
+Présents : la gérante, le magasinier, la vendeuse
+
+- Le magasinier fait un inventaire une fois par an. Il corrige alors le stock à la main.
+- La vendeuse : le prix de vente change souvent, les anciennes commandes doivent garder leur prix.
+- On ne supprime pas un client qui a déjà commandé.
+- Il arrive qu'un client commande sans avoir d'email.
+- La gérante veut savoir qui a changé un prix, et quand. À voir plus tard, pas dans la première version.
+- Environ 800 produits, 300 clients, 40 commandes par jour, 5 utilisateurs.
+- On reçoit presque toujours un bon d'achat en une seule fois. À préciser pour les livraisons clients.

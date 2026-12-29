@@ -1,0 +1,222 @@
+{
+  "remarques": [
+    {
+      "id": "REM-001",
+      "nature": "oubli",
+      "element": "CPT-002 Commande",
+      "constat": "Le concept Commande ne porte aucune donnée d'identification : ses seuls attributs sont ATT-010 statut_commande et ATT-011 remise. Aucun numéro de commande n'est prévu et aucune question n'est posée sur la façon d'identifier une commande, alors que Q-004 interroge précisément ce point pour le numéro de client. Une commande est pourtant communiquée au client sous forme de bon de commande.",
+      "source": "SRC-002 « Bon de commande. » ; RG-003 « Une commande contient au moins une ligne. » ; dictionnaire.json, aucune donnee de concept CPT-002 autre que ATT-010 et ATT-011",
+      "suite": {
+        "action": "question",
+        "question": "Q-015",
+        "explication": "Remarque juste : rien n'identifiait la commande. Question ajoutée sur son numéro."
+      }
+    },
+    {
+      "id": "REM-002",
+      "nature": "oubli",
+      "element": "CPT-005 Facture",
+      "constat": "Le concept Facture ne porte qu'un seul attribut, ATT-013 statut_facture. Ni numéro de facture, ni date, ni montant ne sont prévus, et aucune question ne demande comment une facture est identifiée. Q-013 mentionne bien « plus date de facture » dans un choix de réponse, mais la numérotation d'une facture, qui est une obligation légale et une séquence à décider, n'est interrogée nulle part.",
+      "source": "RG-009 « Une commande validée donne lieu à une facture. » ; RG-010 « Une facture validée n'est plus modifiable. » ; dictionnaire.json CPT-005, questions.json Q-008 et Q-013",
+      "suite": {
+        "action": "question",
+        "question": "Q-016",
+        "explication": "Remarque juste : la numérotation d'une facture est une décision à part entière. Question ajoutée."
+      }
+    },
+    {
+      "id": "REM-003",
+      "nature": "supposition",
+      "element": "ATT-011 remise, champ \"concept\"",
+      "constat": "La remise est rattachée au concept CPT-002 Commande alors que Q-007, bloquante et ouverte, demande justement si la remise porte sur la commande entière ou sur chaque ligne. La définition de l'attribut reconnaît honnêtement l'incertitude (« ne disent pas à quel niveau elle s'applique »), mais le champ \"concept\" tranche quand même en faveur de la Commande. Si la réponse est « sur chaque ligne » ou « les deux », le rattachement est faux.",
+      "source": "dictionnaire.json ATT-011 \"concept\": \"CPT-002\" ; questions.json Q-007 \"statut\": \"ouverte\", \"bloquante\": true",
+      "suite": {
+        "action": "question",
+        "question": "Q-007",
+        "explication": "Remarque juste. Le format impose un concept, le rattachement provisoire est signalé dans la définition et sera refait selon la réponse à Q-007."
+      }
+    },
+    {
+      "id": "REM-004",
+      "nature": "invention",
+      "element": "Q-007, champ \"raison\"",
+      "constat": "La justification affirme « Le bon de commande montre une remise unique, pas une colonne de remise. ». Le document SRC-002 est un extrait d'une seule phrase qui ne comporte ni tableau, ni colonne, ni ligne de détail : il dit seulement « Remise exceptionnelle possible jusqu'à 30 %. ». Rien dans la source ne permet de dire où la remise s'applique. Cette raison oriente la recommandation sur un contenu que le document ne montre pas.",
+      "source": "SRC-002, ligne 3, texte intégral : « Bon de commande. Compte n° : … Tiers : … Remise exceptionnelle possible jusqu'à 30 %. »",
+      "suite": {
+        "action": "corrige",
+        "explication": "Remarque juste : je prêtais au document un contenu absent. La raison de Q-007 est réécrite pour dire qu'aucune source ne tranche."
+      }
+    },
+    {
+      "id": "REM-005",
+      "nature": "synonyme",
+      "element": "CPT-002 Commande, synonyme « Bon de commande »",
+      "constat": "« Bon de commande » est retenu comme synonyme de Commande sans question, alors que « Compte » et « Tiers » ont justifié la question Q-002 pour le même type de rapprochement. Un bon de commande peut être le document imprimé ou le document émis par le client, distinct de la commande enregistrée dans le système ; il pourrait aussi porter ses propres données (numéro, date d'émission). Le traitement des deux rapprochements est asymétrique et le second n'est pas soumis à l'utilisateur.",
+      "source": "dictionnaire.json CPT-002 \"synonymes\": [\"Bon de commande\"] ; à comparer à CPT-001 dont les synonymes « Compte » et « Tiers » renvoient à Q-002",
+      "suite": {
+        "action": "question",
+        "question": "Q-021",
+        "explication": "Remarque juste : l'asymétrie n'était pas justifiée. Question ajoutée."
+      }
+    },
+    {
+      "id": "REM-006",
+      "nature": "oubli",
+      "element": "ATT-010 statut_commande",
+      "constat": "Aucune question n'interroge l'état initial d'une commande ni les transitions permises entre les quatre états. Le champ \"defaut\" vaut null et RG-006 ne couvre qu'une seule interdiction (expédiée vers annulée). Rien ne dit si une commande peut passer directement de brouillon à expédiée, si une commande annulée peut être revalidée, ou si « brouillon » est bien la valeur initiale. Ces choix conditionnent la contrainte à écrire et ne sont ni décidés ni posés en question.",
+      "source": "RG-005 « Une commande est en brouillon, validée, expédiée ou annulée. » ; RG-006 « Une commande expédiée ne peut plus être annulée. » ; dictionnaire.json ATT-010 \"defaut\": null",
+      "suite": {
+        "action": "question",
+        "question": "Q-017",
+        "explication": "Remarque juste : seule une transition sur douze était couverte par les sources. Question ajoutée."
+      }
+    },
+    {
+      "id": "REM-007",
+      "nature": "contradiction",
+      "element": "RG-005, RG-009 et RG-010 : annulation d'une commande déjà facturée",
+      "constat": "RG-009 crée une facture dès qu'une commande est validée, RG-005 autorise l'état « annulée » et RG-006 n'interdit l'annulation qu'après expédition : une commande validée, donc déjà facturée, peut donc être annulée. Or RG-010 déclare la facture non modifiable. Que devient alors la facture ? Cette tension est du même ordre que celle de RG-012 contre RG-010, qui a bien été relevée en Q-003, mais elle n'est signalée ni dans regles.json ni dans aucune question.",
+      "source": "RG-005, RG-006, RG-009, RG-010 de entrees/regles/regles.md ; questions.json, aucune question sur ce point",
+      "suite": {
+        "action": "question",
+        "question": "Q-018",
+        "explication": "Remarque juste : vraie contradiction entre les règles, que j'avais manquée. Question de sujet contradiction ajoutée, bloquante."
+      }
+    },
+    {
+      "id": "REM-008",
+      "nature": "oubli",
+      "element": "regles.json, champ \"destination\" des douze règles",
+      "constat": "Le champ \"destination\" vaut null pour les douze règles, y compris celles qui se traduisent directement et sans ambiguïté : RG-001 et RG-004 énoncent une unicité (« numéro unique », « référence unique »), RG-007 et RG-011 énoncent un contrôle chiffré (stock non négatif, remise plafonnée). L'unicité n'apparaît que dans le texte des définitions de ATT-001 et ATT-005, où elle ne sera lue par aucun contrôle. Rien ne rattache ces règles à une contrainte de base ou à du code applicatif.",
+      "source": "regles.json, toutes les entrées \"destination\": null ; RG-001, RG-004, RG-007, RG-011 ; dictionnaire.json ATT-001 et ATT-005",
+      "suite": {
+        "action": "rejete",
+        "explication": "Le constat est exact mais ce n'est pas un oubli : la méthode d'extraction demande expressément que « destination » reste null à ce stade. Ces destinations se décident à la construction du modèle, une fois les questions métier répondues, car plusieurs réponses encore ouvertes les changent."
+      }
+    },
+    {
+      "id": "REM-009",
+      "nature": "oubli",
+      "element": "ATT-012 quantite",
+      "constat": "La quantité est marquée obligatoire, mais aucune borne n'est posée et aucune question ne l'interroge. Une quantité égale à zéro ou négative resterait donc permise, ce qui viderait de son sens RG-003 (« Une commande contient au moins une ligne ») et pourrait contourner RG-007 sur le stock en le faisant remonter. Le minimum d'une quantité commandée n'est dit par aucune source : c'est une question à poser.",
+      "source": "RG-003 « Une ligne porte sur un produit et une quantité. » ; dictionnaire.json ATT-012 ; questions.json, aucune question sur les bornes de la quantité",
+      "suite": {
+        "action": "question",
+        "question": "Q-019",
+        "explication": "Remarque juste, et le contournement du contrôle de stock par une quantité négative est un vrai risque. Question ajoutée."
+      }
+    },
+    {
+      "id": "REM-010",
+      "nature": "oubli",
+      "element": "RG-008 et ATT-009 stock : cycle complet de la réservation",
+      "constat": "Q-009 ne traite que le moment de la validation. Rien n'est demandé sur ce qu'il advient du stock réservé lors de l'expédition (la réservation devient-elle une sortie réelle ?) ni lors de l'annulation d'une commande validée (la réservation est-elle libérée ?). Sans ces deux moments, le stock réservé ne redescend jamais et RG-007 devient incontrôlable dans la durée.",
+      "source": "RG-007 « Le stock d'un produit ne peut pas être négatif. » ; RG-008 « La validation d'une commande réserve le stock. » ; RG-005 et RG-006 pour les états expédiée et annulée ; questions.json Q-009",
+      "suite": {
+        "action": "question",
+        "question": "Q-020",
+        "explication": "Remarque juste : je n'avais couvert qu'un moment du cycle sur trois. Question ajoutée."
+      }
+    },
+    {
+      "id": "REM-011",
+      "nature": "supposition",
+      "element": "ATT-001 numero_client, champ \"donnee_personnelle\"",
+      "constat": "numero_client est marqué \"donnee_personnelle\": false alors que nom_client, email_client et adresse_client sont marqués true. Si le client peut être une personne physique, hypothèse explicitement laissée ouverte par Q-014, son numéro est un identifiant de donnée personnelle au même titre que les autres. Le classement est donc tranché avant la réponse à Q-014 et il est incohérent avec le reste du concept CPT-001.",
+      "source": "dictionnaire.json ATT-001 à ATT-004 ; questions.json Q-014 \"statut\": \"ouverte\" ; RG-001 « Un client a un numéro unique, un nom, un email et une adresse. »",
+      "suite": {
+        "action": "question",
+        "question": "Q-014",
+        "explication": "Remarque juste : le classement dépend de la réponse à Q-014 et sera refait ensuite. La définition de ATT-001 le signale désormais."
+      }
+    },
+    {
+      "id": "REM-012",
+      "phase": "extraction",
+      "nature": "contradiction",
+      "element": "Q-003, champ \"sujet\" : RG-012 contre RG-010",
+      "constat": "RG-012 fait disparaître le client de la base alors que RG-010 interdit de modifier une facture validée. Le texte « compris » de RG-012 dit lui-même que cette règle « s'oppose à l'immuabilité des factures ». Pourtant Q-003 est classée en sujet « suppression » et non « contradiction », contrairement à Q-018 qui traite un conflit de même nature. Elle peut donc entrer dans une acceptation groupée ou devenir une hypothèse, ce qui est interdit pour une contradiction. De plus, son choix conseillé (suppression logique, le client « reste en base ») contredit l'énoncé littéral de RG-012, sans que la question le dise.",
+      "source": "RG-012 « Un client supprimé disparaît de la base. » ; RG-010 « Une facture validée n'est plus modifiable. » ; questions.json Q-003 \"sujet\": \"suppression\""
+    },
+    {
+      "id": "REM-013",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "RG-009, champ \"compris\" : moment de création de la facture",
+      "constat": "Le texte « compris » affirme que la facture « naît au moment de la validation » de la commande. La règle dit qu'une commande validée donne lieu à une facture, sans dire quand elle est créée. Q-018, encore ouverte, propose justement une création « qu'à l'expédition, pas à la validation ». Le moment est donc tranché dans la règle avant la réponse, et RG-009 ne renvoie qu'à Q-012, pas à Q-018.",
+      "source": "RG-009 « Une commande validée donne lieu à une facture. » ; questions.json Q-018, 2e choix, \"statut\": \"ouverte\""
+    },
+    {
+      "id": "REM-014",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "LIE-004, côté CPT-005 Facture : minimum",
+      "constat": "Le minimum du côté Facture (« provient de ») est null, ce qui est honnête, mais aucune question ne le demande. Q-012, seule question qui concerne LIE-004, porte sur les maximums : plusieurs factures par commande, ou plusieurs commandes par facture. Rien ne demande si une facture peut exister sans commande.",
+      "source": "RG-009 « Une commande validée donne lieu à une facture. » ; dictionnaire.json LIE-004 ; questions.json Q-012"
+    },
+    {
+      "id": "REM-015",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "CPT-005 Facture : valeurs figées et montants",
+      "constat": "Le texte « compris » de RG-010 dit que ni le montant, ni les lignes, ni le client de la facture ne changent, et que « les valeurs doivent y être figées ». Aucune question ne demande lesquelles. Q-005 ne traite que le prix et le taux de TVA recopiés sur la ligne de commande. Le nom et l'adresse du client recopiés ou non sur la facture, les montants HT, TVA et TTC, et l'existence de lignes propres à la facture ne sont ni dans le dictionnaire ni en question. Si le client déménage, une facture validée afficherait sa nouvelle adresse.",
+      "source": "RG-010 « Une facture validée n'est plus modifiable. » ; regles.json RG-010 \"compris\" ; questions.json Q-005 ; dictionnaire.json, seule donnée de CPT-005 : ATT-013"
+    },
+    {
+      "id": "REM-016",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "CPT-002 Commande : modification après validation",
+      "constat": "Aucune source ni question ne dit si une commande validée ou expédiée peut encore être modifiée (lignes, quantités, client, remise). Q-017 ne porte que sur les changements d'état. Or la validation réserve le stock et donne lieu à une facture : changer une quantité ensuite fausserait la réservation et la facture. L'écran garde un bouton « Enregistrer » sans préciser dans quels états il est actif, et l'inventaire en tire une action « modifier » sans réserve.",
+      "source": "RG-008 « La validation d'une commande réserve le stock. » ; RG-009 et RG-010 ; SRC-003, bouton « Enregistrer » ; ecrans.json ECR-001, action \"modifier\" sur CPT-002 ; questions.json Q-017"
+    },
+    {
+      "id": "REM-017",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "CPT-004 Produit et CPT-002 Commande : suppression",
+      "constat": "La suppression n'est interrogée que pour le client (Q-003). Rien ne demande ce que devient un produit retiré de la vente alors qu'il figure sur des lignes de commande : suppression refusée, ou produit marqué inactif. Rien non plus sur la suppression d'une commande en brouillon, distincte de son annulation. Ces choix peuvent ajouter une donnée et fixent le comportement des liens LIE-002 et LIE-003.",
+      "source": "RG-003 « Une ligne porte sur un produit et une quantité. » ; RG-012, qui ne vise que le client ; questions.json Q-003"
+    },
+    {
+      "id": "REM-018",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "RG-003, champ \"compris\" : commande en brouillon sans ligne",
+      "constat": "Le texte « compris » donne deux lectures incompatibles : « enregistrer une commande vide est une erreur », puis « il faudra un contrôle au moment de la validation ». Dans le premier cas un brouillon vide est refusé, dans le second il est accepté jusqu'à la validation. La règle ne distingue pas les états et aucune question ne demande si un brouillon peut être enregistré sans ligne. LIE-002 retient un minimum de 1 pour toute commande.",
+      "source": "RG-003 « Une commande contient au moins une ligne. » ; RG-005 pour l'état brouillon ; dictionnaire.json LIE-002 \"min\": 1"
+    },
+    {
+      "id": "REM-019",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "RG-011, champ \"compris\" : remise minimale de 0",
+      "constat": "Le texte « compris » affirme que la remise « reste entre 0 et 20 ». Les sources ne donnent que le plafond : la borne basse de 0, donc l'interdiction d'une remise négative (majoration), n'est dite nulle part. Q-001 et Q-007 ne la demandent pas, alors que Q-019 pose bien cette question pour la quantité.",
+      "source": "RG-011 « La remise ne dépasse pas 20 %. » ; questions.json Q-001, Q-007 et Q-019"
+    },
+    {
+      "id": "REM-020",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "ATT-012 quantite et ATT-009 stock, champ \"type\"",
+      "constat": "Les deux données ont déjà le type « entier », alors que Q-019, ouverte et bloquante, demande si une quantité décimale est possible (vente au poids ou au mètre). Aucune source ne dit que les quantités sont entières. ATT-012 ne cite pas Q-019, et rien ne signale que le type du stock dépend de la même réponse.",
+      "source": "dictionnaire.json ATT-009 et ATT-012 \"type\": \"entier\" ; questions.json Q-019, 2e choix ; SRC-003 <input type=\"number\" required>, sans précision sur les décimales"
+    },
+    {
+      "id": "REM-021",
+      "phase": "extraction",
+      "nature": "supposition",
+      "element": "ECR-001, champ « Prix HT »",
+      "constat": "Le champ est relié à ATT-007, le prix courant du produit. Sur l'écran, c'est une colonne de la ligne de commande, placée après la quantité : elle peut montrer le prix unitaire du produit, le prix figé sur la ligne (Q-005, ouverte) ou le montant de la ligne (prix × quantité). L'exemple ne tranche pas, car la quantité est vide et le total vaut aussi 25,00. La destination est décidée sans question et n'a peut-être pas le même sens.",
+      "source": "SRC-003, colonnes « Produit », « Quantité », « Prix HT » et valeur « 25,00 » ; ecrans.json ECR-001 ; questions.json Q-005"
+    },
+    {
+      "id": "REM-022",
+      "phase": "extraction",
+      "nature": "oubli",
+      "element": "ECR-001, champ « Total HT » et Q-032 : mode de calcul",
+      "constat": "Q-032 demande seulement s'il faut enregistrer ou recalculer le total. Elle ne demande pas comment il se calcule : avant ou après la remise, et avec quel arrondi (par ligne ou sur le total). L'écran place « Remise (%) » juste avant « Total HT » sans donner d'exemple avec remise. Sans cette réponse, la valeur ne peut être ni recalculée ni vérifiée.",
+      "source": "SRC-003 « Remise (%) » puis « Total HT » ; questions.json Q-032 et Q-007"
+    }
+  ]
+}

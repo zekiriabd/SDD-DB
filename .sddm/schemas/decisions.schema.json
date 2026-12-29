@@ -1,0 +1,688 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Décisions techniques",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cle_primaire",
+    "nommage",
+    "moteur",
+    "exports",
+    "suppressions",
+    "index",
+    "choix_par_defaut"
+  ],
+  "properties": {
+    "cle_primaire": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategie",
+        "exceptions"
+      ],
+      "properties": {
+        "strategie": {
+          "enum": [
+            "int_auto",
+            "bigint_auto",
+            "uuid",
+            "mixte",
+            "natif",
+            "metier"
+          ]
+        },
+        "exceptions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^(ENT)-[0-9]{3,}$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "int_auto",
+              "bigint_auto",
+              "uuid",
+              "mixte",
+              "natif",
+              "metier"
+            ]
+          }
+        }
+      }
+    },
+    "nommage": {
+      "enum": [
+        "snake_case",
+        "PascalCase",
+        "camelCase"
+      ]
+    },
+    "moteur": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nom",
+        "saisi",
+        "version"
+      ],
+      "properties": {
+        "nom": {
+          "enum": [
+            "sqlserver",
+            "postgresql",
+            "mysql",
+            "oracle",
+            "mongodb",
+            "firestore",
+            "dynamodb",
+            "elasticsearch",
+            "autre"
+          ]
+        },
+        "saisi": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criteres": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "volumes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "acces_simultanes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hebergement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "competences": {
+              "type": "string",
+              "minLength": 1
+            },
+            "autre": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "ecartes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nom",
+              "raison"
+            ],
+            "properties": {
+              "nom": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raison": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "suppressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "association",
+          "action"
+        ],
+        "properties": {
+          "association": {
+            "type": "string",
+            "pattern": "^(REL)-[0-9]{3,}$"
+          },
+          "action": {
+            "enum": [
+              "interdire",
+              "cascade",
+              "annuler"
+            ]
+          },
+          "patte": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "index_ecartes": {
+      "description": "Lectures filtrées pour lesquelles l'utilisateur refuse un index.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lecture",
+          "justification"
+        ],
+        "properties": {
+          "lecture": {
+            "type": "string",
+            "pattern": "^LEC-[0-9]{3,}$"
+          },
+          "justification": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "index": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "table",
+          "attributs",
+          "justification"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "pattern": "^(ENT|REL)-[0-9]{3,}$"
+          },
+          "attributs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(ATT-[0-9]{3,}|REL-[0-9]{3,}(/.+)?)$"
+            },
+            "minItems": 1
+          },
+          "justification": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "choix_par_defaut": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "exports": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "html",
+          "drawio",
+          "dbml",
+          "mermaid",
+          "plantuml"
+        ]
+      }
+    },
+    "classement": {
+      "description": "Quand deux textes sont-ils les mêmes ? Absent : chaque base garde son propre classement.",
+      "enum": [
+        "sensible",
+        "insensible_casse",
+        "insensible_casse_accents"
+      ]
+    },
+    "colonnes_techniques": {
+      "description": "Colonnes ajoutées par décision technique, avec leur portée.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "creation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tables"
+          ],
+          "properties": {
+            "tables": {
+              "description": "« toutes », ou la liste des entités et des associations qui donnent une table.",
+              "oneOf": [
+                {
+                  "const": "toutes"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                  }
+                }
+              ]
+            },
+            "auteur": {
+              "type": "boolean"
+            }
+          }
+        },
+        "modification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tables"
+          ],
+          "properties": {
+            "tables": {
+              "description": "« toutes », ou la liste des entités et des associations qui donnent une table.",
+              "oneOf": [
+                {
+                  "const": "toutes"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                  }
+                }
+              ]
+            },
+            "auteur": {
+              "type": "boolean"
+            }
+          }
+        },
+        "suppression_logique": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tables"
+          ],
+          "properties": {
+            "tables": {
+              "description": "« toutes », ou la liste des entités et des associations qui donnent une table.",
+              "oneOf": [
+                {
+                  "const": "toutes"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                  }
+                }
+              ]
+            },
+            "auteur": {
+              "type": "boolean"
+            }
+          }
+        },
+        "version": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tables"
+          ],
+          "properties": {
+            "tables": {
+              "description": "« toutes », ou la liste des entités et des associations qui donnent une table.",
+              "oneOf": [
+                {
+                  "const": "toutes"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "societe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tables"
+          ],
+          "properties": {
+            "tables": {
+              "description": "« toutes », ou la liste des entités et des associations qui donnent une table.",
+              "oneOf": [
+                {
+                  "const": "toutes"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "description": "Réponse sans effet sur le schéma, reprise telle quelle parmi ce que l'application doit traiter.",
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "transactions",
+          "tracabilite",
+          "volumes",
+          "droits",
+          "donnees_personnelles",
+          "acces_simultanes",
+          "historisation",
+          "suppression"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "droits": {
+      "description": "Rôles de la base et droits de chacun. Tout ce qui n'est pas écrit ici est refusé. Absent : aucun script de droits.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "description",
+          "sources",
+          "tables"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,29}$(?!\\n)"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "description": "Règles ou réponses qui fondent ces droits.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(RG|Q)-[0-9]{3,}$"
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "table",
+                "actions"
+              ],
+              "properties": {
+                "table": {
+                  "type": "string",
+                  "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                },
+                "actions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "lire",
+                      "ajouter",
+                      "modifier",
+                      "supprimer"
+                    ]
+                  }
+                },
+                "colonnes": {
+                  "description": "Seules données que « modifier » permet de changer. Absent : toutes.",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(ATT-[0-9]{3,}|REL-[0-9]{3,}(/.+)?)$"
+                  }
+                },
+                "lignes": {
+                  "description": "Ces actions ne portent que sur les lignes où la colonne vaut l'identité de l'utilisateur, ou une valeur que l'application donne à la session.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "colonne",
+                    "egale"
+                  ],
+                  "properties": {
+                    "colonne": {
+                      "type": "string",
+                      "pattern": "^(ATT-[0-9]{3,}|REL-[0-9]{3,}(/.+)?|societe|cree_par)$"
+                    },
+                    "egale": {
+                      "oneOf": [
+                        {
+                          "const": "utilisateur"
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "contexte"
+                          ],
+                          "properties": {
+                            "contexte": {
+                              "type": "string",
+                              "pattern": "^[a-z][a-z0-9_]{0,29}$(?!\\n)"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "donnees_personnelles": {
+      "description": "Durée de conservation de chaque donnée personnelle du dictionnaire.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attribut",
+          "conservation"
+        ],
+        "properties": {
+          "attribut": {
+            "type": "string",
+            "pattern": "^ATT-[0-9]{3,}$"
+          },
+          "conservation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "reprise_existant": {
+      "description": "Des lignes existantes seront reprises avec leurs numéros. Absent : non.",
+      "type": "boolean"
+    },
+    "schema": {
+      "description": "Schéma qui reçoit toutes les tables, sur SQL Server et PostgreSQL. Absent : dbo ou public.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,59}$(?!\\n)"
+    },
+    "documents": {
+      "description": "Plan des documents d'une base NoSQL : la forme de chaque association, et les données recopiées.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "liens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "association",
+              "forme"
+            ],
+            "properties": {
+              "association": {
+                "type": "string",
+                "pattern": "^REL-[0-9]{3,}$"
+              },
+              "forme": {
+                "enum": [
+                  "imbriquer",
+                  "referencer",
+                  "collection"
+                ]
+              },
+              "dans": {
+                "description": "Entité qui contient, ou le rôle de sa patte quand l'association relie une entité à elle-même.",
+                "type": "string",
+                "minLength": 1
+              },
+              "max": {
+                "description": "Nombre maximum d'éléments, obligatoire dès que la forme produit une liste.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "nom": {
+                "description": "Nom du champ qui porte les éléments imbriqués. Absent : le nom de l'élément.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "copies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "donnee",
+              "dans",
+              "par",
+              "mise_a_jour",
+              "justification"
+            ],
+            "properties": {
+              "donnee": {
+                "type": "string",
+                "pattern": "^ATT-[0-9]{3,}$"
+              },
+              "dans": {
+                "type": "string",
+                "pattern": "^(ENT|REL)-[0-9]{3,}$"
+              },
+              "par": {
+                "type": "string",
+                "pattern": "^REL-[0-9]{3,}$"
+              },
+              "mise_a_jour": {
+                "enum": [
+                  "immediate",
+                  "differee"
+                ]
+              },
+              "justification": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "recherche": {
+      "description": "Moteur de recherche placé à côté de la base principale.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "moteur"
+      ],
+      "properties": {
+        "moteur": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nom",
+            "saisi",
+            "version"
+          ],
+          "properties": {
+            "nom": {
+              "enum": [
+                "elasticsearch",
+                "autre"
+              ]
+            },
+            "saisi": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python .sddm/moteur/projet.py:*)",
+      "PowerShell(python .sddm/moteur/projet.py:*)",
+      "Bash(python .sddm/reverse/reverse_base.py:*)",
+      "PowerShell(python .sddm/reverse/reverse_base.py:*)"
+    ],
+    "deny": [
+      "Read(./connexions.local.env)",
+      "Read(~/.sddm/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','.sddm','hooks','proteger.py'),run_name='__main__')\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

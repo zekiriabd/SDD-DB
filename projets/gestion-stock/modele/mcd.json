@@ -1,0 +1,1016 @@
+{
+  "entites": [
+    {
+      "id": "ENT-001",
+      "nom": "Produit",
+      "definition": "Article vendu par la quincaillerie et suivi en stock.",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-001"
+        ]
+      },
+      "attributs": [
+        "ATT-001",
+        "ATT-002",
+        "ATT-003",
+        "ATT-004",
+        "ATT-005",
+        "ATT-006",
+        "ATT-007",
+        "ATT-008",
+        "ATT-009"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-001"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-004",
+          "citation": "Réf. article"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-009",
+          "citation": "CODE ART."
+        },
+        {
+          "type": "question",
+          "ref": "Q-029"
+        }
+      ],
+      "concept": "CPT-001"
+    },
+    {
+      "id": "ENT-002",
+      "nom": "Fournisseur",
+      "definition": "Entreprise auprès de laquelle les produits sont achetés.",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-010"
+        ]
+      },
+      "attributs": [
+        "ATT-010",
+        "ATT-011",
+        "ATT-012",
+        "ATT-013",
+        "ATT-014"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-006"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-006",
+          "citation": "F-01 | Visserie du Nord"
+        }
+      ],
+      "concept": "CPT-002"
+    },
+    {
+      "id": "ENT-003",
+      "nom": "Bon d'achat",
+      "definition": "Demande d'achat de produits adressée à un fournisseur.",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-015"
+        ]
+      },
+      "attributs": [
+        "ATT-015",
+        "ATT-016",
+        "ATT-017",
+        "ATT-018",
+        "ATT-054"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-007"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-003",
+          "citation": "N° BA-2026-0061"
+        }
+      ],
+      "concept": "CPT-003"
+    },
+    {
+      "id": "ENT-004",
+      "nom": "Client",
+      "definition": "Professionnel ou particulier qui achète des produits.",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-023"
+        ]
+      },
+      "attributs": [
+        "ATT-023",
+        "ATT-024",
+        "ATT-025",
+        "ATT-026",
+        "ATT-027",
+        "ATT-028",
+        "ATT-029",
+        "ATT-030",
+        "ATT-055"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-010"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "des clients professionnels et particuliers"
+        }
+      ],
+      "concept": "CPT-004"
+    },
+    {
+      "id": "ENT-005",
+      "nom": "Commande",
+      "definition": "Demande de produits passée par un client ; elle est livrée en une fois, puis facturée. Elle porte le numéro et la date de son bon de livraison et de sa facture.",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-031"
+        ]
+      },
+      "attributs": [
+        "ATT-031",
+        "ATT-032",
+        "ATT-033",
+        "ATT-034",
+        "ATT-043",
+        "ATT-044",
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-011"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-004",
+          "citation": "N° CMD-2026-0157"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-005",
+          "citation": "N° BL-2026-0143"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-007",
+          "citation": "N° FA-2026-0139"
+        },
+        {
+          "type": "question",
+          "ref": "Q-005"
+        },
+        {
+          "type": "question",
+          "ref": "Q-029"
+        }
+      ],
+      "concept": "CPT-005"
+    }
+  ],
+  "associations": [
+    {
+      "id": "REL-001",
+      "nom": "Fournir",
+      "liens": [
+        "LIE-001"
+      ],
+      "attributs": [],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-005"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-008",
+          "citation": "| Référence | Désignation | Catégorie | Unité | PA HT | PV HT | Stock | Seuil alerte | Fournisseur | TVA % |"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-001",
+          "min": 1,
+          "max": "1",
+          "verbe": "est acheté habituellement chez",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-005"
+            },
+            {
+              "type": "question",
+              "ref": "Q-012"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-002",
+          "min": 0,
+          "max": "n",
+          "verbe": "est le fournisseur habituel de",
+          "sources": [
+            {
+              "type": "question",
+              "ref": "Q-012"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REL-002",
+      "nom": "Adresser",
+      "liens": [
+        "LIE-002"
+      ],
+      "attributs": [],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-007"
+        },
+        {
+          "type": "source",
+          "ref": "SRC-003",
+          "citation": "Fournisseur F-03"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-003",
+          "min": 1,
+          "max": "1",
+          "verbe": "est adressé à",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-007"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-002",
+          "min": 0,
+          "max": "n",
+          "verbe": "reçoit",
+          "sources": [
+            {
+              "type": "question",
+              "ref": "Q-013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REL-003",
+      "nom": "Ligne d'achat",
+      "liens": [
+        "LIE-003"
+      ],
+      "attributs": [
+        "ATT-019",
+        "ATT-020"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-007"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-003",
+          "min": 1,
+          "max": "n",
+          "verbe": "contient",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-007"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-001",
+          "min": 0,
+          "max": "n",
+          "verbe": "figure dans",
+          "sources": [
+            {
+              "type": "question",
+              "ref": "Q-013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REL-004",
+      "nom": "Passer",
+      "liens": [
+        "LIE-004"
+      ],
+      "attributs": [],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-011"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-005",
+          "min": 1,
+          "max": "1",
+          "verbe": "est passée par",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-011"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-004",
+          "min": 0,
+          "max": "n",
+          "verbe": "passe",
+          "sources": [
+            {
+              "type": "question",
+              "ref": "Q-013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "REL-005",
+      "nom": "Ligne de commande",
+      "liens": [
+        "LIE-005"
+      ],
+      "attributs": [
+        "ATT-035",
+        "ATT-036",
+        "ATT-049"
+      ],
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-011"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-005",
+          "min": 1,
+          "max": "n",
+          "verbe": "contient",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-011"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-001",
+          "min": 0,
+          "max": "n",
+          "verbe": "figure dans",
+          "sources": [
+            {
+              "type": "question",
+              "ref": "Q-013"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "contraintes": [
+    {
+      "id": "CTR-001",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-003"
+      ],
+      "attribut": "ATT-007",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-002",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-005",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-003",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-006",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-004",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-008",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-005",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-020",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-006",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-036",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-007",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "attribut": "ATT-009",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "CTR-008",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "attribut": "ATT-049",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "id": "CTR-009",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035",
+        "Q-077"
+      ],
+      "attribut": "ATT-014",
+      "min": 0,
+      "max": null
+    },
+    {
+      "id": "CTR-010",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-019",
+      "min": 0,
+      "max": null,
+      "min_exclu": true
+    },
+    {
+      "id": "CTR-011",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-035"
+      ],
+      "attribut": "ATT-035",
+      "min": 0,
+      "max": null,
+      "min_exclu": true
+    },
+    {
+      "id": "CTR-012",
+      "type": "intervalle",
+      "justifie_par": [
+        "RG-013",
+        "RG-035"
+      ],
+      "attribut": "ATT-034",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "id": "CTR-013",
+      "type": "format",
+      "justifie_par": [
+        "RG-037"
+      ],
+      "attribut": "ATT-015",
+      "modeles": [
+        "BA-{chiffre:4}-{chiffre:4}",
+        "BA-{chiffre:4}-1{chiffre:4}",
+        "BA-{chiffre:4}-2{chiffre:4}",
+        "BA-{chiffre:4}-3{chiffre:4}",
+        "BA-{chiffre:4}-4{chiffre:4}",
+        "BA-{chiffre:4}-5{chiffre:4}",
+        "BA-{chiffre:4}-6{chiffre:4}",
+        "BA-{chiffre:4}-7{chiffre:4}",
+        "BA-{chiffre:4}-8{chiffre:4}",
+        "BA-{chiffre:4}-9{chiffre:4}"
+      ]
+    },
+    {
+      "id": "CTR-014",
+      "type": "format",
+      "justifie_par": [
+        "RG-037"
+      ],
+      "attribut": "ATT-031",
+      "modeles": [
+        "CMD-{chiffre:4}-{chiffre:4}",
+        "CMD-{chiffre:4}-1{chiffre:4}",
+        "CMD-{chiffre:4}-2{chiffre:4}",
+        "CMD-{chiffre:4}-3{chiffre:4}",
+        "CMD-{chiffre:4}-4{chiffre:4}",
+        "CMD-{chiffre:4}-5{chiffre:4}",
+        "CMD-{chiffre:4}-6{chiffre:4}",
+        "CMD-{chiffre:4}-7{chiffre:4}",
+        "CMD-{chiffre:4}-8{chiffre:4}",
+        "CMD-{chiffre:4}-9{chiffre:4}"
+      ]
+    },
+    {
+      "id": "CTR-015",
+      "type": "format",
+      "justifie_par": [
+        "RG-037"
+      ],
+      "attribut": "ATT-043",
+      "modeles": [
+        "BL-{chiffre:4}-{chiffre:4}",
+        "BL-{chiffre:4}-1{chiffre:4}",
+        "BL-{chiffre:4}-2{chiffre:4}",
+        "BL-{chiffre:4}-3{chiffre:4}",
+        "BL-{chiffre:4}-4{chiffre:4}",
+        "BL-{chiffre:4}-5{chiffre:4}",
+        "BL-{chiffre:4}-6{chiffre:4}",
+        "BL-{chiffre:4}-7{chiffre:4}",
+        "BL-{chiffre:4}-8{chiffre:4}",
+        "BL-{chiffre:4}-9{chiffre:4}"
+      ]
+    },
+    {
+      "id": "CTR-016",
+      "type": "format",
+      "justifie_par": [
+        "RG-037"
+      ],
+      "attribut": "ATT-046",
+      "modeles": [
+        "FA-{chiffre:4}-{chiffre:4}",
+        "FA-{chiffre:4}-1{chiffre:4}",
+        "FA-{chiffre:4}-2{chiffre:4}",
+        "FA-{chiffre:4}-3{chiffre:4}",
+        "FA-{chiffre:4}-4{chiffre:4}",
+        "FA-{chiffre:4}-5{chiffre:4}",
+        "FA-{chiffre:4}-6{chiffre:4}",
+        "FA-{chiffre:4}-7{chiffre:4}",
+        "FA-{chiffre:4}-8{chiffre:4}",
+        "FA-{chiffre:4}-9{chiffre:4}"
+      ]
+    },
+    {
+      "id": "CTR-017",
+      "type": "unique",
+      "justifie_par": [
+        "RG-016",
+        "RG-045"
+      ],
+      "attributs": [
+        "ATT-043"
+      ]
+    },
+    {
+      "id": "CTR-018",
+      "type": "unique",
+      "justifie_par": [
+        "RG-018",
+        "RG-045"
+      ],
+      "attributs": [
+        "ATT-046"
+      ]
+    },
+    {
+      "id": "CTR-019",
+      "type": "comparaison",
+      "justifie_par": [
+        "RG-036"
+      ],
+      "gauche": "ATT-044",
+      "operateur": ">=",
+      "droite": "ATT-032"
+    },
+    {
+      "id": "CTR-020",
+      "type": "comparaison",
+      "justifie_par": [
+        "RG-036"
+      ],
+      "gauche": "ATT-047",
+      "operateur": ">=",
+      "droite": "ATT-044"
+    },
+    {
+      "id": "CTR-021",
+      "type": "comparaison",
+      "justifie_par": [
+        "RG-036"
+      ],
+      "gauche": "ATT-054",
+      "operateur": ">=",
+      "droite": "ATT-016"
+    },
+    {
+      "id": "CTR-022",
+      "type": "condition",
+      "justifie_par": [
+        "RG-038"
+      ],
+      "si": {
+        "attribut": "ATT-033",
+        "valeurs": [
+          "en préparation",
+          "annulée"
+        ]
+      },
+      "vides": [
+        "ATT-043",
+        "ATT-044",
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ]
+    },
+    {
+      "id": "CTR-023",
+      "type": "condition",
+      "justifie_par": [
+        "RG-016",
+        "RG-038"
+      ],
+      "si": {
+        "attribut": "ATT-033",
+        "valeurs": [
+          "livrée"
+        ]
+      },
+      "obligatoires": [
+        "ATT-043",
+        "ATT-044"
+      ],
+      "vides": [
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ]
+    },
+    {
+      "id": "CTR-024",
+      "type": "condition",
+      "justifie_par": [
+        "RG-038"
+      ],
+      "si": {
+        "attribut": "ATT-033",
+        "valeurs": [
+          "facturée"
+        ]
+      },
+      "obligatoires": [
+        "ATT-043",
+        "ATT-044",
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ]
+    },
+    {
+      "id": "CTR-025",
+      "type": "condition",
+      "justifie_par": [
+        "RG-042"
+      ],
+      "si": {
+        "attribut": "ATT-018",
+        "valeurs": [
+          "reçu"
+        ]
+      },
+      "obligatoires": [
+        "ATT-054"
+      ]
+    },
+    {
+      "id": "CTR-026",
+      "type": "condition",
+      "justifie_par": [
+        "RG-042"
+      ],
+      "si": {
+        "attribut": "ATT-018",
+        "valeurs": [
+          "en cours",
+          "annulé"
+        ]
+      },
+      "vides": [
+        "ATT-054"
+      ]
+    },
+    {
+      "id": "CTR-027",
+      "type": "transitions",
+      "justifie_par": [
+        "RG-014",
+        "RG-015",
+        "RG-018",
+        "RG-033"
+      ],
+      "attribut": "ATT-033",
+      "initiales": [
+        "en préparation"
+      ],
+      "transitions": [
+        [
+          "en préparation",
+          "livrée"
+        ],
+        [
+          "en préparation",
+          "annulée"
+        ],
+        [
+          "livrée",
+          "facturée"
+        ]
+      ]
+    },
+    {
+      "id": "CTR-028",
+      "type": "transitions",
+      "justifie_par": [
+        "RG-008",
+        "RG-034"
+      ],
+      "attribut": "ATT-018",
+      "initiales": [
+        "en cours"
+      ],
+      "transitions": [
+        [
+          "en cours",
+          "reçu"
+        ],
+        [
+          "en cours",
+          "annulé"
+        ]
+      ]
+    },
+    {
+      "id": "CTR-029",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-040",
+        "RG-046"
+      ],
+      "attribut": "ATT-033",
+      "valeurs": [
+        "en préparation"
+      ],
+      "cible": "ENT-005",
+      "sauf": [
+        "ATT-032",
+        "ATT-033",
+        "ATT-034",
+        "ATT-043",
+        "ATT-044",
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053",
+        "REL-004"
+      ]
+    },
+    {
+      "id": "CTR-030",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-040",
+        "RG-041",
+        "RG-046"
+      ],
+      "attribut": "ATT-033",
+      "valeurs": [
+        "livrée"
+      ],
+      "cible": "ENT-005",
+      "sauf": [
+        "ATT-032",
+        "ATT-033",
+        "ATT-044",
+        "ATT-046",
+        "ATT-047",
+        "ATT-048",
+        "ATT-050",
+        "ATT-051",
+        "ATT-052",
+        "ATT-053"
+      ]
+    },
+    {
+      "id": "CTR-031",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-020",
+        "RG-040",
+        "RG-041",
+        "RG-046"
+      ],
+      "attribut": "ATT-033",
+      "valeurs": [
+        "facturée"
+      ],
+      "cible": "ENT-005",
+      "sauf": [
+        "ATT-033"
+      ]
+    },
+    {
+      "id": "CTR-032",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-033",
+        "RG-040",
+        "RG-046"
+      ],
+      "attribut": "ATT-033",
+      "valeurs": [
+        "annulée"
+      ],
+      "cible": "ENT-005",
+      "sauf": [
+        "ATT-033"
+      ]
+    },
+    {
+      "id": "CTR-033",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-020",
+        "RG-022",
+        "RG-033",
+        "RG-041"
+      ],
+      "attribut": "ATT-033",
+      "valeurs": [
+        "livrée",
+        "facturée",
+        "annulée"
+      ],
+      "cible": "REL-005"
+    },
+    {
+      "id": "CTR-034",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-040",
+        "RG-046"
+      ],
+      "attribut": "ATT-018",
+      "valeurs": [
+        "en cours"
+      ],
+      "cible": "ENT-003",
+      "sauf": [
+        "ATT-016",
+        "ATT-017",
+        "ATT-018",
+        "ATT-054",
+        "REL-002"
+      ]
+    },
+    {
+      "id": "CTR-035",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-040",
+        "RG-041",
+        "RG-046"
+      ],
+      "attribut": "ATT-018",
+      "valeurs": [
+        "reçu"
+      ],
+      "cible": "ENT-003",
+      "sauf": [
+        "ATT-016",
+        "ATT-017",
+        "ATT-018"
+      ]
+    },
+    {
+      "id": "CTR-036",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-034",
+        "RG-040",
+        "RG-046"
+      ],
+      "attribut": "ATT-018",
+      "valeurs": [
+        "annulé"
+      ],
+      "cible": "ENT-003",
+      "sauf": [
+        "ATT-018"
+      ]
+    },
+    {
+      "id": "CTR-037",
+      "type": "verrou",
+      "justifie_par": [
+        "RG-034",
+        "RG-041",
+        "RG-044"
+      ],
+      "attribut": "ATT-018",
+      "valeurs": [
+        "reçu",
+        "annulé"
+      ],
+      "cible": "REL-003"
+    }
+  ]
+}

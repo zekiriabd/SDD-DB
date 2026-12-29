@@ -1,0 +1,192 @@
+{
+  "regles": [
+    {
+      "id": "RG-001",
+      "enonce": "Un client a un numéro unique, un nom, un email et une adresse.",
+      "compris": "Le client est une entité à part entière. Son numéro ne peut jamais être porté par deux clients : deux fiches « C00123 » sont refusées à l'enregistrement. Les quatre informations sont toutes attendues : on ne peut pas créer un client sans email.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un client a un numéro unique, un nom, un email et une adresse."
+        }
+      ]
+    },
+    {
+      "id": "RG-002",
+      "enonce": "Un client passe des commandes.",
+      "compris": "Une commande est rattachée à un client. La règle ne dit pas si ce client est obligatoire ni s'il est unique : c'est demandé (Q-027). Un même client peut en avoir plusieurs. Supprimer ou renommer un client touche donc toutes ses commandes.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un client passe des commandes."
+        }
+      ]
+    },
+    {
+      "id": "RG-003",
+      "enonce": "Une commande contient au moins une ligne. Une ligne porte sur un produit et une quantité.",
+      "compris": "La ligne est une entité distincte de la commande, rattachée à une commande et à un produit. Une commande sans aucune ligne ne doit pas exister : enregistrer une commande vide est une erreur. Ce minimum d'une ligne ne peut pas se vérifier par une simple contrainte de colonne, il faudra un contrôle au moment de la validation.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande contient au moins une ligne. Une ligne porte sur un produit et une quantité."
+        }
+      ]
+    },
+    {
+      "id": "RG-004",
+      "enonce": "Un produit a une référence unique, un libellé, un prix hors taxe et un taux de TVA.",
+      "compris": "Le produit est une entité, identifiée par sa référence : enregistrer deux fois la référence « REF-001 » est refusé. Le prix et la TVA sont portés par le produit, donc une seule valeur courante à la fois : s'il faut connaître l'ancien prix, il faudra le figer ailleurs.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un produit a une référence unique, un libellé, un prix hors taxe et un taux de TVA."
+        }
+      ]
+    },
+    {
+      "id": "RG-005",
+      "enonce": "Une commande est en brouillon, validée, expédiée ou annulée.",
+      "compris": "La commande porte un état, et cet état ne peut prendre que ces quatre valeurs : enregistrer une commande « en attente » est refusé. Les quatre valeurs sont une liste fermée, donc contrôlable en base.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande est en brouillon, validée, expédiée ou annulée."
+        }
+      ]
+    },
+    {
+      "id": "RG-006",
+      "enonce": "Une commande expédiée ne peut plus être annulée.",
+      "compris": "Le passage de l'état « expédiée » à « annulée » est interdit. Concrètement : une commande partie de l'entrepôt reste expédiée, on ne peut plus la basculer en annulée. Comparer l'état d'avant et l'état d'après demande un contrôle au changement, pas une simple contrainte sur la colonne.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande expédiée ne peut plus être annulée."
+        }
+      ]
+    },
+    {
+      "id": "RG-007",
+      "enonce": "Le stock d'un produit ne peut pas être négatif.",
+      "compris": "Le produit porte une quantité en stock, et cette quantité reste toujours supérieure ou égale à zéro : si le stock est à 3 et qu'on tente de sortir 5 unités, l'opération est refusée. C'est un contrôle que la base peut porter directement sur la colonne.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Le stock d'un produit ne peut pas être négatif."
+        }
+      ]
+    },
+    {
+      "id": "RG-008",
+      "enonce": "La validation d'une commande réserve le stock.",
+      "compris": "Passer une commande en « validée » diminue ce qui reste disponible sur les produits commandés, avant même l'expédition. Exemple : 10 unités en stock, une commande validée de 4 unités, il n'en reste que 6 pour les autres. Cela suppose de distinguer ce qui est en entrepôt de ce qui est déjà promis — les sources ne disent pas comment, d'où Q-009.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La validation d'une commande réserve le stock."
+        },
+        {
+          "type": "question",
+          "ref": "Q-009"
+        }
+      ]
+    },
+    {
+      "id": "RG-009",
+      "enonce": "Une commande validée donne lieu à une facture.",
+      "compris": "La facture est une entité distincte, rattachée à une commande, et elle naît au moment de la validation : une commande encore en brouillon n'a pas de facture. Une commande annulée avant validation non plus.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une commande validée donne lieu à une facture."
+        },
+        {
+          "type": "question",
+          "ref": "Q-012"
+        }
+      ]
+    },
+    {
+      "id": "RG-010",
+      "enonce": "Une facture validée n'est plus modifiable.",
+      "compris": "Une fois la facture validée, aucune de ses informations ne change plus : ni le montant, ni les lignes, ni le client. Corriger une erreur ne se fait donc pas en modifiant la facture, mais en créant un autre document. Cela interdit aussi de laisser une modification du client ou du produit se répercuter sur la facture : les valeurs doivent y être figées.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Une facture validée n'est plus modifiable."
+        }
+      ]
+    },
+    {
+      "id": "RG-011",
+      "enonce": "La remise ne dépasse pas 20 %.",
+      "compris": "Une remise existe, exprimée en pourcentage, et sa valeur reste entre 0 et 20 : saisir 25 % est refusé. Le plafond de 20 % est confirmé pour tous (Q-001) ; les 30 % du bon de commande sont écartés, l'imprimé étant obsolète. Reste à savoir si la remise porte sur la commande entière ou sur chaque ligne.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La remise ne dépasse pas 20 %."
+        },
+        {
+          "type": "question",
+          "ref": "Q-001"
+        },
+        {
+          "type": "question",
+          "ref": "Q-007"
+        }
+      ]
+    },
+    {
+      "id": "RG-012",
+      "enonce": "Un client supprimé disparaît de la base.",
+      "compris": "Effacer un client efface réellement sa fiche, elle n'est plus consultable. Prise au mot, cette règle s'oppose à l'immuabilité des factures : effacer le client d'une facture validée la modifierait. Le sort des commandes et factures d'un client effacé n'est dit nulle part.",
+      "destination": null,
+      "explication": null,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un client supprimé disparaît de la base."
+        },
+        {
+          "type": "question",
+          "ref": "Q-003"
+        }
+      ]
+    }
+  ]
+}

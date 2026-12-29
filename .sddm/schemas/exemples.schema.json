@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cas confirmés par l'utilisateur",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "preparation",
+    "cas"
+  ],
+  "properties": {
+    "preparation": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "inserer",
+              "alias",
+              "valeurs"
+            ],
+            "properties": {
+              "inserer": {
+                "type": "string",
+                "pattern": "^(ENT|REL)-[0-9]{3,}$"
+              },
+              "alias": {
+                "type": "string",
+                "minLength": 1
+              },
+              "valeurs": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "modifier",
+              "valeurs"
+            ],
+            "properties": {
+              "modifier": {
+                "type": "string",
+                "minLength": 1
+              },
+              "valeurs": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supprimer"
+            ],
+            "properties": {
+              "supprimer": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phrase",
+          "attendu",
+          "justifie_par",
+          "etapes"
+        ],
+        "not": {
+          "required": [
+            "viole"
+          ],
+          "properties": {
+            "attendu": {
+              "const": "accepte"
+            }
+          }
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(CAS)-[0-9]{3,}$"
+          },
+          "phrase": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attendu": {
+            "enum": [
+              "accepte",
+              "refuse"
+            ]
+          },
+          "justifie_par": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(RG|Q)-[0-9]{3,}$"
+            },
+            "minItems": 1
+          },
+          "viole": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nature",
+              "element"
+            ],
+            "properties": {
+              "nature": {
+                "enum": [
+                  "contrainte",
+                  "obligation",
+                  "maximum",
+                  "identifiant",
+                  "lien",
+                  "format"
+                ]
+              },
+              "element": {
+                "type": "string",
+                "pattern": "^(CTR|ATT|REL|ENT|SPE)-[0-9]{3,}$"
+              },
+              "patte": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "nature": {
+                      "const": "contrainte"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "element": {
+                      "pattern": "^(CTR|SPE)-"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "nature": {
+                      "const": "obligation"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "element": {
+                      "pattern": "^(ATT|REL)-"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "nature": {
+                      "enum": [
+                        "maximum",
+                        "lien"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "element": {
+                      "pattern": "^REL-"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "nature": {
+                      "const": "identifiant"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "element": {
+                      "pattern": "^(ENT|REL)-"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "nature": {
+                      "const": "format"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "element": {
+                      "pattern": "^ATT-"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "etapes": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "inserer",
+                    "alias",
+                    "valeurs"
+                  ],
+                  "properties": {
+                    "inserer": {
+                      "type": "string",
+                      "pattern": "^(ENT|REL)-[0-9]{3,}$"
+                    },
+                    "alias": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "valeurs": {
+                      "type": "object"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "modifier",
+                    "valeurs"
+                  ],
+                  "properties": {
+                    "modifier": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "valeurs": {
+                      "type": "object"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "supprimer"
+                  ],
+                  "properties": {
+                    "supprimer": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "traduit": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^PHR-[0-9]{3,}$"
+            }
+          }
+        }
+      }
+    },
+    "non_traduites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phrase",
+          "question"
+        ],
+        "properties": {
+          "phrase": {
+            "type": "string",
+            "pattern": "^PHR-[0-9]{3,}$"
+          },
+          "question": {
+            "type": "string",
+            "pattern": "^Q-[0-9]{3,}$"
+          }
+        }
+      }
+    },
+    "lectures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phrase",
+          "depuis",
+          "donnees"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "ecran"
+            ]
+          },
+          {
+            "required": [
+              "source"
+            ]
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^LEC-[0-9]{3,}$"
+          },
+          "phrase": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ecran": {
+            "type": "string",
+            "pattern": "^ECR-[0-9]{3,}$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(SRC|RG|Q)-[0-9]{3,}$"
+          },
+          "depuis": {
+            "type": "string",
+            "pattern": "^(ENT|REL)-[0-9]{3,}$"
+          },
+          "donnees": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^ATT-[0-9]{3,}$"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "donnee"
+                  ],
+                  "properties": {
+                    "donnee": {
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    },
+                    "chemin": {
+                      "$ref": "#/$defs/chemin"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "filtre": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "donnee",
+                    "operateur",
+                    "valeur"
+                  ],
+                  "properties": {
+                    "donnee": {
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    },
+                    "chemin": {
+                      "$ref": "#/$defs/chemin"
+                    },
+                    "operateur": {
+                      "enum": [
+                        "=",
+                        "<>",
+                        "<",
+                        "<=",
+                        ">",
+                        ">="
+                      ]
+                    },
+                    "valeur": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "donnee",
+                    "operateur",
+                    "valeurs"
+                  ],
+                  "properties": {
+                    "donnee": {
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    },
+                    "chemin": {
+                      "$ref": "#/$defs/chemin"
+                    },
+                    "operateur": {
+                      "enum": [
+                        "parmi"
+                      ]
+                    },
+                    "valeurs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "donnee",
+                    "operateur"
+                  ],
+                  "properties": {
+                    "donnee": {
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    },
+                    "chemin": {
+                      "$ref": "#/$defs/chemin"
+                    },
+                    "operateur": {
+                      "enum": [
+                        "vide",
+                        "non_vide"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "donnee",
+                    "operateur",
+                    "autre"
+                  ],
+                  "properties": {
+                    "donnee": {
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    },
+                    "chemin": {
+                      "$ref": "#/$defs/chemin"
+                    },
+                    "operateur": {
+                      "enum": [
+                        "plus_petit_que",
+                        "au_plus",
+                        "egal_a",
+                        "au_moins",
+                        "plus_grand_que"
+                      ]
+                    },
+                    "autre": {
+                      "description": "L'autre donnée, dans le même élément.",
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "tri": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "donnee",
+                "sens"
+              ],
+              "properties": {
+                "donnee": {
+                  "type": "string",
+                  "pattern": "^ATT-[0-9]{3,}$"
+                },
+                "chemin": {
+                  "$ref": "#/$defs/chemin"
+                },
+                "sens": {
+                  "enum": [
+                    "croissant",
+                    "decroissant"
+                  ]
+                }
+              }
+            }
+          },
+          "attendu": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "chemin": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "association"
+        ],
+        "properties": {
+          "association": {
+            "type": "string",
+            "pattern": "^(REL|SPE)-[0-9]{3,}$"
+          },
+          "de": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vers": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

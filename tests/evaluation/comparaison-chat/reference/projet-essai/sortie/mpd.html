@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Schéma physique</title>
+<style>
+:root{--fond:#eef1f6;--point:#d3dae6;--carte:#fff;--texte:#172033;--doux:#5b677d;--trait:#dbe1eb;--accent:#3457d5;--accent-doux:#e8edfd;
+--ok:#0f7a4d;--ok-doux:#e0f5ea;--non:#b3261e;--non-doux:#fde9e7;--alerte:#8a5300;--alerte-doux:#fff1d6;--ombre:0 1px 2px #1720331a,0 8px 24px #17203314;
+--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+:root[data-theme=sombre]{--fond:#10141d;--point:#252d3d;--carte:#1a2130;--texte:#e7ebf4;--doux:#9aa7bf;--trait:#2d374a;--accent:#8ea6ff;--accent-doux:#26304d;
+--ok:#6bd6a3;--ok-doux:#153527;--non:#ff9d95;--non-doux:#46201e;--alerte:#f3c069;--alerte-doux:#3d2e12;--ombre:0 8px 24px #0006}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--fond);color:var(--texte);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--carte);border-bottom:1px solid var(--trait);padding:12px 20px 0}
+.haut{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:18px;margin:0;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;margin:18px 0 6px;color:var(--doux)}
+.pastille{border-radius:99px;padding:3px 11px;font-weight:600;font-size:12.5px;background:var(--accent-doux);color:var(--accent)}
+.teste{background:var(--ok-doux);color:var(--ok)}.echec{background:var(--non-doux);color:var(--non)}.non_teste{background:var(--alerte-doux);color:var(--alerte)}
+.pousse{flex:1}
+#cherche{width:220px;padding:6px 12px;border:1px solid var(--trait);border-radius:8px;background:var(--fond)}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--doux);padding:8px 12px;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--texte);border-color:var(--accent);font-weight:600}
+main{flex:1;min-height:0;position:relative}
+.vue{position:absolute;inset:0;overflow:auto;padding:22px}
+.vue[hidden]{display:none}
+#schema{padding:0;overflow:hidden;cursor:grab;touch-action:none;background:radial-gradient(var(--point) 1px,transparent 1px) 0 0/22px 22px}
+#schema.tire{cursor:grabbing}
+#monde{position:absolute;transform-origin:0 0}
+#liens{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#liens path{fill:none;stroke-width:1.8}
+#liens g.attenue{opacity:.12}
+#liens g.vif path{stroke-width:3}
+.table{position:absolute;width:290px;background:var(--carte);border:1px solid var(--trait);border-radius:10px;box-shadow:var(--ombre);user-select:none}
+.table.attenue{opacity:.25}.table.choisie{outline:3px solid var(--c)}
+.titre{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:9px 9px 0 0;background:var(--c);color:#fff;padding:8px 12px;font-weight:650;text-align:left;cursor:grab}
+.titre small{margin-left:auto;font-weight:500;opacity:.92}
+.col{display:flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-top:1px solid var(--trait);font-size:12.5px}
+.col .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col .t{margin-left:auto;color:var(--doux);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.col.obl .n{font-weight:600}
+.b{font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 4px;background:var(--accent-doux);color:var(--accent)}
+.b.pk{background:var(--alerte-doux);color:var(--alerte)}.b.un{background:var(--ok-doux);color:var(--ok)}
+.pied{display:flex;gap:10px;padding:5px 10px;border-top:1px solid var(--trait);color:var(--doux);font-size:11px}
+.outils{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;z-index:3;flex-wrap:wrap}
+.legende{position:absolute;left:16px;top:14px;z-index:2;background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--doux);display:flex;gap:12px;flex-wrap:wrap;pointer-events:none}
+aside{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--carte);border-left:1px solid var(--trait);box-shadow:var(--ombre);padding:18px;overflow:auto;z-index:4}
+aside[hidden]{display:none}
+.fermer{float:right}
+.regle{border-left:3px solid var(--accent);background:var(--fond);border-radius:0 8px 8px 0;padding:7px 11px;margin:6px 0;overflow-wrap:anywhere}
+.regle small{color:var(--doux);display:block}
+textarea{width:100%;min-height:74px;border:1px solid var(--trait);border-radius:8px;background:var(--fond);padding:8px}
+.bloc{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:18px 20px;margin:0 auto 18px;max-width:1080px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px;border-top:1px solid var(--trait);vertical-align:top}th{color:var(--doux);font-size:12px;border:0}
+code,pre{font-family:var(--mono);font-size:12.5px}pre{margin:0;white-space:pre;tab-size:4}
+.mc{color:var(--accent);font-weight:600}.ch{color:var(--ok)}.cm{color:var(--doux);font-style:italic}
+ul{margin:6px 0;padding-left:20px}li{margin:4px 0}
+.oui::marker{content:"✓  ";color:var(--ok)}.nonp::marker{content:"✕  ";color:var(--non)}
+.vide{color:var(--doux)}
+@media print{body{height:auto;display:block}.vue{position:static}.outils,nav,#cherche,button.imp{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="haut">
+    <h1 id="nom"></h1><span class="pastille" id="moteur"></span><span class="pastille" id="verdict"></span>
+    <span class="vide" id="compte"></span><span class="pousse"></span>
+    <input id="cherche" type="search" placeholder="Table ou colonne" aria-label="Chercher une table ou une colonne">
+    <button id="theme" class="imp">Thème</button>
+  </div>
+  <nav role="tablist" id="onglets"></nav>
+</header>
+<main>
+  <section class="vue" id="schema">
+    <div class="legende"><span><span class="b pk">PK</span> clé primaire</span><span><span class="b">FK</span> clé étrangère</span><span><span class="b un">U</span> unique</span><span><b>gras</b> : obligatoire</span><span>pointillé : lien facultatif</span></div>
+    <div id="monde"><svg id="liens" width="1" height="1"></svg></div>
+    <div class="outils"><button id="moins" aria-label="Réduire">−</button><button id="plus" aria-label="Agrandir">+</button><button id="cadrer">Tout voir</button><button id="ranger">Ranger</button><button id="replier">Clés seulement</button></div>
+  </section>
+  <section class="vue" id="tables" hidden></section>
+  <section class="vue" id="regles" hidden></section>
+  <section class="vue" id="script" hidden></section>
+  <section class="vue" id="valider" hidden></section>
+  <aside id="fiche" hidden></aside>
+</main>
+<script>
+"use strict";
+const D = {"projet": "projet-essai", "moteur": "SQL Server", "repere": "80c67853", "verdict": "teste", "raison": null, "problemes": [], "cas_joues": 32, "tables": [{"nom": "client", "origine": "ENT-001", "note": "client", "association": false, "colonnes": [{"nom": "id", "type": "bigint", "vide": false, "defaut": "numéro automatique", "pk": true, "fk": null, "unique": true, "origine": null, "note": "Clé technique"}, {"nom": "numero_client", "type": "nvarchar(20)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": true, "origine": "ATT-001", "note": "numero_client"}, {"nom": "nom", "type": "nvarchar(150)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-002", "note": "nom"}, {"nom": "email", "type": "nvarchar(254)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-003", "note": "email"}, {"nom": "rue", "type": "nvarchar(200)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-004", "note": "rue"}, {"nom": "code_postal", "type": "nvarchar(20)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-005", "note": "code_postal"}, {"nom": "ville", "type": "nvarchar(100)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-006", "note": "ville"}, {"nom": "pays", "type": "nvarchar(60)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-007", "note": "pays"}, {"nom": "archive_le", "type": "datetime2(7)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-008", "note": "archive_le"}], "liens": [], "uniques": [{"nom": "uq_client_numero_client", "texte": "numero_client", "regles": ["ENT-001"]}], "checks": [], "index": [], "cycles": [], "verrous": []}, {"nom": "commande", "origine": "ENT-002", "note": "commande", "association": false, "colonnes": [{"nom": "id", "type": "bigint", "vide": false, "defaut": "numéro automatique", "pk": true, "fk": null, "unique": true, "origine": null, "note": "Clé technique"}, {"nom": "numero_commande", "type": "nvarchar(20)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": true, "origine": "ATT-010", "note": "numero_commande"}, {"nom": "date_commande", "type": "date", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-011", "note": "date_commande"}, {"nom": "statut", "type": "nvarchar(20)", "vide": false, "defaut": "brouillon", "pk": false, "fk": null, "unique": false, "origine": "ATT-012", "note": "statut"}, {"nom": "taux_remise", "type": "decimal(5,2)", "vide": false, "defaut": "0", "pk": false, "fk": null, "unique": false, "origine": "ATT-013", "note": "taux_remise"}, {"nom": "client_id", "type": "bigint", "vide": false, "defaut": null, "pk": false, "fk": "client", "unique": false, "origine": "REL-001", "note": "Association PASSER"}], "liens": [{"nom": "fk_commande_client_id", "colonnes": ["client_id"], "vers": "client", "cibles": ["id"], "cascade": false, "facultatif": false, "un": false}], "uniques": [{"nom": "uq_commande_numero_commande", "texte": "numero_commande", "regles": ["ENT-002"]}], "checks": [{"nom": "ck_commande_taux_remise", "texte": "taux_remise >= 0 et taux_remise \u003c= 20", "regles": ["RG-011", "Q-001"]}, {"nom": "ck_commande_statut", "texte": "statut parmi : brouillon, validée, annulée, expédiée", "regles": ["RG-005", "RG-006", "Q-010", "Q-011"]}], "index": [{"nom": "ix_commande_client_id", "texte": "client_id"}], "cycles": [{"nom": "tr_commande_statut", "colonne": "statut", "depart": ["brouillon"], "passages": [["brouillon", "validée"], ["brouillon", "annulée"], ["validée", "expédiée"], ["validée", "annulée"]], "interdits": ["annulée interdit si facture.statut vaut validée"], "regles": ["RG-005", "RG-006", "Q-010", "Q-011"]}], "verrous": [{"nom": "tr_commande_verrou_1", "texte": "figée quand commande.statut vaut validée ou expédiée ou annulée ; reste modifiable : statut", "regles": ["Q-019"]}]}, {"nom": "facture", "origine": "ENT-004", "note": "facture", "association": false, "colonnes": [{"nom": "id", "type": "bigint", "vide": false, "defaut": "numéro automatique", "pk": true, "fk": null, "unique": true, "origine": null, "note": "Clé technique"}, {"nom": "numero_facture", "type": "nvarchar(20)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": true, "origine": "ATT-030", "note": "numero_facture"}, {"nom": "date_facture", "type": "date", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-031", "note": "date_facture"}, {"nom": "statut", "type": "nvarchar(20)", "vide": false, "defaut": "brouillon", "pk": false, "fk": null, "unique": false, "origine": "ATT-032", "note": "statut"}, {"nom": "nom_client_fige", "type": "nvarchar(150)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-033", "note": "nom_client_fige"}, {"nom": "rue_figee", "type": "nvarchar(200)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-034", "note": "rue_figee"}, {"nom": "code_postal_fige", "type": "nvarchar(20)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-035", "note": "code_postal_fige"}, {"nom": "ville_figee", "type": "nvarchar(100)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-036", "note": "ville_figee"}, {"nom": "pays_fige", "type": "nvarchar(60)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-037", "note": "pays_fige"}, {"nom": "total_ht", "type": "decimal(14,2)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-038", "note": "total_ht"}, {"nom": "total_tva", "type": "decimal(14,2)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-039", "note": "total_tva"}, {"nom": "total_ttc", "type": "decimal(14,2)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-040", "note": "total_ttc"}, {"nom": "commande_id", "type": "bigint", "vide": false, "defaut": null, "pk": false, "fk": "commande", "unique": true, "origine": "REL-003", "note": "Association FACTURER"}], "liens": [{"nom": "fk_facture_commande_id", "colonnes": ["commande_id"], "vers": "commande", "cibles": ["id"], "cascade": false, "facultatif": false, "un": true}], "uniques": [{"nom": "uq_facture_commande_id", "texte": "commande_id", "regles": ["REL-003"]}, {"nom": "uq_facture_numero_facture", "texte": "numero_facture", "regles": ["Q-017"]}], "checks": [{"nom": "ck_facture_statut", "texte": "statut parmi : brouillon, validée", "regles": ["Q-017"]}], "index": [], "cycles": [], "verrous": [{"nom": "tr_facture_verrou_1", "texte": "figée quand facture.statut vaut validée", "regles": ["RG-010"]}]}, {"nom": "produit", "origine": "ENT-003", "note": "produit", "association": false, "colonnes": [{"nom": "id", "type": "bigint", "vide": false, "defaut": "numéro automatique", "pk": true, "fk": null, "unique": true, "origine": null, "note": "Clé technique"}, {"nom": "reference", "type": "nvarchar(30)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": true, "origine": "ATT-020", "note": "reference"}, {"nom": "libelle", "type": "nvarchar(200)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-021", "note": "libelle"}, {"nom": "prix_ht", "type": "decimal(12,2)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-022", "note": "prix_ht"}, {"nom": "taux_tva", "type": "decimal(5,2)", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-023", "note": "taux_tva"}, {"nom": "stock_physique", "type": "int", "vide": false, "defaut": "0", "pk": false, "fk": null, "unique": false, "origine": "ATT-024", "note": "stock_physique"}, {"nom": "stock_reserve", "type": "int", "vide": false, "defaut": "0", "pk": false, "fk": null, "unique": false, "origine": "ATT-025", "note": "stock_reserve"}], "liens": [], "uniques": [{"nom": "uq_produit_reference", "texte": "reference", "regles": ["ENT-003"]}], "checks": [{"nom": "ck_produit_stock_reserve", "texte": "stock_reserve >= 0", "regles": ["RG-007"]}, {"nom": "ck_produit_stock_reserve_stock_physique", "texte": "stock_reserve \u003c= stock_physique", "regles": ["RG-007"]}], "index": [], "cycles": [], "verrous": []}, {"nom": "contenir", "origine": "REL-002", "note": "Association CONTENIR", "association": true, "colonnes": [{"nom": "commande_id", "type": "bigint", "vide": false, "defaut": null, "pk": true, "fk": "commande", "unique": false, "origine": "REL-002", "note": "Association CONTENIR"}, {"nom": "produit_id", "type": "bigint", "vide": false, "defaut": null, "pk": true, "fk": "produit", "unique": false, "origine": "REL-002", "note": "Association CONTENIR"}, {"nom": "quantite", "type": "int", "vide": false, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-050", "note": "quantite"}, {"nom": "libelle_fige", "type": "nvarchar(200)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-051", "note": "libelle_fige"}, {"nom": "prix_ht_fige", "type": "decimal(12,2)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-052", "note": "prix_ht_fige"}, {"nom": "taux_tva_fige", "type": "decimal(5,2)", "vide": true, "defaut": null, "pk": false, "fk": null, "unique": false, "origine": "ATT-053", "note": "taux_tva_fige"}], "liens": [{"nom": "fk_contenir_commande_id", "colonnes": ["commande_id"], "vers": "commande", "cibles": ["id"], "cascade": true, "facultatif": false, "un": false}, {"nom": "fk_contenir_produit_id", "colonnes": ["produit_id"], "vers": "produit", "cibles": ["id"], "cascade": false, "facultatif": false, "un": false}], "uniques": [], "checks": [{"nom": "ck_contenir_quantite", "texte": "quantite > 0", "regles": ["RG-003"]}], "index": [{"nom": "ix_contenir_produit_id", "texte": "produit_id"}], "cycles": [], "verrous": [{"nom": "tr_contenir_verrou_1", "texte": "figée quand commande.statut vaut validée ou expédiée ou annulée", "regles": ["Q-019"]}]}], "script": "﻿-- SQL Server 2019 et plus, sur une base vide : sqlcmd -b -I -i \u003cce fichier>\n-- Options exigées par les index filtrés.\nSET ANSI_NULLS, ANSI_PADDING, ANSI_WARNINGS, ARITHABORT, CONCAT_NULL_YIELDS_NULL, QUOTED_IDENTIFIER ON;\nSET NUMERIC_ROUNDABORT OFF;\nSET NOCOUNT ON;\nGO\n\nCREATE TABLE [dbo].[client] (\n    [id] BIGINT IDENTITY(1,1) NOT NULL,\n    [numero_client] NVARCHAR(20) NOT NULL,\n    [nom] NVARCHAR(150) NOT NULL,\n    [email] NVARCHAR(254) NOT NULL,\n    [rue] NVARCHAR(200) NOT NULL,\n    [code_postal] NVARCHAR(20) NOT NULL,\n    [ville] NVARCHAR(100) NOT NULL,\n    [pays] NVARCHAR(60) NOT NULL,\n    [archive_le] DATETIME2(7) NULL,\n    CONSTRAINT [pk_client] PRIMARY KEY ([id]),\n    CONSTRAINT [uq_client_numero_client] UNIQUE ([numero_client])\n);\nGO\n\nCREATE TABLE [dbo].[commande] (\n    [id] BIGINT IDENTITY(1,1) NOT NULL,\n    [numero_commande] NVARCHAR(20) NOT NULL,\n    [date_commande] DATE NOT NULL,\n    [statut] NVARCHAR(20) NOT NULL CONSTRAINT [df_commande__statut] DEFAULT N'brouillon',\n    [taux_remise] DECIMAL(5,2) NOT NULL CONSTRAINT [df_commande__taux_remise] DEFAULT 0,\n    [client_id] BIGINT NOT NULL,\n    CONSTRAINT [pk_commande] PRIMARY KEY ([id]),\n    CONSTRAINT [uq_commande_numero_commande] UNIQUE ([numero_commande]),\n    CONSTRAINT [ck_commande_taux_remise] CHECK ([taux_remise] >= 0 AND [taux_remise] \u003c= 20),\n    CONSTRAINT [ck_commande_statut] CHECK ([statut] COLLATE Latin1_General_100_BIN2 IN (N'brouillon', N'validée', N'annulée', N'expédiée'))\n);\nGO\n\nCREATE TABLE [dbo].[facture] (\n    [id] BIGINT IDENTITY(1,1) NOT NULL,\n    [numero_facture] NVARCHAR(20) NULL,\n    [date_facture] DATE NULL,\n    [statut] NVARCHAR(20) NOT NULL CONSTRAINT [df_facture__statut] DEFAULT N'brouillon',\n    [nom_client_fige] NVARCHAR(150) NULL,\n    [rue_figee] NVARCHAR(200) NULL,\n    [code_postal_fige] NVARCHAR(20) NULL,\n    [ville_figee] NVARCHAR(100) NULL,\n    [pays_fige] NVARCHAR(60) NULL,\n    [total_ht] DECIMAL(14,2) NULL,\n    [total_tva] DECIMAL(14,2) NULL,\n    [total_ttc] DECIMAL(14,2) NULL,\n    [commande_id] BIGINT NOT NULL,\n    CONSTRAINT [pk_facture] PRIMARY KEY ([id]),\n    CONSTRAINT [uq_facture_commande_id] UNIQUE ([commande_id]),\n    CONSTRAINT [ck_facture_statut] CHECK ([statut] COLLATE Latin1_General_100_BIN2 IN (N'brouillon', N'validée'))\n);\nGO\n\nCREATE TABLE [dbo].[produit] (\n    [id] BIGINT IDENTITY(1,1) NOT NULL,\n    [reference] NVARCHAR(30) NOT NULL,\n    [libelle] NVARCHAR(200) NOT NULL,\n    [prix_ht] DECIMAL(12,2) NOT NULL,\n    [taux_tva] DECIMAL(5,2) NOT NULL,\n    [stock_physique] INT NOT NULL CONSTRAINT [df_produit__stock_physique] DEFAULT 0,\n    [stock_reserve] INT NOT NULL CONSTRAINT [df_produit__stock_reserve] DEFAULT 0,\n    CONSTRAINT [pk_produit] PRIMARY KEY ([id]),\n    CONSTRAINT [uq_produit_reference] UNIQUE ([reference]),\n    CONSTRAINT [ck_produit_stock_reserve] CHECK ([stock_reserve] >= 0),\n    CONSTRAINT [ck_produit_stock_reserve_stock_physique] CHECK ([stock_reserve] \u003c= [stock_physique])\n);\nGO\n\nCREATE TABLE [dbo].[contenir] (\n    [commande_id] BIGINT NOT NULL,\n    [produit_id] BIGINT NOT NULL,\n    [quantite] INT NOT NULL,\n    [libelle_fige] NVARCHAR(200) NULL,\n    [prix_ht_fige] DECIMAL(12,2) NULL,\n    [taux_tva_fige] DECIMAL(5,2) NULL,\n    CONSTRAINT [pk_contenir] PRIMARY KEY ([commande_id], [produit_id]),\n    CONSTRAINT [ck_contenir_quantite] CHECK ([quantite] > 0)\n);\nGO\n\nALTER TABLE [dbo].[commande] ADD CONSTRAINT [fk_commande_client_id]\n    FOREIGN KEY ([client_id]) REFERENCES [dbo].[client] ([id]) ON DELETE NO ACTION;\nALTER TABLE [dbo].[facture] ADD CONSTRAINT [fk_facture_commande_id]\n    FOREIGN KEY ([commande_id]) REFERENCES [dbo].[commande] ([id]) ON DELETE NO ACTION;\nALTER TABLE [dbo].[contenir] ADD CONSTRAINT [fk_contenir_commande_id]\n    FOREIGN KEY ([commande_id]) REFERENCES [dbo].[commande] ([id]) ON DELETE CASCADE;\nALTER TABLE [dbo].[contenir] ADD CONSTRAINT [fk_contenir_produit_id]\n    FOREIGN KEY ([produit_id]) REFERENCES [dbo].[produit] ([id]) ON DELETE NO ACTION;\nGO\n\nCREATE INDEX [ix_commande_client_id] ON [dbo].[commande] ([client_id]);\nCREATE UNIQUE INDEX [uq_facture_numero_facture] ON [dbo].[facture] ([numero_facture])\n    WHERE [numero_facture] IS NOT NULL;\nCREATE INDEX [ix_contenir_produit_id] ON [dbo].[contenir] ([produit_id]);\nGO\n\nEXEC sys.sp_addextendedproperty N'MS_Description', N'client', N'SCHEMA', N'dbo', N'TABLE', N'client';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Clé technique', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'numero_client', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'numero_client';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'nom', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'nom';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'email', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'email';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'rue', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'rue';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'code_postal', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'code_postal';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'ville', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'ville';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'pays', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'pays';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'archive_le', N'SCHEMA', N'dbo', N'TABLE', N'client', N'COLUMN', N'archive_le';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'commande', N'SCHEMA', N'dbo', N'TABLE', N'commande';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Clé technique', N'SCHEMA', N'dbo', N'TABLE', N'commande', N'COLUMN', N'id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'numero_commande', N'SCHEMA', N'dbo', N'TABLE', N'commande', N'COLUMN', N'numero_commande';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'date_commande', N'SCHEMA', N'dbo', N'TABLE', N'commande', N'COLUMN', N'date_commande';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'statut', N'SCHEMA', N'dbo', N'TABLE', N'commande', N'COLUMN', N'statut';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'taux_remise', N'SCHEMA', N'dbo', N'TABLE', N'commande', N'COLUMN', N'taux_remise';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Association PASSER', N'SCHEMA', N'dbo', N'TABLE', N'commande', N'COLUMN', N'client_id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'facture', N'SCHEMA', N'dbo', N'TABLE', N'facture';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Clé technique', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'numero_facture', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'numero_facture';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'date_facture', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'date_facture';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'statut', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'statut';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'nom_client_fige', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'nom_client_fige';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'rue_figee', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'rue_figee';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'code_postal_fige', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'code_postal_fige';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'ville_figee', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'ville_figee';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'pays_fige', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'pays_fige';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'total_ht', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'total_ht';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'total_tva', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'total_tva';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'total_ttc', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'total_ttc';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Association FACTURER', N'SCHEMA', N'dbo', N'TABLE', N'facture', N'COLUMN', N'commande_id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'produit', N'SCHEMA', N'dbo', N'TABLE', N'produit';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Clé technique', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'reference', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'reference';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'libelle', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'libelle';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'prix_ht', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'prix_ht';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'taux_tva', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'taux_tva';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'stock_physique', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'stock_physique';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'stock_reserve', N'SCHEMA', N'dbo', N'TABLE', N'produit', N'COLUMN', N'stock_reserve';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Association CONTENIR', N'SCHEMA', N'dbo', N'TABLE', N'contenir';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Association CONTENIR', N'SCHEMA', N'dbo', N'TABLE', N'contenir', N'COLUMN', N'commande_id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'Association CONTENIR', N'SCHEMA', N'dbo', N'TABLE', N'contenir', N'COLUMN', N'produit_id';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'quantite', N'SCHEMA', N'dbo', N'TABLE', N'contenir', N'COLUMN', N'quantite';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'libelle_fige', N'SCHEMA', N'dbo', N'TABLE', N'contenir', N'COLUMN', N'libelle_fige';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'prix_ht_fige', N'SCHEMA', N'dbo', N'TABLE', N'contenir', N'COLUMN', N'prix_ht_fige';\nEXEC sys.sp_addextendedproperty N'MS_Description', N'taux_tva_fige', N'SCHEMA', N'dbo', N'TABLE', N'contenir', N'COLUMN', N'taux_tva_fige';\nGO\n\nCREATE TRIGGER [dbo].[tr_commande_statut] ON [dbo].[commande]\nAFTER INSERT, UPDATE AS\nBEGIN\n    SET NOCOUNT ON;\n    IF NOT EXISTS (SELECT 1 FROM deleted) AND EXISTS (\n        SELECT 1 FROM inserted AS i\n        WHERE i.[statut] COLLATE Latin1_General_100_BIN2 IS NULL OR NOT i.[statut] COLLATE Latin1_General_100_BIN2 IN (N'brouillon'))\n        THROW 50001, N'commande : statut initial non permis (RG-005, RG-006, Q-010, Q-011)', 1;\n    IF EXISTS (\n        SELECT 1 FROM inserted AS i JOIN deleted AS d ON d.[id] = i.[id]\n        WHERE EXISTS (SELECT i.[statut] COLLATE Latin1_General_100_BIN2 EXCEPT SELECT d.[statut] COLLATE Latin1_General_100_BIN2) AND NOT EXISTS (SELECT 1 WHERE (d.[statut] COLLATE Latin1_General_100_BIN2 = N'brouillon' AND i.[statut] COLLATE Latin1_General_100_BIN2 = N'validée') OR (d.[statut] COLLATE Latin1_General_100_BIN2 = N'brouillon' AND i.[statut] COLLATE Latin1_General_100_BIN2 = N'annulée') OR (d.[statut] COLLATE Latin1_General_100_BIN2 = N'validée' AND i.[statut] COLLATE Latin1_General_100_BIN2 = N'expédiée') OR (d.[statut] COLLATE Latin1_General_100_BIN2 = N'validée' AND i.[statut] COLLATE Latin1_General_100_BIN2 = N'annulée')))\n        THROW 50001, N'commande : passage de statut non permis (RG-005, RG-006, Q-010, Q-011)', 1;\n    IF EXISTS (\n        SELECT 1 FROM inserted AS i JOIN deleted AS d ON d.[id] = i.[id]\n        WHERE EXISTS (SELECT i.[statut] COLLATE Latin1_General_100_BIN2 EXCEPT SELECT d.[statut] COLLATE Latin1_General_100_BIN2) AND i.[statut] COLLATE Latin1_General_100_BIN2 = N'annulée' AND EXISTS (SELECT 1 FROM [dbo].[facture] AS l WITH (READCOMMITTEDLOCK)\n            WHERE l.[commande_id] = i.[id] AND l.[statut] COLLATE Latin1_General_100_BIN2 IN (N'validée')))\n        THROW 50001, N'commande : passage de statut à « annulée » interdit par facture (RG-005, RG-006, Q-010, Q-011)', 1;\nEND;\nGO\n\nCREATE TRIGGER [dbo].[tr_commande_verrou_1] ON [dbo].[commande]\nAFTER UPDATE, DELETE AS\nBEGIN\n    SET NOCOUNT ON;\n    IF EXISTS (\n        SELECT x.[id], x.[numero_commande] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[numero_commande]), x.[date_commande], x.[taux_remise], x.[client_id]\n        FROM deleted AS x\n        WHERE x.[statut] COLLATE Latin1_General_100_BIN2 IN (N'validée', N'expédiée', N'annulée')\n        EXCEPT\n        SELECT x.[id], x.[numero_commande] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[numero_commande]), x.[date_commande], x.[taux_remise], x.[client_id]\n        FROM inserted AS x)\n        THROW 50001, N'commande : ligne verrouillée par statut (Q-019)', 1;\nEND;\nGO\n\nCREATE TRIGGER [dbo].[tr_facture_verrou_1] ON [dbo].[facture]\nAFTER UPDATE, DELETE AS\nBEGIN\n    SET NOCOUNT ON;\n    IF EXISTS (\n        SELECT x.[id], x.[numero_facture] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[numero_facture]), x.[date_facture], x.[statut] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[statut]), x.[nom_client_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[nom_client_fige]), x.[rue_figee] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[rue_figee]), x.[code_postal_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[code_postal_fige]), x.[ville_figee] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[ville_figee]), x.[pays_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[pays_fige]), x.[total_ht], x.[total_tva], x.[total_ttc], x.[commande_id]\n        FROM deleted AS x\n        WHERE x.[statut] COLLATE Latin1_General_100_BIN2 IN (N'validée')\n        EXCEPT\n        SELECT x.[id], x.[numero_facture] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[numero_facture]), x.[date_facture], x.[statut] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[statut]), x.[nom_client_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[nom_client_fige]), x.[rue_figee] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[rue_figee]), x.[code_postal_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[code_postal_fige]), x.[ville_figee] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[ville_figee]), x.[pays_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[pays_fige]), x.[total_ht], x.[total_tva], x.[total_ttc], x.[commande_id]\n        FROM inserted AS x)\n        THROW 50001, N'facture : ligne verrouillée par statut (RG-010)', 1;\nEND;\nGO\n\nCREATE TRIGGER [dbo].[tr_contenir_verrou_1] ON [dbo].[contenir]\nAFTER INSERT, UPDATE, DELETE AS\nBEGIN\n    SET NOCOUNT ON;\n    IF EXISTS (\n        SELECT x.[commande_id], x.[produit_id], x.[quantite], x.[libelle_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[libelle_fige]), x.[prix_ht_fige], x.[taux_tva_fige]\n        FROM deleted AS x\n        WHERE EXISTS (SELECT 1 FROM [dbo].[commande] AS l WITH (READCOMMITTEDLOCK)\n            WHERE l.[id] = x.[commande_id] AND l.[statut] COLLATE Latin1_General_100_BIN2 IN (N'validée', N'expédiée', N'annulée'))\n        EXCEPT\n        SELECT x.[commande_id], x.[produit_id], x.[quantite], x.[libelle_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[libelle_fige]), x.[prix_ht_fige], x.[taux_tva_fige]\n        FROM inserted AS x) OR EXISTS (\n        SELECT x.[commande_id], x.[produit_id], x.[quantite], x.[libelle_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[libelle_fige]), x.[prix_ht_fige], x.[taux_tva_fige]\n        FROM inserted AS x\n        WHERE EXISTS (SELECT 1 FROM [dbo].[commande] AS l WITH (READCOMMITTEDLOCK)\n            WHERE l.[id] = x.[commande_id] AND l.[statut] COLLATE Latin1_General_100_BIN2 IN (N'validée', N'expédiée', N'annulée'))\n        EXCEPT\n        SELECT x.[commande_id], x.[produit_id], x.[quantite], x.[libelle_fige] COLLATE Latin1_General_100_BIN2, DATALENGTH(x.[libelle_fige]), x.[prix_ht_fige], x.[taux_tva_fige]\n        FROM deleted AS x)\n        THROW 50001, N'contenir : ligne verrouillée par statut de commande (Q-019)', 1;\nEND;\nGO\n", "cas": [{"phrase": "Deux clients avec le même numéro : refusé", "ok": false}, {"phrase": "Un client sans email : refusé", "ok": false}, {"phrase": "Deux clients avec le même email : accepté", "ok": true}, {"phrase": "Une commande sans client : refusé", "ok": false}, {"phrase": "Une quantité nulle : refusé", "ok": false}, {"phrase": "Le même produit deux fois dans une commande : refusé", "ok": false}, {"phrase": "Un brouillon vide : accepté", "ok": true}, {"phrase": "Deux produits avec la même référence : refusé", "ok": false}, {"phrase": "Un statut inconnu : refusé", "ok": false}, {"phrase": "Une commande créée directement validée : refusé", "ok": false}, {"phrase": "Valider puis expédier : accepté", "ok": true}, {"phrase": "Expédier un brouillon : refusé", "ok": false}, {"phrase": "Annuler une commande expédiée : refusé", "ok": false}, {"phrase": "Annuler une commande validée : accepté", "ok": true}, {"phrase": "Annuler une commande dont la facture est validée : refusé", "ok": false}, {"phrase": "Un stock négatif : refusé", "ok": false}, {"phrase": "Réserver plus que le stock : refusé", "ok": false}, {"phrase": "Réserver tout le stock : accepté", "ok": true}, {"phrase": "Deux factures pour une commande : refusé", "ok": false}, {"phrase": "Deux factures en brouillon sans numéro : accepté", "ok": true}, {"phrase": "Supprimer une facture en brouillon : accepté", "ok": true}, {"phrase": "Modifier une facture validée : refusé", "ok": false}, {"phrase": "Supprimer une facture validée : refusé", "ok": false}, {"phrase": "Une remise de 20 % : accepté", "ok": true}, {"phrase": "Une remise de 30 % : refusé", "ok": false}, {"phrase": "Changer la remise d'une commande validée : refusé", "ok": false}, {"phrase": "Ajouter une ligne à une commande validée : refusé", "ok": false}, {"phrase": "Modifier une ligne d'une commande validée : refusé", "ok": false}, {"phrase": "Supprimer un client qui a des commandes : refusé", "ok": false}, {"phrase": "Supprimer un client sans commande : accepté", "ok": true}, {"phrase": "Archiver un client qui a des commandes : accepté", "ok": true}, {"phrase": "Changer le prix d'un produit déjà commandé : accepté", "ok": true}], "avertissements": ["FACTURER : association 1-1, clé étrangère placée dans facture"], "hors_base": ["CONTENIR : le minimum de 1 côté commande n'est pas garanti par la base, à contrôler dans l'application", "RG-003 Une commande contient au moins une ligne. Une ligne porte sur un produit et une quantité. : « au moins une ligne » est contrôlé à la validation de la commande (D16)", "RG-008 La validation d'une commande réserve le stock. : réservation, libération et sortie du stock dans la même transaction que le changement de statut (D8, D9, D18)", "RG-009 Une commande validée donne lieu à une facture. : création de la facture en brouillon à la validation, suppression si la commande est annulée avant (D17)", "RG-012 Un client supprimé disparaît de la base. : archivage si le client a des commandes, puis refus de nouvelles commandes (D3, D20)"], "choix": [], "changements": [], "commande": "python .sddm/moteur/approuver.py projet-essai"};
+const $ = s => document.querySelector(s);
+// Tout texte du projet passe par textContent : jamais interprété comme du HTML.
+function el(t, props, ...enfants) {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(props || {})) k === "class" ? e.className = v : k.startsWith("on") ? e[k] = v : e.setAttribute(k, v);
+  e.append(...enfants.flat().filter(x => x !== null && x !== undefined && x !== false));
+  return e;
+}
+const garde = {
+  cle: k => `sddm:${D.projet}:${k}`,
+  lire(k, d) { try { return JSON.parse(localStorage.getItem(this.cle(k))) ?? d } catch { return d } },
+  ecrire(k, v) { try { localStorage.setItem(this.cle(k), JSON.stringify(v)) } catch { } }
+};
+const COULEURS = ["#3457d5", "#0b7d74", "#a8461b", "#7a3fc0", "#a82c62", "#2b6f3f", "#1f6b94", "#7d5a00"];
+const T = new Map(D.tables.map((t, i) => [t.nom, { ...t, couleur: COULEURS[i % COULEURS.length] }]));
+const LIENS = D.tables.flatMap(t => t.liens.map(l => ({ ...l, de: t.nom })));
+let pos = garde.lire("positions", {}), notes = garde.lire("notes", {}), vue = { x: 40, y: 70, k: 1 }, replie = false, choisie = null;
+
+// --- en-tête et onglets
+document.title = `Schéma physique : ${D.projet}`;
+$("#nom").textContent = D.projet; $("#moteur").textContent = D.moteur;
+const VERDICT = { teste: `Testé : ${D.cas_joues} cas conformes`, non_teste: "Non testé", echec: "En échec : ne pas utiliser" };
+$("#verdict").textContent = VERDICT[D.verdict]; $("#verdict").classList.add(D.verdict);
+$("#compte").textContent = `${D.tables.length} tables, ${D.tables.reduce((n, t) => n + t.colonnes.length, 0)} colonnes, ${LIENS.length} liens`;
+const ONGLETS = [["schema", "Schéma"], ["tables", "Tables"], ["regles", "Règles et cas"], ["script", "Script SQL"], ["valider", "À vérifier et valider"]];
+function ouvrir(id) {
+  for (const [k] of ONGLETS) { $("#" + k).hidden = k !== id; $("#o-" + k).setAttribute("aria-selected", k === id) }
+  if (id !== "schema") fermer();
+  if (id === "valider") pageValider();
+}
+for (const [k, n] of ONGLETS) $("#onglets").append(el("button", { id: "o-" + k, role: "tab", "aria-controls": k, onclick: () => ouvrir(k) }, n));
+
+// --- schéma
+const cartes = new Map(), H = 27, TITRE = 38, L = 290;
+const visibles = t => replie ? t.colonnes.filter(c => c.pk || c.fk) : t.colonnes;
+function badges(c) {
+  return [c.pk && el("span", { class: "b pk", title: "Clé primaire" }, "PK"), c.fk && el("span", { class: "b", title: `Clé étrangère vers ${c.fk}` }, "FK"),
+    c.unique && !c.pk && el("span", { class: "b un", title: "Unique" }, "U")];
+}
+function dessinerCartes() {
+  for (const c of cartes.values()) c.remove();
+  cartes.clear();
+  for (const t of T.values()) {
+    const regles = t.checks.length + t.cycles.length + t.verrous.length;
+    const titre = el("button", { class: "titre", title: "Cliquer pour le détail, glisser pour déplacer" }, t.nom, t.association && el("small", {}, "association"));
+    const carte = el("div", { class: "table", style: `--c:${t.couleur}` }, titre,
+      visibles(t).map(c => el("div", { class: "col" + (c.vide ? "" : " obl"), title: c.note || c.nom }, badges(c), el("span", { class: "n" }, c.nom), el("span", { class: "t" }, c.type))),
+      el("div", { class: "pied" }, `${regles} règle${regles > 1 ? "s" : ""}`, el("span", {}, `${t.index.length} index`), notes[t.nom] && el("b", {}, "correction demandée")));
+    glisser(titre, t.nom);
+    cartes.set(t.nom, carte); $("#monde").append(carte);
+  }
+  placer(); surligner();
+}
+function hauteur(t) { return TITRE + visibles(t).length * H + 28 }
+function ranger() {
+  // Une colonne par niveau : une table se place à droite de celles qu'elle référence.
+  const niveau = new Map();
+  const n = (nom, vus) => {
+    if (niveau.has(nom)) return niveau.get(nom);
+    if (vus.has(nom)) return 0;
+    const v = Math.max(0, ...T.get(nom).liens.filter(l => l.vers !== nom && !vus.has(l.vers)).map(l => n(l.vers, new Set([...vus, nom])) + 1));
+    niveau.set(nom, v); return v;
+  };
+  for (const nom of T.keys()) n(nom, new Set());
+  // Une table de départ se rapproche de celles qui la référencent, pour raccourcir les traits.
+  for (const [nom, t] of T) {
+    const suite = LIENS.filter(l => l.vers === nom && l.de !== nom).map(l => niveau.get(l.de));
+    if (!t.liens.length && suite.length && Math.min(...suite) > 1) niveau.set(nom, Math.min(...suite) - 1);
+  }
+  const colonnes = [];
+  for (const nom of T.keys()) (colonnes[niveau.get(nom)] ??= []).push(nom);
+  const rang = new Map();
+  colonnes.forEach((c, i) => {
+    const moyenne = nom => { const r = T.get(nom).liens.map(l => rang.get(l.vers)).filter(x => x !== undefined); return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 0 };
+    if (i) c.sort((a, b) => moyenne(a) - moyenne(b));
+    let y = 0;
+    for (const nom of c) { pos[nom] = { x: i * (L + 130), y }; y += hauteur(T.get(nom)) + 44; rang.set(nom, y) }
+    const total = y;
+    c.forEach(nom => pos[nom].y -= total / 2);
+  });
+}
+function placer() { for (const [n, c] of cartes) { c.style.left = pos[n].x + "px"; c.style.top = pos[n].y + "px" } tracer() }
+const NS = "http://www.w3.org/2000/svg";
+function ancre(nom, colonne) {
+  const i = visibles(T.get(nom)).findIndex(c => c.nom === colonne);
+  return pos[nom].y + TITRE + (Math.max(i, 0) + .5) * H;
+}
+function tracer() {
+  const g0 = $("#liens"); g0.replaceChildren();
+  for (const l of LIENS) {
+    const a = pos[l.de], b = pos[l.vers], y1 = ancre(l.de, l.colonnes[0]), y2 = ancre(l.vers, l.cibles[0]);
+    let s1, s2;   // côté de sortie : -1 à gauche, 1 à droite
+    if (l.de === l.vers) s1 = s2 = 1;
+    else if (a.x > b.x + L) [s1, s2] = [-1, 1];
+    else if (b.x > a.x + L) [s1, s2] = [1, -1];
+    else s1 = s2 = 1;
+    const x1 = a.x + (s1 > 0 ? L : 0), x2 = b.x + (s2 > 0 ? L : 0), d = Math.max(46, Math.abs(x2 - x1) / 2);
+    const g = document.createElementNS(NS, "g"); g.dataset.de = l.de; g.dataset.vers = l.vers;
+    const trait = (chemin, pointille) => {
+      const p = document.createElementNS(NS, "path"); p.setAttribute("d", chemin); p.setAttribute("stroke", T.get(l.vers).couleur);
+      if (pointille) p.setAttribute("stroke-dasharray", "6 5"); g.append(p);
+    };
+    trait(`M${x1 + s1 * 14} ${y1} C${x1 + s1 * d} ${y1} ${x2 + s2 * d} ${y2} ${x2 + s2 * 14} ${y2}`, l.facultatif);
+    // Côté de la clé étrangère : fourche si plusieurs, barre si une seule.
+    trait(l.un ? `M${x1} ${y1}h${s1 * 14}M${x1 + s1 * 9} ${y1 - 6}v12` : `M${x1} ${y1}h${s1 * 14}M${x1} ${y1 - 7}L${x1 + s1 * 13} ${y1}L${x1} ${y1 + 7}`);
+    // Côté référencé : une barre, et un rond si le lien est facultatif.
+    trait(l.facultatif ? `M${x2} ${y2}h${s2 * 4}a4.5 4.5 0 1 ${s2 > 0 ? 1 : 0} ${s2 * 9} 0a4.5 4.5 0 1 ${s2 > 0 ? 1 : 0} ${s2 * -9} 0` : `M${x2} ${y2}h${s2 * 14}M${x2 + s2 * 9} ${y2 - 6}v12`);
+    g0.append(g);
+  }
+}
+function cadre() { $("#monde").style.transform = `translate(${vue.x}px,${vue.y}px) scale(${vue.k})` }
+function toutVoir() {
+  const z = $("#schema").getBoundingClientRect(), P = [...T.values()].map(t => ({ ...pos[t.nom], h: hauteur(t) }));
+  const x0 = Math.min(...P.map(p => p.x)), y0 = Math.min(...P.map(p => p.y)), x1 = Math.max(...P.map(p => p.x + L)), y1 = Math.max(...P.map(p => p.y + p.h));
+  vue.k = Math.max(.15, Math.min(1.15, (z.width - 80) / (x1 - x0), (z.height - 140) / (y1 - y0)));
+  vue.x = (z.width - (x1 - x0) * vue.k) / 2 - x0 * vue.k; vue.y = 66 + (z.height - 140 - (y1 - y0) * vue.k) / 2 - y0 * vue.k; cadre();
+}
+function zoom(f, cx, cy) {
+  const z = $("#schema").getBoundingClientRect(); cx ??= z.width / 2; cy ??= z.height / 2;
+  const k = Math.max(.15, Math.min(2.5, vue.k * f)); vue.x = cx - (cx - vue.x) * k / vue.k; vue.y = cy - (cy - vue.y) * k / vue.k; vue.k = k; cadre();
+}
+function glisser(poignee, nom) {
+  poignee.onpointerdown = e => {
+    e.stopPropagation(); poignee.setPointerCapture(e.pointerId);
+    const x = e.clientX, y = e.clientY, p = { ...pos[nom] }; let bouge = false;
+    poignee.onpointermove = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 4) bouge = true; if (bouge) { pos[nom] = { x: p.x + (m.clientX - x) / vue.k, y: p.y + (m.clientY - y) / vue.k }; placer() } };
+    poignee.onpointerup = poignee.onpointercancel = () => { poignee.onpointermove = poignee.onpointerup = null; poignee.dataset.bouge = bouge ? "1" : ""; if (bouge) garde.ecrire("positions", pos) };
+  };
+  poignee.onclick = () => { if (!poignee.dataset.bouge) detail(nom); poignee.dataset.bouge = "" };
+}
+$("#schema").onpointerdown = e => {
+  if (e.target.closest("button,.table")) return;
+  const s = $("#schema"), x = e.clientX - vue.x, y = e.clientY - vue.y; s.setPointerCapture(e.pointerId); s.classList.add("tire");
+  s.onpointermove = m => { vue.x = m.clientX - x; vue.y = m.clientY - y; cadre() };
+  s.onpointerup = s.onpointercancel = () => { s.onpointermove = null; s.classList.remove("tire") };
+};
+$("#schema").addEventListener("wheel", e => { e.preventDefault(); const z = $("#schema").getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - z.left, e.clientY - z.top) }, { passive: false });
+$("#plus").onclick = () => zoom(1.2); $("#moins").onclick = () => zoom(1 / 1.2); $("#cadrer").onclick = toutVoir;
+$("#ranger").onclick = () => { ranger(); garde.ecrire("positions", pos); placer(); toutVoir() };
+$("#replier").onclick = e => { replie = !replie; e.target.textContent = replie ? "Toutes les colonnes" : "Clés seulement"; ranger(); dessinerCartes(); toutVoir() };
+function surligner() {
+  const q = $("#cherche").value.trim().toLowerCase();
+  const voisines = choisie && new Set([choisie, ...LIENS.filter(l => l.de === choisie || l.vers === choisie).flatMap(l => [l.de, l.vers])]);
+  for (const [n, c] of cartes) {
+    const trouve = !q || n.toLowerCase().includes(q) || T.get(n).colonnes.some(x => x.nom.toLowerCase().includes(q));
+    c.classList.toggle("attenue", !trouve || !q && voisines && !voisines.has(n)); c.classList.toggle("choisie", n === choisie);
+  }
+  for (const g of $("#liens").children) { const lie = g.dataset.de === choisie || g.dataset.vers === choisie; g.classList.toggle("attenue", !!choisie && !lie); g.classList.toggle("vif", !!choisie && lie) }
+}
+$("#cherche").oninput = () => { surligner(); pageTables() };
+
+// --- fiche d'une table
+const source = r => r && r.length ? el("small", {}, r.join(", ")) : null;
+function reglesDe(t) {
+  return [...t.checks.map(c => el("div", { class: "regle" }, c.texte, source(c.regles))),
+    ...t.cycles.map(c => el("div", { class: "regle" }, `${c.colonne} commence à : ${c.depart.join(" ou ")}`, el("ul", {}, c.passages.map(p => el("li", {}, `${p[0]} → ${p[1]}`)), c.interdits.map(i => el("li", { class: "nonp" }, i))), source(c.regles))),
+    ...t.verrous.map(v => el("div", { class: "regle" }, `Ligne ${v.texte}`, source(v.regles))),
+    ...t.uniques.map(u => el("div", { class: "regle" }, `Unique : ${u.texte}`, source(u.regles)))];
+}
+function tableau(t) {
+  return el("table", {}, el("tr", {}, ["Colonne", "Type", "Obligatoire", "Par défaut", "Source"].map(x => el("th", {}, x))),
+    t.colonnes.map(c => el("tr", {}, el("td", {}, badges(c), " ", el("b", {}, c.nom), c.note && c.note !== c.nom && el("div", { class: "vide" }, c.note)), el("td", {}, el("code", {}, c.type)), el("td", {}, c.vide ? "non" : "oui"), el("td", {}, c.defaut ?? "aucune"), el("td", {}, c.origine || "technique"))));
+}
+function detail(nom) {
+  const t = T.get(nom), f = $("#fiche"); choisie = nom; surligner();
+  const zone = el("textarea", { id: "note", placeholder: "Exemple : ajouter une date de livraison, email doit être unique" }); zone.value = notes[nom] || "";
+  zone.oninput = () => { zone.value.trim() ? notes[nom] = zone.value.trim() : delete notes[nom]; garde.ecrire("notes", notes) };
+  zone.onchange = dessinerCartes;
+  const phrases = LIENS.filter(l => l.de === nom || l.vers === nom).map(l => el("li", {},
+    `${l.de}.${l.colonnes.join(", ")} vers ${l.vers} : ${l.facultatif ? "facultatif" : "obligatoire"}. Supprimer ${l.vers} ${l.cascade ? `supprime aussi les lignes de ${l.de}` : `est refusé s'il reste des lignes dans ${l.de}`}.`));
+  f.replaceChildren(...[el("button", { class: "fermer", onclick: fermer }, "Fermer"), el("h2", {}, nom), el("div", { class: "vide" }, t.note),
+    el("h3", {}, "Colonnes"), el("ul", {}, t.colonnes.map(c => el("li", {}, el("b", {}, c.nom), " ", el("code", {}, c.type), c.vide ? ", facultatif" : ", obligatoire", c.defaut ? `, par défaut : ${c.defaut}` : ""))),
+    el("h3", {}, "Liens"), phrases.length ? el("ul", {}, phrases) : el("p", { class: "vide" }, "Aucun lien."),
+    el("h3", {}, "Règles garanties par la base"), reglesDe(t).length ? reglesDe(t) : el("p", { class: "vide" }, "Aucune."),
+    el("h3", {}, "Index"), t.index.length ? el("ul", {}, t.index.map(i => el("li", {}, i.texte))) : el("p", { class: "vide" }, "Aucun en plus des clés."),
+    el("h3", {}, el("label", { for: "note" }, "Demander une correction")), zone].flat());
+  f.hidden = false;
+}
+function fermer() { $("#fiche").hidden = true; choisie = null; surligner() }
+addEventListener("keydown", e => { if (e.key === "Escape") fermer() });
+
+// --- autres onglets
+function pageTables() {
+  const q = $("#cherche").value.trim().toLowerCase();
+  const l = [...T.values()].filter(t => !q || t.nom.toLowerCase().includes(q) || t.colonnes.some(c => c.nom.toLowerCase().includes(q)));
+  $("#tables").replaceChildren(...(l.length ? l.map(t => el("div", { class: "bloc" }, el("h2", {}, t.nom), el("p", { class: "vide" }, t.note), tableau(t))) : [el("p", { class: "vide" }, "Aucune table ne correspond à cette recherche.")]));
+}
+const liste = (l, vide, classe) => l.length ? el("ul", {}, l.map(x => el("li", classe ? { class: classe } : {}, x))) : el("p", { class: "vide" }, vide);
+$("#regles").append(
+  el("div", { class: "bloc" }, el("h2", {}, "La base acceptera"), liste(D.cas.filter(c => c.ok).map(c => c.phrase), "Aucun cas.", "oui")),
+  el("div", { class: "bloc" }, el("h2", {}, "La base refusera"), liste(D.cas.filter(c => !c.ok).map(c => c.phrase), "Aucun cas.", "nonp")),
+  ...[...T.values()].filter(t => reglesDe(t).length).map(t => el("div", { class: "bloc" }, el("h2", {}, t.nom), reglesDe(t))));
+function sql(texte) {
+  const p = el("pre"), re = /(--[^\n]*|\/\*[\s\S]*?\*\/)|(N?'(?:[^']|'')*')|\b(CREATE|TABLE|ALTER|ADD|CONSTRAINT|PRIMARY|FOREIGN|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|DEFAULT|INDEX|ON|DELETE|UPDATE|INSERT|CASCADE|TRIGGER|FUNCTION|BEGIN|END|IF|EXISTS|SELECT|FROM|WHERE|AND|OR|IN|AS|IS|RETURN|RETURNS|THEN|FOR|EACH|ROW|BEFORE|AFTER|IDENTITY|GENERATED|ALWAYS|COMMENT|SET|JOIN|THROW|RAISE|SIGNAL|GO)\b/g;
+  let i = 0;
+  for (const m of texte.matchAll(re)) { p.append(texte.slice(i, m.index), el("span", { class: m[1] ? "cm" : m[2] ? "ch" : "mc" }, m[0])); i = m.index + m[0].length }
+  p.append(texte.slice(i)); return p;
+}
+async function copier(b, texte) {
+  try { await navigator.clipboard.writeText(texte) } catch { const z = el("textarea"); z.value = texte; document.body.append(z); z.select(); document.execCommand("copy"); z.remove() }
+  const n = b.textContent; b.textContent = "Copié"; setTimeout(() => b.textContent = n, 1400);
+}
+$("#script").append(D.script ? el("div", { class: "bloc", style: "max-width:none" }, el("p", {}, el("button", { onclick: e => copier(e.target, D.script) }, "Copier le script")), sql(D.script)) : el("div", { class: "bloc" }, `Aucun script : ${D.raison || "voir l'onglet À vérifier"}.`));
+function pageValider() {
+  const n = Object.entries(notes).filter(([t]) => T.has(t));
+  const texte = `Corrections demandées sur le schéma physique du projet ${D.projet} (repère ${D.repere}) :\n` + n.map(([t, x]) => `- ${t} (${T.get(t).origine}) : ${x}`).join("\n");
+  const bloc = (titre, ...c) => el("div", { class: "bloc" }, el("h2", {}, titre), ...c);
+  $("#valider").replaceChildren(
+    bloc("Résultat de l'essai", el("p", {}, D.verdict === "teste" ? `Le script a été exécuté sur une base ${D.moteur} jetable. La structure est conforme et les ${D.cas_joues} cas donnent le résultat prévu.` : D.verdict === "non_teste" ? `Ce script n'a jamais été exécuté : ${D.raison}.` : "Le script ne doit pas être utilisé."), D.problemes.length ? liste(D.problemes, "", "nonp") : ""),
+    D.changements.length ? bloc("Changé depuis votre dernière validation", liste(D.changements, "")) : "",
+    bloc("Ce que la base ne garantit pas", el("p", { class: "vide" }, "À traiter dans l'application."), liste(D.hors_base, "Rien.")),
+    bloc("Choix faits sans vous interroger", liste(D.choix, "Aucun.")), bloc("Avertissements", liste(D.avertissements, "Aucun.")),
+    bloc("Vos corrections", n.length ? el("ul", {}, n.map(([t, x]) => el("li", {}, el("b", {}, t), ` : ${x}`))) : el("p", { class: "vide" }, "Aucune. Pour en demander une, cliquez sur une table du schéma."),
+      n.length ? el("p", {}, el("button", { onclick: e => copier(e.target, texte) }, "Copier les corrections"), " puis collez-les dans la conversation avec l'agent.") : ""),
+    D.verdict === "echec" ? "" : bloc("Valider", n.length ? el("p", {}, "Vous avez des corrections en attente : transmettez-les avant de valider.") : el("p", {}, "Si le schéma vous convient, lancez cette commande dans votre terminal :"),
+      el("p", {}, el("code", {}, D.commande), " ", el("button", { onclick: e => copier(e.target, D.commande) }, "Copier")), el("p", { class: "vide" }, `Repère de ce schéma : ${D.repere}. Le terminal doit afficher le même.`)));
+}
+const theme = v => { document.documentElement.dataset.theme = v; garde.ecrire("theme", v) };
+$("#theme").onclick = () => theme(document.documentElement.dataset.theme === "sombre" ? "clair" : "sombre");
+theme(garde.lire("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "sombre" : "clair"));
+if (![...T.keys()].every(n => pos[n])) { pos = {}; ranger() }
+dessinerCartes(); pageTables(); ouvrir(ONGLETS.some(o => "#" + o[0] === location.hash) ? location.hash.slice(1) : "schema"); toutVoir();
+addEventListener("resize", toutVoir);
+</script>
+</body>
+</html>

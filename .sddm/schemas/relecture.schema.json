@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relecture isolée",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "remarques"
+  ],
+  "properties": {
+    "remarques": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nature",
+          "element",
+          "constat",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^REM-[0-9]{3,}$"
+          },
+          "nature": {
+            "enum": [
+              "oubli",
+              "invention",
+              "supposition",
+              "contradiction",
+              "synonyme",
+              "homonyme"
+            ]
+          },
+          "element": {
+            "type": "string",
+            "minLength": 1
+          },
+          "constat": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suite": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "question",
+                  "corrige",
+                  "rejete"
+                ]
+              },
+              "question": {
+                "description": "Une question, ou plusieurs.",
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^Q-[0-9]{3,}$"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                ]
+              },
+              "explication": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "question"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "question"
+              ]
+            }
+          },
+          "phase": {
+            "enum": [
+              "extraction",
+              "reponses",
+              "modele"
+            ],
+            "default": "extraction"
+          },
+          "gravite": {
+            "description": "Facultatif. bloquant : une entité, un lien ou un identifiant en dépend ; a_preciser : le reste.",
+            "enum": [
+              "bloquant",
+              "a_preciser"
+            ]
+          }
+        }
+      }
+    },
+    "comptes_rendus": {
+      "description": "Une ligne par passage du relecteur, même sans remarque.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "relus"
+        ],
+        "properties": {
+          "phase": {
+            "enum": [
+              "extraction",
+              "reponses",
+              "modele"
+            ]
+          },
+          "relus": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,369 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1698 2777" width="1698" height="2777" font-family="'Segoe UI',Arial,sans-serif" role="img">
+<title>MPD : gestion-stock</title>
+<rect width="100%" height="100%" fill="#f3f5f9"/>
+<text x="30.0" y="42.0" font-size="21" fill="#172033" font-weight="650">MPD : gestion-stock</text>
+<text x="30.0" y="66.0" font-size="13" fill="#5b677d">SQL Server 2019 (15.0.4382.1)  |  script testé sur une base jetable, 192 cas conformes</text>
+<text x="30.0" y="84.0" font-size="13" fill="#5b677d">7 tables  |  repère 1d1b835b</text>
+<g transform="translate(95.0 1414.5)">
+<g data-lien="fk_commande_client_id"><title>commande.client_id vers client, obligatoire, suppression refusée</title><path d="M405.5 -223.5C466.5 -223.5 466.5 -903.0 527.5 -903.0" fill="none" stroke="#3457d5" stroke-width="1.9"/><path d="M391.5 -223.5h14M400.5 -229.5v12M541.5 -903.0h-14M541.5 -910.0L528.5 -903.0L541.5 -896.0" fill="none" stroke="#3457d5" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_bon_d_achat_fournisseur_id"><title>bon_d_achat.fournisseur_id vers fournisseur, obligatoire, suppression refusée</title><path d="M379.0 114.5C468.4 114.5 468.4 767.0 557.8 767.0" fill="none" stroke="#a8461b" stroke-width="1.9"/><path d="M365.0 114.5h14M374.0 108.5v12M571.8 767.0h-14M571.8 760.0L558.8 767.0L571.8 774.0" fill="none" stroke="#a8461b" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_produit_fournisseur_id"><title>produit.fournisseur_id vers fournisseur, obligatoire, suppression refusée</title><path d="M379.0 114.5C483.3 114.5 483.3 402.0 587.5 402.0" fill="none" stroke="#a8461b" stroke-width="1.9"/><path d="M365.0 114.5h14M374.0 108.5v12M601.5 402.0h-14M601.5 395.0L588.5 402.0L601.5 409.0" fill="none" stroke="#a8461b" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_ligne_d_achat_bon_d_achat_id"><title>ligne_d_achat.bon_d_achat_id vers bon_d_achat, obligatoire, suppression refusée</title><path d="M964.7 629.0C1045.2 629.0 1045.2 96.0 1125.7 96.0" fill="none" stroke="#7a3fc0" stroke-width="1.9"/><path d="M950.7 629.0h14M959.7 623.0v12M1139.7 96.0h-14M1139.7 89.0L1126.7 96.0L1139.7 103.0" fill="none" stroke="#7a3fc0" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_ligne_d_achat_produit_id"><title>ligne_d_achat.produit_id vers produit, obligatoire, suppression refusée</title><path d="M935.0 172.0C1030.3 172.0 1030.3 119.0 1125.7 119.0" fill="none" stroke="#a82c62" stroke-width="1.9"/><path d="M921.0 172.0h14M930.0 166.0v12M1139.7 119.0h-14M1139.7 112.0L1126.7 119.0L1139.7 126.0" fill="none" stroke="#a82c62" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_ligne_de_commande_commande_id"><title>ligne_de_commande.commande_id vers commande, obligatoire, suppression refusée</title><path d="M995.0 -1225.0C1056.0 -1225.0 1056.0 -223.0 1117.0 -223.0" fill="none" stroke="#0b7d74" stroke-width="1.9"/><path d="M981.0 -1225.0h14M990.0 -1231.0v12M1131.0 -223.0h-14M1131.0 -230.0L1118.0 -223.0L1131.0 -216.0" fill="none" stroke="#0b7d74" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_ligne_de_commande_produit_id"><title>ligne_de_commande.produit_id vers produit, obligatoire, suppression refusée</title><path d="M935.0 172.0C1026.0 172.0 1026.0 -200.0 1117.0 -200.0" fill="none" stroke="#a82c62" stroke-width="1.9"/><path d="M921.0 172.0h14M930.0 166.0v12M1131.0 -200.0h-14M1131.0 -207.0L1118.0 -200.0L1131.0 -193.0" fill="none" stroke="#a82c62" stroke-width="1.9"/>
+</g>
+<g data-table="client"><title>Professionnel ou particulier qui achète des produits.</title>
+<rect x="0.0" y="-269.0" width="391.5" height="292.0" rx="8" fill="#fff" stroke="#3457d5" stroke-width="1.5"/>
+<path d="M0.0 -235.0V-261.0q0 -8 8 -8H383.5q8 0 8 8V-235.0Z" fill="#3457d5"/>
+<text x="12.0" y="-247.0" font-size="15" fill="#fff" font-weight="700">client</text>
+<rect x="10.0" y="-230.5" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="21.5" y="-220.0" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="41.0" y="-219.0" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="381.5" y="-219.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="1.0" y="-212.0" width="389.5" height="23" fill="#f3f5f9"/>
+<rect x="10.0" y="-207.5" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="17.5" y="-197.0" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="41.0" y="-196.0" font-size="13" fill="#172033" font-weight="650">code_client</text>
+<text x="381.5" y="-196.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="41.0" y="-173.0" font-size="13" fill="#172033" font-weight="650">nom_du_client</text>
+<text x="381.5" y="-173.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<rect x="1.0" y="-166.0" width="389.5" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="-150.0" font-size="13" fill="#172033" font-weight="650">type_de_client</text>
+<text x="381.5" y="-150.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="41.0" y="-127.0" font-size="13" fill="#172033" font-weight="650">adresse_du_client</text>
+<text x="381.5" y="-127.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(200)</text>
+<rect x="1.0" y="-120.0" width="389.5" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="-104.0" font-size="13" fill="#172033" font-weight="650">code_postal_du_client</text>
+<text x="381.5" y="-104.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(10)</text>
+<text x="41.0" y="-81.0" font-size="13" fill="#172033" font-weight="650">ville_du_client</text>
+<text x="381.5" y="-81.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<rect x="1.0" y="-74.0" width="389.5" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="-58.0" font-size="13" fill="#5b677d">email_du_client</text>
+<text x="381.5" y="-58.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(254)</text>
+<text x="41.0" y="-35.0" font-size="13" fill="#172033" font-weight="650">telephone_du_client</text>
+<text x="381.5" y="-35.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<rect x="1.0" y="-28.0" width="389.5" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="-12.0" font-size="13" fill="#172033" font-weight="650">date_de_creation_du_client</text>
+<text x="381.5" y="-12.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date = aujourd&#x27;hui</text>
+<path d="M0.0 -3.0h391.5" stroke="#cfd7e4"/>
+<text x="12.0" y="12.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : type_de_client parmi : Pro, Particulier</text>
+</g>
+<g data-table="commande"><title>Demande de produits passée par un client ; elle est livrée en une fois, puis facturée. Elle porte le numéro et la date de son bon de livraison et de sa facture.</title>
+<rect x="541.5" y="-1270.5" width="439.6" height="1351.0" rx="8" fill="#fff" stroke="#0b7d74" stroke-width="1.5"/>
+<path d="M541.5 -1236.5V-1262.5q0 -8 8 -8H973.0q8 0 8 8V-1236.5Z" fill="#0b7d74"/>
+<text x="553.5" y="-1248.5" font-size="15" fill="#fff" font-weight="700">commande</text>
+<rect x="551.5" y="-1232.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="563.0" y="-1221.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="582.5" y="-1220.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="971.0" y="-1221.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="542.5" y="-1213.5" width="437.6" height="23" fill="#f3f5f9"/>
+<rect x="551.5" y="-1209.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="559.0" y="-1198.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="582.5" y="-1197.5" font-size="13" fill="#172033" font-weight="650">numero_de_commande</text>
+<text x="971.0" y="-1198.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="582.5" y="-1174.5" font-size="13" fill="#172033" font-weight="650">date_de_commande</text>
+<text x="971.0" y="-1175.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date = aujourd&#x27;hui</text>
+<rect x="542.5" y="-1167.5" width="437.6" height="23" fill="#f3f5f9"/>
+<text x="582.5" y="-1151.5" font-size="13" fill="#172033" font-weight="650">statut_de_la_commande</text>
+<text x="971.0" y="-1152.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20) = en préparation</text>
+<text x="582.5" y="-1128.5" font-size="13" fill="#172033" font-weight="650">taux_de_remise</text>
+<text x="971.0" y="-1129.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(5,2) = 0</text>
+<rect x="542.5" y="-1121.5" width="437.6" height="23" fill="#f3f5f9"/>
+<rect x="551.5" y="-1117.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="559.0" y="-1106.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="582.5" y="-1105.5" font-size="13" fill="#5b677d">numero_de_bon_de_livraison</text>
+<text x="971.0" y="-1106.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="582.5" y="-1082.5" font-size="13" fill="#5b677d">date_de_livraison</text>
+<text x="971.0" y="-1083.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="542.5" y="-1075.5" width="437.6" height="23" fill="#f3f5f9"/>
+<rect x="551.5" y="-1071.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="559.0" y="-1060.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="582.5" y="-1059.5" font-size="13" fill="#5b677d">numero_de_facture</text>
+<text x="971.0" y="-1060.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="582.5" y="-1036.5" font-size="13" fill="#5b677d">date_de_facture</text>
+<text x="971.0" y="-1037.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="542.5" y="-1029.5" width="437.6" height="23" fill="#f3f5f9"/>
+<text x="582.5" y="-1013.5" font-size="13" fill="#5b677d">date_d_echeance</text>
+<text x="971.0" y="-1014.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<text x="582.5" y="-990.5" font-size="13" fill="#5b677d">nom_facture</text>
+<text x="971.0" y="-991.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<rect x="542.5" y="-983.5" width="437.6" height="23" fill="#f3f5f9"/>
+<text x="582.5" y="-967.5" font-size="13" fill="#5b677d">adresse_facturee</text>
+<text x="971.0" y="-968.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(200)</text>
+<text x="582.5" y="-944.5" font-size="13" fill="#5b677d">code_postal_facture</text>
+<text x="971.0" y="-945.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(10)</text>
+<rect x="542.5" y="-937.5" width="437.6" height="23" fill="#f3f5f9"/>
+<text x="582.5" y="-921.5" font-size="13" fill="#5b677d">ville_facturee</text>
+<text x="971.0" y="-922.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<rect x="551.5" y="-910.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="563.0" y="-899.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="582.5" y="-898.5" font-size="13" fill="#172033" font-weight="650">client_id</text>
+<text x="971.0" y="-899.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<path d="M541.5 -889.5h439.6" stroke="#cfd7e4"/>
+<text x="553.5" y="-874.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : statut_de_la_commande parmi : en préparation, livrée,</text>
+<text x="553.5" y="-858.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   facturée, annulée</text>
+<text x="553.5" y="-842.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : taux_de_remise &gt;= 0 et taux_de_remise &lt;= 10</text>
+<text x="553.5" y="-826.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : numero_de_commande de la forme</text>
+<text x="553.5" y="-810.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   CMD-{chiffre:4}-{chiffre:4} ou CMD-{chiffre:4}-1{chiffre:4}</text>
+<text x="553.5" y="-794.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   ou CMD-{chiffre:4}-2{chiffre:4} ou</text>
+<text x="553.5" y="-778.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   CMD-{chiffre:4}-3{chiffre:4} ou CMD-{chiffre:4}-4{chiffre:4}</text>
+<text x="553.5" y="-762.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   ou CMD-{chiffre:4}-5{chiffre:4} ou</text>
+<text x="553.5" y="-746.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   CMD-{chiffre:4}-6{chiffre:4} ou CMD-{chiffre:4}-7{chiffre:4}</text>
+<text x="553.5" y="-730.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   ou CMD-{chiffre:4}-8{chiffre:4} ou</text>
+<text x="553.5" y="-714.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   CMD-{chiffre:4}-9{chiffre:4}</text>
+<text x="553.5" y="-698.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : numero_de_bon_de_livraison de la forme</text>
+<text x="553.5" y="-682.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BL-{chiffre:4}-{chiffre:4} ou BL-{chiffre:4}-1{chiffre:4} ou</text>
+<text x="553.5" y="-666.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BL-{chiffre:4}-2{chiffre:4} ou BL-{chiffre:4}-3{chiffre:4} ou</text>
+<text x="553.5" y="-650.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BL-{chiffre:4}-4{chiffre:4} ou BL-{chiffre:4}-5{chiffre:4} ou</text>
+<text x="553.5" y="-634.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BL-{chiffre:4}-6{chiffre:4} ou BL-{chiffre:4}-7{chiffre:4} ou</text>
+<text x="553.5" y="-618.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BL-{chiffre:4}-8{chiffre:4} ou BL-{chiffre:4}-9{chiffre:4}</text>
+<text x="553.5" y="-602.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : numero_de_facture de la forme</text>
+<text x="553.5" y="-586.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   FA-{chiffre:4}-{chiffre:4} ou FA-{chiffre:4}-1{chiffre:4} ou</text>
+<text x="553.5" y="-570.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   FA-{chiffre:4}-2{chiffre:4} ou FA-{chiffre:4}-3{chiffre:4} ou</text>
+<text x="553.5" y="-554.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   FA-{chiffre:4}-4{chiffre:4} ou FA-{chiffre:4}-5{chiffre:4} ou</text>
+<text x="553.5" y="-538.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   FA-{chiffre:4}-6{chiffre:4} ou FA-{chiffre:4}-7{chiffre:4} ou</text>
+<text x="553.5" y="-522.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   FA-{chiffre:4}-8{chiffre:4} ou FA-{chiffre:4}-9{chiffre:4}</text>
+<text x="553.5" y="-506.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : date_de_livraison &gt;= date_de_commande</text>
+<text x="553.5" y="-490.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : date_de_facture &gt;= date_de_livraison</text>
+<text x="553.5" y="-474.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : si statut_de_la_commande = en préparation ou annulée</text>
+<text x="553.5" y="-458.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   : numero_de_bon_de_livraison vide, date_de_livraison vide,</text>
+<text x="553.5" y="-442.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   numero_de_facture vide, date_de_facture vide, date_d_echeance</text>
+<text x="553.5" y="-426.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   vide, nom_facture vide, adresse_facturee vide,</text>
+<text x="553.5" y="-410.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   code_postal_facture vide, ville_facturee vide</text>
+<text x="553.5" y="-394.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : si statut_de_la_commande = livrée :</text>
+<text x="553.5" y="-378.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   numero_de_bon_de_livraison obligatoire, date_de_livraison</text>
+<text x="553.5" y="-362.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   obligatoire, numero_de_facture vide, date_de_facture vide,</text>
+<text x="553.5" y="-346.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_d_echeance vide, nom_facture vide, adresse_facturee</text>
+<text x="553.5" y="-330.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   vide, code_postal_facture vide, ville_facturee vide</text>
+<text x="553.5" y="-314.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : si statut_de_la_commande = facturée :</text>
+<text x="553.5" y="-298.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   numero_de_bon_de_livraison obligatoire, date_de_livraison</text>
+<text x="553.5" y="-282.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   obligatoire, numero_de_facture obligatoire, date_de_facture</text>
+<text x="553.5" y="-266.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   obligatoire, date_d_echeance obligatoire, nom_facture</text>
+<text x="553.5" y="-250.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   obligatoire, adresse_facturee obligatoire,</text>
+<text x="553.5" y="-234.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   code_postal_facture obligatoire, ville_facturee obligatoire</text>
+<text x="553.5" y="-218.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Cycle de statut_de_la_commande : départ en préparation ; en</text>
+<text x="553.5" y="-202.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   préparation → livrée, en préparation → annulée, livrée →</text>
+<text x="553.5" y="-186.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   facturée</text>
+<text x="553.5" y="-170.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut_de_la_commande = en préparation, sauf</text>
+<text x="553.5" y="-154.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_de_commande, statut_de_la_commande, taux_de_remise,</text>
+<text x="553.5" y="-138.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   numero_de_bon_de_livraison, date_de_livraison,</text>
+<text x="553.5" y="-122.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   numero_de_facture, date_de_facture, date_d_echeance,</text>
+<text x="553.5" y="-106.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   nom_facture, adresse_facturee, code_postal_facture,</text>
+<text x="553.5" y="-90.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   ville_facturee, client_id</text>
+<text x="553.5" y="-74.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut_de_la_commande = livrée, sauf</text>
+<text x="553.5" y="-58.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_de_commande, statut_de_la_commande, date_de_livraison,</text>
+<text x="553.5" y="-42.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   numero_de_facture, date_de_facture, date_d_echeance,</text>
+<text x="553.5" y="-26.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   nom_facture, adresse_facturee, code_postal_facture,</text>
+<text x="553.5" y="-10.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   ville_facturee</text>
+<text x="553.5" y="5.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut_de_la_commande = facturée, sauf</text>
+<text x="553.5" y="21.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   statut_de_la_commande</text>
+<text x="553.5" y="37.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut_de_la_commande = annulée, sauf</text>
+<text x="553.5" y="53.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   statut_de_la_commande</text>
+<text x="553.5" y="69.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : client_id</text>
+</g>
+<g data-table="fournisseur"><title>Entreprise auprès de laquelle les produits sont achetés.</title>
+<rect x="26.4" y="69.0" width="338.6" height="200.0" rx="8" fill="#fff" stroke="#a8461b" stroke-width="1.5"/>
+<path d="M26.4 103.0V77.0q0 -8 8 -8H357.0q8 0 8 8V103.0Z" fill="#a8461b"/>
+<text x="38.4" y="91.0" font-size="15" fill="#fff" font-weight="700">fournisseur</text>
+<rect x="36.4" y="107.5" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="47.9" y="118.0" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="67.4" y="119.0" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="355.0" y="118.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="27.4" y="126.0" width="336.6" height="23" fill="#f3f5f9"/>
+<rect x="36.4" y="130.5" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="43.9" y="141.0" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="67.4" y="142.0" font-size="13" fill="#172033" font-weight="650">code_fournisseur</text>
+<text x="355.0" y="141.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="67.4" y="165.0" font-size="13" fill="#172033" font-weight="650">nom_du_fournisseur</text>
+<text x="355.0" y="164.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<rect x="27.4" y="172.0" width="336.6" height="23" fill="#f3f5f9"/>
+<text x="67.4" y="188.0" font-size="13" fill="#172033" font-weight="650">email_du_fournisseur</text>
+<text x="355.0" y="187.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(254)</text>
+<text x="67.4" y="211.0" font-size="13" fill="#172033" font-weight="650">telephone_du_fournisseur</text>
+<text x="355.0" y="210.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<rect x="27.4" y="218.0" width="336.6" height="23" fill="#f3f5f9"/>
+<text x="67.4" y="234.0" font-size="13" fill="#5b677d">delai_de_livraison_du_fournisseur</text>
+<text x="355.0" y="233.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">int</text>
+<path d="M26.4 243.0h338.6" stroke="#cfd7e4"/>
+<text x="38.4" y="258.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : delai_de_livraison_du_fournisseur &gt;= 0</text>
+</g>
+<g data-table="bon_d_achat"><title>Demande d&#x27;achat de produits adressée à un fournisseur.</title>
+<rect x="571.8" y="583.5" width="379.0" height="687.0" rx="8" fill="#fff" stroke="#7a3fc0" stroke-width="1.5"/>
+<path d="M571.8 617.5V591.5q0 -8 8 -8H942.7q8 0 8 8V617.5Z" fill="#7a3fc0"/>
+<text x="583.8" y="605.5" font-size="15" fill="#fff" font-weight="700">bon_d_achat</text>
+<rect x="581.8" y="622.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="593.3" y="632.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="612.8" y="633.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="940.7" y="633.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="572.8" y="640.5" width="377.0" height="23" fill="#f3f5f9"/>
+<rect x="581.8" y="645.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="589.3" y="655.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="612.8" y="656.5" font-size="13" fill="#172033" font-weight="650">numero_de_bon_d_achat</text>
+<text x="940.7" y="656.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="612.8" y="679.5" font-size="13" fill="#172033" font-weight="650">date_du_bon_d_achat</text>
+<text x="940.7" y="679.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date = aujourd&#x27;hui</text>
+<rect x="572.8" y="686.5" width="377.0" height="23" fill="#f3f5f9"/>
+<text x="612.8" y="702.5" font-size="13" fill="#5b677d">date_de_livraison_souhaitee</text>
+<text x="940.7" y="702.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<text x="612.8" y="725.5" font-size="13" fill="#172033" font-weight="650">etat_du_bon_d_achat</text>
+<text x="940.7" y="725.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20) = en cours</text>
+<rect x="572.8" y="732.5" width="377.0" height="23" fill="#f3f5f9"/>
+<text x="612.8" y="748.5" font-size="13" fill="#5b677d">date_de_reception</text>
+<text x="940.7" y="748.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="581.8" y="760.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="593.3" y="770.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="612.8" y="771.5" font-size="13" fill="#172033" font-weight="650">fournisseur_id</text>
+<text x="940.7" y="771.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<path d="M571.8 780.5h379.0" stroke="#cfd7e4"/>
+<text x="583.8" y="795.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : etat_du_bon_d_achat parmi : en cours, reçu,</text>
+<text x="583.8" y="811.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   annulé</text>
+<text x="583.8" y="827.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : numero_de_bon_d_achat de la forme</text>
+<text x="583.8" y="843.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-{chiffre:4} ou</text>
+<text x="583.8" y="859.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-1{chiffre:4} ou</text>
+<text x="583.8" y="875.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-2{chiffre:4} ou</text>
+<text x="583.8" y="891.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-3{chiffre:4} ou</text>
+<text x="583.8" y="907.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-4{chiffre:4} ou</text>
+<text x="583.8" y="923.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-5{chiffre:4} ou</text>
+<text x="583.8" y="939.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-6{chiffre:4} ou</text>
+<text x="583.8" y="955.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-7{chiffre:4} ou</text>
+<text x="583.8" y="971.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-8{chiffre:4} ou</text>
+<text x="583.8" y="987.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   BA-{chiffre:4}-9{chiffre:4}</text>
+<text x="583.8" y="1003.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : date_de_reception &gt;= date_du_bon_d_achat</text>
+<text x="583.8" y="1019.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : si etat_du_bon_d_achat = reçu :</text>
+<text x="583.8" y="1035.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_de_reception obligatoire</text>
+<text x="583.8" y="1051.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : si etat_du_bon_d_achat = en cours ou annulé</text>
+<text x="583.8" y="1067.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   : date_de_reception vide</text>
+<text x="583.8" y="1083.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Cycle de etat_du_bon_d_achat : départ en cours ; en</text>
+<text x="583.8" y="1099.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   cours → reçu, en cours → annulé</text>
+<text x="583.8" y="1115.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si bon_d_achat.etat_du_bon_d_achat = en cours,</text>
+<text x="583.8" y="1131.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   sauf date_du_bon_d_achat,</text>
+<text x="583.8" y="1147.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_de_livraison_souhaitee, etat_du_bon_d_achat,</text>
+<text x="583.8" y="1163.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_de_reception, fournisseur_id</text>
+<text x="583.8" y="1179.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si bon_d_achat.etat_du_bon_d_achat = reçu, sauf</text>
+<text x="583.8" y="1195.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_du_bon_d_achat, date_de_livraison_souhaitee,</text>
+<text x="583.8" y="1211.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   etat_du_bon_d_achat</text>
+<text x="583.8" y="1227.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si bon_d_achat.etat_du_bon_d_achat = annulé, sauf</text>
+<text x="583.8" y="1243.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   etat_du_bon_d_achat</text>
+<text x="583.8" y="1259.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : fournisseur_id</text>
+</g>
+<g data-table="produit"><title>Article vendu par la quincaillerie et suivi en stock.</title>
+<rect x="601.5" y="126.5" width="319.5" height="411.0" rx="8" fill="#fff" stroke="#a82c62" stroke-width="1.5"/>
+<path d="M601.5 160.5V134.5q0 -8 8 -8H913.0q8 0 8 8V160.5Z" fill="#a82c62"/>
+<text x="613.5" y="148.5" font-size="15" fill="#fff" font-weight="700">produit</text>
+<rect x="611.5" y="165.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="623.0" y="175.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="642.5" y="176.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="911.0" y="176.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="602.5" y="183.5" width="317.5" height="23" fill="#f3f5f9"/>
+<rect x="611.5" y="188.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="619.0" y="198.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="642.5" y="199.5" font-size="13" fill="#172033" font-weight="650">reference</text>
+<text x="911.0" y="199.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="642.5" y="222.5" font-size="13" fill="#172033" font-weight="650">designation</text>
+<text x="911.0" y="222.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(150)</text>
+<rect x="602.5" y="229.5" width="317.5" height="23" fill="#f3f5f9"/>
+<text x="642.5" y="245.5" font-size="13" fill="#172033" font-weight="650">categorie</text>
+<text x="911.0" y="245.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(50)</text>
+<text x="642.5" y="268.5" font-size="13" fill="#172033" font-weight="650">unite_de_vente</text>
+<text x="911.0" y="268.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<rect x="602.5" y="275.5" width="317.5" height="23" fill="#f3f5f9"/>
+<text x="642.5" y="291.5" font-size="13" fill="#172033" font-weight="650">prix_d_achat_ht</text>
+<text x="911.0" y="291.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2)</text>
+<text x="642.5" y="314.5" font-size="13" fill="#172033" font-weight="650">prix_de_vente_ht</text>
+<text x="911.0" y="314.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2)</text>
+<rect x="602.5" y="321.5" width="317.5" height="23" fill="#f3f5f9"/>
+<text x="642.5" y="337.5" font-size="13" fill="#172033" font-weight="650">quantite_en_stock</text>
+<text x="911.0" y="337.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2) = 0</text>
+<text x="642.5" y="360.5" font-size="13" fill="#172033" font-weight="650">seuil_d_alerte</text>
+<text x="911.0" y="360.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2) = 0</text>
+<rect x="602.5" y="367.5" width="317.5" height="23" fill="#f3f5f9"/>
+<text x="642.5" y="383.5" font-size="13" fill="#172033" font-weight="650">taux_de_tva</text>
+<text x="911.0" y="383.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(5,2) = 20</text>
+<rect x="611.5" y="395.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="623.0" y="405.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="642.5" y="406.5" font-size="13" fill="#172033" font-weight="650">fournisseur_id</text>
+<text x="911.0" y="406.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<path d="M601.5 415.5h319.5" stroke="#cfd7e4"/>
+<text x="613.5" y="430.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : quantite_en_stock &gt;= 0</text>
+<text x="613.5" y="446.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : prix_d_achat_ht &gt;= 0</text>
+<text x="613.5" y="462.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : prix_de_vente_ht &gt;= 0</text>
+<text x="613.5" y="478.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : seuil_d_alerte &gt;= 0</text>
+<text x="613.5" y="494.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : taux_de_tva &gt;= 0 et taux_de_tva &lt;=</text>
+<text x="613.5" y="510.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   100</text>
+<text x="613.5" y="526.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : fournisseur_id</text>
+</g>
+<g data-table="ligne_d_achat"><title>Association Ligne d&#x27;achat</title>
+<rect x="1139.7" y="50.5" width="359.6" height="218.0" rx="8" fill="#fff" stroke="#2b6f3f" stroke-width="1.5"/>
+<path d="M1139.7 84.5V58.5q0 -8 8 -8H1491.3q8 0 8 8V84.5Z" fill="#2b6f3f"/>
+<text x="1151.7" y="72.5" font-size="15" fill="#fff" font-weight="700">ligne_d_achat</text>
+<text x="1487.3" y="72.5" font-size="11.5" fill="#fff" text-anchor="end">association</text>
+<rect x="1149.7" y="89.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="1161.2" y="99.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<rect x="1176.7" y="89.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="1188.2" y="99.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="1207.7" y="100.5" font-size="13" fill="#172033" font-weight="650">bon_d_achat_id</text>
+<text x="1489.3" y="100.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<rect x="1140.7" y="107.5" width="357.6" height="23" fill="#f3f5f9"/>
+<rect x="1149.7" y="112.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="1161.2" y="122.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<rect x="1176.7" y="112.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="1188.2" y="122.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="1207.7" y="123.5" font-size="13" fill="#172033" font-weight="650">produit_id</text>
+<text x="1489.3" y="123.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<text x="1207.7" y="146.5" font-size="13" fill="#172033" font-weight="650">quantite_achetee</text>
+<text x="1489.3" y="146.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2)</text>
+<rect x="1140.7" y="153.5" width="357.6" height="23" fill="#f3f5f9"/>
+<text x="1207.7" y="169.5" font-size="13" fill="#172033" font-weight="650">prix_d_achat_ht_du_bon</text>
+<text x="1489.3" y="169.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2)</text>
+<path d="M1139.7 178.5h359.6" stroke="#cfd7e4"/>
+<text x="1151.7" y="193.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : prix_d_achat_ht_du_bon &gt;= 0</text>
+<text x="1151.7" y="209.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : quantite_achetee &gt; 0</text>
+<text x="1151.7" y="225.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si bon_d_achat.etat_du_bon_d_achat = reçu ou</text>
+<text x="1151.7" y="241.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   annulé</text>
+<text x="1151.7" y="257.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : produit_id</text>
+</g>
+<g data-table="ligne_de_commande"><title>Association Ligne de commande</title>
+<rect x="1131.0" y="-268.5" width="377.0" height="273.0" rx="8" fill="#fff" stroke="#1f6b94" stroke-width="1.5"/>
+<path d="M1131.0 -234.5V-260.5q0 -8 8 -8H1500.0q8 0 8 8V-234.5Z" fill="#1f6b94"/>
+<text x="1143.0" y="-246.5" font-size="15" fill="#fff" font-weight="700">ligne_de_commande</text>
+<text x="1496.0" y="-246.5" font-size="11.5" fill="#fff" text-anchor="end">association</text>
+<rect x="1141.0" y="-230.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="1152.5" y="-219.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<rect x="1168.0" y="-230.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="1179.5" y="-219.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="1199.0" y="-218.5" font-size="13" fill="#172033" font-weight="650">commande_id</text>
+<text x="1498.0" y="-219.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<rect x="1132.0" y="-211.5" width="375.0" height="23" fill="#f3f5f9"/>
+<rect x="1141.0" y="-207.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="1152.5" y="-196.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<rect x="1168.0" y="-207.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="1179.5" y="-196.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="1199.0" y="-195.5" font-size="13" fill="#172033" font-weight="650">produit_id</text>
+<text x="1498.0" y="-196.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<text x="1199.0" y="-172.5" font-size="13" fill="#172033" font-weight="650">quantite_commandee</text>
+<text x="1498.0" y="-173.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2)</text>
+<rect x="1132.0" y="-165.5" width="375.0" height="23" fill="#f3f5f9"/>
+<text x="1199.0" y="-149.5" font-size="13" fill="#172033" font-weight="650">prix_de_vente_ht_applique</text>
+<text x="1498.0" y="-150.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(10,2)</text>
+<text x="1199.0" y="-126.5" font-size="13" fill="#172033" font-weight="650">taux_de_tva_applique</text>
+<text x="1498.0" y="-127.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(5,2)</text>
+<path d="M1131.0 -117.5h377.0" stroke="#cfd7e4"/>
+<text x="1143.0" y="-102.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : prix_de_vente_ht_applique &gt;= 0</text>
+<text x="1143.0" y="-86.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : taux_de_tva_applique &gt;= 0 et</text>
+<text x="1143.0" y="-70.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   taux_de_tva_applique &lt;= 100</text>
+<text x="1143.0" y="-54.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : quantite_commandee &gt; 0</text>
+<text x="1143.0" y="-38.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut_de_la_commande = livrée ou</text>
+<text x="1143.0" y="-22.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   facturée ou annulée</text>
+<text x="1143.0" y="-6.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : produit_id</text>
+</g>
+</g>
+<text x="30.0" y="2743.0" font-size="12" fill="#5b677d">PK clé primaire, FK clé étrangère, U unique.  Gras : obligatoire, gris : facultatif.</text>
+<text x="30.0" y="2761.0" font-size="12" fill="#5b677d">Fourche : plusieurs lignes, barre : une seule, rond et pointillé : lien facultatif.</text>
+</svg>

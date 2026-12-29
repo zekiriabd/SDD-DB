@@ -1,0 +1,110 @@
+Table "client" {
+  "id" "bigint" [pk, increment, not null, note: 'Clé technique']
+  "code_client" "nvarchar(20)" [unique, not null, note: 'Code qui identifie le client.']
+  "nom_du_client" "nvarchar(100)" [not null, note: 'Nom de l\'entreprise ou de la personne.']
+  "type_de_client" "nvarchar(20)" [not null, note: 'Distingue un client professionnel d\'un particulier.']
+  "adresse_du_client" "nvarchar(200)" [not null, note: 'Numéro et rue.']
+  "code_postal_du_client" "nvarchar(10)" [not null, note: 'Code postal de l\'adresse.']
+  "ville_du_client" "nvarchar(100)" [not null, note: 'Ville de l\'adresse.']
+  "email_du_client" "nvarchar(254)" [null, note: 'Adresse électronique du client.']
+  "telephone_du_client" "nvarchar(20)" [not null, note: 'Numéro de téléphone du client.']
+  "date_de_creation_du_client" "date" [not null, default: `current_date`, note: 'Jour où la fiche du client est créée, rempli automatiquement. Elle sert de départ au délai de conservation d\'un particulier qui n\'a jamais commandé.']
+  Note: 'Professionnel ou particulier qui achète des produits. | Contrôle : type_de_client parmi : Pro, Particulier'
+}
+
+Table "commande" {
+  "id" "bigint" [pk, increment, not null, note: 'Clé technique']
+  "numero_de_commande" "nvarchar(20)" [unique, not null, note: 'Numéro qui identifie la commande.']
+  "date_de_commande" "date" [not null, default: `current_date`, note: 'Date à laquelle le client passe la commande.']
+  "statut_de_la_commande" "nvarchar(20)" [not null, default: 'en préparation', note: 'Avancement de la commande.']
+  "taux_de_remise" "decimal(5,2)" [not null, default: '0', note: 'Pourcentage de remise accordé sur toute la commande.']
+  "numero_de_bon_de_livraison" "nvarchar(20)" [unique, null, note: 'Numéro qui identifie le bon de livraison.']
+  "date_de_livraison" "date" [null, note: 'Date à laquelle la commande est livrée au client.']
+  "numero_de_facture" "nvarchar(20)" [unique, null, note: 'Numéro qui identifie la facture.']
+  "date_de_facture" "date" [null, note: 'Date à laquelle la facture est émise.']
+  "date_d_echeance" "date" [null, note: 'Date limite de paiement : date de facture plus 30 jours, calculée à l\'émission puis gardée.']
+  "nom_facture" "nvarchar(100)" [null, note: 'Nom du client recopié sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture.']
+  "adresse_facturee" "nvarchar(200)" [null, note: 'Numéro et rue du client recopiés sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture.']
+  "code_postal_facture" "nvarchar(10)" [null, note: 'Code postal du client recopié sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture.']
+  "ville_facturee" "nvarchar(100)" [null, note: 'Ville du client recopiée sur la facture ; pour un particulier, remplacé par une valeur neutre 10 ans après la date de facture.']
+  "client_id" "bigint" [not null, note: 'Association Passer']
+  indexes {
+    ("client_id")
+  }
+  Note: 'Demande de produits passée par un client ; elle est livrée en une fois, puis facturée. Elle porte le numéro et la date de son bon de livraison et de sa facture. | Contrôle : statut_de_la_commande parmi : en préparation, livrée, facturée, annulée | Contrôle : taux_de_remise >= 0 et taux_de_remise <= 10 | Contrôle : numero_de_commande de la forme CMD-{chiffre:4}-{chiffre:4} ou CMD-{chiffre:4}-1{chiffre:4} ou CMD-{chiffre:4}-2{chiffre:4} ou CMD-{chiffre:4}-3{chiffre:4} ou CMD-{chiffre:4}-4{chiffre:4} ou CMD-{chiffre:4}-5{chiffre:4} ou CMD-{chiffre:4}-6{chiffre:4} ou CMD-{chiffre:4}-7{chiffre:4} ou CMD-{chiffre:4}-8{chiffre:4} ou CMD-{chiffre:4}-9{chiffre:4} | Contrôle : numero_de_bon_de_livraison de la forme BL-{chiffre:4}-{chiffre:4} ou BL-{chiffre:4}-1{chiffre:4} ou BL-{chiffre:4}-2{chiffre:4} ou BL-{chiffre:4}-3{chiffre:4} ou BL-{chiffre:4}-4{chiffre:4} ou BL-{chiffre:4}-5{chiffre:4} ou BL-{chiffre:4}-6{chiffre:4} ou BL-{chiffre:4}-7{chiffre:4} ou BL-{chiffre:4}-8{chiffre:4} ou BL-{chiffre:4}-9{chiffre:4} | Contrôle : numero_de_facture de la forme FA-{chiffre:4}-{chiffre:4} ou FA-{chiffre:4}-1{chiffre:4} ou FA-{chiffre:4}-2{chiffre:4} ou FA-{chiffre:4}-3{chiffre:4} ou FA-{chiffre:4}-4{chiffre:4} ou FA-{chiffre:4}-5{chiffre:4} ou FA-{chiffre:4}-6{chiffre:4} ou FA-{chiffre:4}-7{chiffre:4} ou FA-{chiffre:4}-8{chiffre:4} ou FA-{chiffre:4}-9{chiffre:4} | Contrôle : date_de_livraison >= date_de_commande | Contrôle : date_de_facture >= date_de_livraison | Contrôle : si statut_de_la_commande = en préparation ou annulée : numero_de_bon_de_livraison vide, date_de_livraison vide, numero_de_facture vide, date_de_facture vide, date_d_echeance vide, nom_facture vide, adresse_facturee vide, code_postal_facture vide, ville_facturee vide | Contrôle : si statut_de_la_commande = livrée : numero_de_bon_de_livraison obligatoire, date_de_livraison obligatoire, numero_de_facture vide, date_de_facture vide, date_d_echeance vide, nom_facture vide, adresse_facturee vide, code_postal_facture vide, ville_facturee vide | Contrôle : si statut_de_la_commande = facturée : numero_de_bon_de_livraison obligatoire, date_de_livraison obligatoire, numero_de_facture obligatoire, date_de_facture obligatoire, date_d_echeance obligatoire, nom_facture obligatoire, adresse_facturee obligatoire, code_postal_facture obligatoire, ville_facturee obligatoire | Cycle de statut_de_la_commande : départ en préparation ; en préparation → livrée, en préparation → annulée, livrée → facturée | Figée si commande.statut_de_la_commande = en préparation, sauf date_de_commande, statut_de_la_commande, taux_de_remise, numero_de_bon_de_livraison, date_de_livraison, numero_de_facture, date_de_facture, date_d_echeance, nom_facture, adresse_facturee, code_postal_facture, ville_facturee, client_id | Figée si commande.statut_de_la_commande = livrée, sauf date_de_commande, statut_de_la_commande, date_de_livraison, numero_de_facture, date_de_facture, date_d_echeance, nom_facture, adresse_facturee, code_postal_facture, ville_facturee | Figée si commande.statut_de_la_commande = facturée, sauf statut_de_la_commande | Figée si commande.statut_de_la_commande = annulée, sauf statut_de_la_commande | Index : client_id'
+}
+
+Table "fournisseur" {
+  "id" "bigint" [pk, increment, not null, note: 'Clé technique']
+  "code_fournisseur" "nvarchar(20)" [unique, not null, note: 'Code qui identifie le fournisseur.']
+  "nom_du_fournisseur" "nvarchar(100)" [not null, note: 'Raison sociale du fournisseur.']
+  "email_du_fournisseur" "nvarchar(254)" [not null, note: 'Adresse électronique du fournisseur.']
+  "telephone_du_fournisseur" "nvarchar(20)" [not null, note: 'Numéro de téléphone du fournisseur.']
+  "delai_de_livraison_du_fournisseur" "int" [null, note: 'Nombre de jours entre la commande au fournisseur et sa livraison.']
+  Note: 'Entreprise auprès de laquelle les produits sont achetés. | Contrôle : delai_de_livraison_du_fournisseur >= 0'
+}
+
+Table "bon_d_achat" {
+  "id" "bigint" [pk, increment, not null, note: 'Clé technique']
+  "numero_de_bon_d_achat" "nvarchar(20)" [unique, not null, note: 'Numéro qui identifie le bon d\'achat.']
+  "date_du_bon_d_achat" "date" [not null, default: `current_date`, note: 'Date à laquelle le bon d\'achat est établi.']
+  "date_de_livraison_souhaitee" "date" [null, note: 'Date à laquelle on souhaite recevoir les produits du bon d\'achat.']
+  "etat_du_bon_d_achat" "nvarchar(20)" [not null, default: 'en cours', note: 'Avancement du bon d\'achat.']
+  "date_de_reception" "date" [null, note: 'Jour où les produits du bon d\'achat sont reçus et entrent en stock.']
+  "fournisseur_id" "bigint" [not null, note: 'Association Adresser']
+  indexes {
+    ("fournisseur_id")
+  }
+  Note: 'Demande d\'achat de produits adressée à un fournisseur. | Contrôle : etat_du_bon_d_achat parmi : en cours, reçu, annulé | Contrôle : numero_de_bon_d_achat de la forme BA-{chiffre:4}-{chiffre:4} ou BA-{chiffre:4}-1{chiffre:4} ou BA-{chiffre:4}-2{chiffre:4} ou BA-{chiffre:4}-3{chiffre:4} ou BA-{chiffre:4}-4{chiffre:4} ou BA-{chiffre:4}-5{chiffre:4} ou BA-{chiffre:4}-6{chiffre:4} ou BA-{chiffre:4}-7{chiffre:4} ou BA-{chiffre:4}-8{chiffre:4} ou BA-{chiffre:4}-9{chiffre:4} | Contrôle : date_de_reception >= date_du_bon_d_achat | Contrôle : si etat_du_bon_d_achat = reçu : date_de_reception obligatoire | Contrôle : si etat_du_bon_d_achat = en cours ou annulé : date_de_reception vide | Cycle de etat_du_bon_d_achat : départ en cours ; en cours → reçu, en cours → annulé | Figée si bon_d_achat.etat_du_bon_d_achat = en cours, sauf date_du_bon_d_achat, date_de_livraison_souhaitee, etat_du_bon_d_achat, date_de_reception, fournisseur_id | Figée si bon_d_achat.etat_du_bon_d_achat = reçu, sauf date_du_bon_d_achat, date_de_livraison_souhaitee, etat_du_bon_d_achat | Figée si bon_d_achat.etat_du_bon_d_achat = annulé, sauf etat_du_bon_d_achat | Index : fournisseur_id'
+}
+
+Table "produit" {
+  "id" "bigint" [pk, increment, not null, note: 'Clé technique']
+  "reference" "nvarchar(20)" [unique, not null, note: 'Code qui identifie le produit.']
+  "designation" "nvarchar(150)" [not null, note: 'Nom commercial du produit.']
+  "categorie" "nvarchar(50)" [not null, note: 'Famille à laquelle appartient le produit.']
+  "unite_de_vente" "nvarchar(20)" [not null, note: 'Unité dans laquelle le produit est compté et vendu.']
+  "prix_d_achat_ht" "decimal(10,2)" [not null, note: 'Prix d\'achat actuel d\'une unité, hors taxes.']
+  "prix_de_vente_ht" "decimal(10,2)" [not null, note: 'Prix de vente actuel d\'une unité, hors taxes.']
+  "quantite_en_stock" "decimal(10,2)" [not null, default: '0', note: 'Quantité présente dans le dépôt, dans l\'unité de vente.']
+  "seuil_d_alerte" "decimal(10,2)" [not null, default: '0', note: 'Quantité sous laquelle il faut recommander le produit.']
+  "taux_de_tva" "decimal(5,2)" [not null, default: '20', note: 'Taux de TVA actuel du produit.']
+  "fournisseur_id" "bigint" [not null, note: 'Association Fournir']
+  indexes {
+    ("fournisseur_id")
+  }
+  Note: 'Article vendu par la quincaillerie et suivi en stock. | Contrôle : quantite_en_stock >= 0 | Contrôle : prix_d_achat_ht >= 0 | Contrôle : prix_de_vente_ht >= 0 | Contrôle : seuil_d_alerte >= 0 | Contrôle : taux_de_tva >= 0 et taux_de_tva <= 100 | Index : fournisseur_id'
+}
+
+Table "ligne_d_achat" {
+  "bon_d_achat_id" "bigint" [not null, note: 'Association Ligne d\'achat']
+  "produit_id" "bigint" [not null, note: 'Association Ligne d\'achat']
+  "quantite_achetee" "decimal(10,2)" [not null, note: 'Quantité demandée au fournisseur, pour chaque produit du bon d\'achat, ramenée avant la réception à la quantité réellement arrivée.']
+  "prix_d_achat_ht_du_bon" "decimal(10,2)" [not null, note: 'Prix d\'achat unitaire hors taxes, pour chaque produit du bon d\'achat, proposé depuis la fiche du produit et corrigible jusqu\'à la réception.']
+  indexes {
+    ("bon_d_achat_id", "produit_id") [pk]
+    ("produit_id")
+  }
+  Note: 'Association Ligne d\'achat | Contrôle : prix_d_achat_ht_du_bon >= 0 | Contrôle : quantite_achetee > 0 | Figée si bon_d_achat.etat_du_bon_d_achat = reçu ou annulé | Index : produit_id'
+}
+
+Table "ligne_de_commande" {
+  "commande_id" "bigint" [not null, note: 'Association Ligne de commande']
+  "produit_id" "bigint" [not null, note: 'Association Ligne de commande']
+  "quantite_commandee" "decimal(10,2)" [not null, note: 'Quantité demandée par le client, pour chaque produit de la commande.']
+  "prix_de_vente_ht_applique" "decimal(10,2)" [not null, note: 'Prix de vente unitaire hors taxes de la fiche, recopié pour chaque produit de la commande, jamais saisi à la main.']
+  "taux_de_tva_applique" "decimal(5,2)" [not null, note: 'Taux de TVA du produit, gardé pour chaque produit de la commande.']
+  indexes {
+    ("commande_id", "produit_id") [pk]
+    ("produit_id")
+  }
+  Note: 'Association Ligne de commande | Contrôle : prix_de_vente_ht_applique >= 0 | Contrôle : taux_de_tva_applique >= 0 et taux_de_tva_applique <= 100 | Contrôle : quantite_commandee > 0 | Figée si commande.statut_de_la_commande = livrée ou facturée ou annulée | Index : produit_id'
+}
+
+Ref "fk_commande_client_id": "commande".("client_id") > "client".("id") [delete: no action]
+Ref "fk_bon_d_achat_fournisseur_id": "bon_d_achat".("fournisseur_id") > "fournisseur".("id") [delete: no action]
+Ref "fk_produit_fournisseur_id": "produit".("fournisseur_id") > "fournisseur".("id") [delete: no action]
+Ref "fk_ligne_d_achat_bon_d_achat_id": "ligne_d_achat".("bon_d_achat_id") > "bon_d_achat".("id") [delete: no action]
+Ref "fk_ligne_d_achat_produit_id": "ligne_d_achat".("produit_id") > "produit".("id") [delete: no action]
+Ref "fk_ligne_de_commande_commande_id": "ligne_de_commande".("commande_id") > "commande".("id") [delete: no action]
+Ref "fk_ligne_de_commande_produit_id": "ligne_de_commande".("produit_id") > "produit".("id") [delete: no action]

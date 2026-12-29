@@ -1,0 +1,721 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dictionnaire de données",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "concepts",
+    "donnees",
+    "ignores"
+  ],
+  "properties": {
+    "concepts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nom",
+          "definition",
+          "synonymes",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CPT-[0-9]{3,}$"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "synonymes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "donnees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "nom",
+          "definition",
+          "concept",
+          "type",
+          "obligatoire",
+          "defaut",
+          "calculee",
+          "figee",
+          "donnee_personnelle",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ATT-[0-9]{3,}$"
+          },
+          "nom": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "concept": {
+            "type": "string",
+            "pattern": "^CPT-[0-9]{3,}$"
+          },
+          "type": {
+            "description": "`entier` va jusqu'à 2 milliards, `grand_entier` au-delà. `flottant` est approché : une mesure, jamais un montant. `date_heure_fuseau` désigne un instant précis, écrit avec son décalage (2026-01-31T10:00:00+02:00). `json` : contenu libre, sans clé, ni index, ni règle.",
+            "enum": [
+              "texte",
+              "entier",
+              "decimal",
+              "booleen",
+              "date",
+              "date_heure",
+              "heure",
+              "uuid",
+              "binaire",
+              "grand_entier",
+              "flottant",
+              "json",
+              "date_heure_fuseau",
+              null
+            ]
+          },
+          "longueur": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "precision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "echelle": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "obligatoire": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "defaut": {
+            "oneOf": [
+              {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fonction"
+                ],
+                "properties": {
+                  "fonction": {
+                    "enum": [
+                      "maintenant",
+                      "aujourd_hui"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "valeurs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "calculee": {
+            "type": "boolean"
+          },
+          "figee": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "exemple": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "unite": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "formule": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "calcul": {
+            "description": "La même formule, sous une forme que la base sait calculer, à partir de données du même élément. Un terme est une donnée, un nombre positif ou une autre opération.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/calcul"
+              }
+            ]
+          },
+          "fige_quand": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "donnee_personnelle": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "ignores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "element",
+          "source",
+          "raison"
+        ],
+        "properties": {
+          "element": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^SRC-[0-9]{3,}$"
+          },
+          "raison": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dependances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "determinant",
+          "determine",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DEP-[0-9]{3,}$"
+          },
+          "determinant": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ATT-[0-9]{3,}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "determine": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ATT-[0-9]{3,}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "liens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "cotes",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^LIE-[0-9]{3,}$"
+          },
+          "cotes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "concept",
+                "verbe",
+                "min",
+                "max",
+                "sources"
+              ],
+              "properties": {
+                "concept": {
+                  "type": "string",
+                  "pattern": "^CPT-[0-9]{3,}$"
+                },
+                "verbe": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "min": {
+                  "enum": [
+                    0,
+                    1,
+                    null
+                  ]
+                },
+                "max": {
+                  "enum": [
+                    "1",
+                    "n",
+                    null
+                  ]
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "ref",
+                          "citation"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "source"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^SRC-[0-9]{3,}$"
+                          },
+                          "citation": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "lieu": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "ref"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "regle"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^RG-[0-9]{3,}$"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "type",
+                          "ref"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "question"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^Q-[0-9]{3,}$"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "calcul": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "termes"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "somme",
+            "difference",
+            "produit"
+          ]
+        },
+        "termes": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^ATT-[0-9]{3,}$"
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "$ref": "#/$defs/calcul"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

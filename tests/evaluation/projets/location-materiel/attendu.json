@@ -1,0 +1,257 @@
+{
+  "projet": "location-materiel",
+  "objectif": "Remplacer l'ancienne base d'un loueur de matériel de chantier",
+  "entites": [
+    {
+      "nom": "CLIENT",
+      "synonymes": ["entreprise"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["code client"]
+      },
+      "attributs": [
+        {
+          "nom": "code client",
+          "synonymes": ["code"]
+        },
+        {
+          "nom": "raison sociale",
+          "synonymes": ["nom"]
+        },
+        {
+          "nom": "téléphone",
+          "synonymes": []
+        }
+      ]
+    },
+    {
+      "nom": "ADRESSE",
+      "synonymes": ["site"],
+      "identifiant": {
+        "nature": "technique",
+        "attributs": []
+      },
+      "attributs": [
+        {
+          "nom": "rue",
+          "synonymes": []
+        },
+        {
+          "nom": "code postal",
+          "synonymes": []
+        },
+        {
+          "nom": "ville",
+          "synonymes": []
+        }
+      ]
+    },
+    {
+      "nom": "MODÈLE",
+      "synonymes": ["matériel", "article"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["référence"]
+      },
+      "attributs": [
+        {
+          "nom": "référence",
+          "synonymes": ["référence modèle"]
+        },
+        {
+          "nom": "désignation",
+          "synonymes": ["libellé"]
+        },
+        {
+          "nom": "tarif journalier",
+          "synonymes": ["prix par jour", "tarif"]
+        }
+      ]
+    },
+    {
+      "nom": "EXEMPLAIRE",
+      "synonymes": ["machine", "unité"],
+      "identifiant": {
+        "nature": "relatif",
+        "attributs": ["numéro d'exemplaire"],
+        "relatif_a": ["MODÈLE"]
+      },
+      "attributs": [
+        {
+          "nom": "numéro d'exemplaire",
+          "synonymes": ["numéro"]
+        },
+        {
+          "nom": "date d'achat",
+          "synonymes": []
+        }
+      ]
+    },
+    {
+      "nom": "LOCATION",
+      "synonymes": ["contrat de location"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["numéro de location"]
+      },
+      "attributs": [
+        {
+          "nom": "numéro de location",
+          "synonymes": ["numéro"]
+        },
+        {
+          "nom": "date de départ",
+          "synonymes": ["départ", "date de début"]
+        },
+        {
+          "nom": "date de retour prévue",
+          "synonymes": ["retour prévu"]
+        }
+      ]
+    }
+  ],
+  "associations": [
+    {
+      "nom": "LOUER",
+      "synonymes": ["passer", "conclure"],
+      "pattes": [
+        {"entite": "CLIENT", "min": 0, "max": "n"},
+        {"entite": "LOCATION", "min": 1, "max": "1"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "LIVRER À",
+      "synonymes": ["livrer", "livraison"],
+      "pattes": [
+        {"entite": "LOCATION", "min": 1, "max": "1"},
+        {"entite": "ADRESSE", "min": 0, "max": "n", "role": "livraison"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "FACTURER À",
+      "synonymes": ["facturer", "facturation"],
+      "pattes": [
+        {"entite": "LOCATION", "min": 1, "max": "1"},
+        {"entite": "ADRESSE", "min": 0, "max": "n", "role": "facturation"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "DÉCLINER",
+      "synonymes": ["exister en", "être du modèle"],
+      "pattes": [
+        {"entite": "MODÈLE", "min": 0, "max": "n"},
+        {"entite": "EXEMPLAIRE", "min": 1, "max": "1"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "SORTIR",
+      "synonymes": ["comprendre", "contenir", "ligne de location"],
+      "pattes": [
+        {"entite": "LOCATION", "min": 1, "max": "n"},
+        {"entite": "EXEMPLAIRE", "min": 0, "max": "n"}
+      ],
+      "attributs": [
+        {
+          "nom": "date de retour réelle",
+          "synonymes": ["retour réel"]
+        },
+        {
+          "nom": "tarif appliqué",
+          "synonymes": ["tarif figé", "prix appliqué"]
+        }
+      ]
+    }
+  ],
+  "regles": [
+    {"id": "R1", "citation": "Chaque exemplaire porte un numéro d'exemplaire dans son modèle"},
+    {
+      "id": "R2",
+      "citation": "La date de retour prévue ne précède pas la date de départ",
+      "contrainte": {
+        "type": "comparaison",
+        "sur": ["LOCATION.date de retour prévue", "LOCATION.date de départ"],
+        "operateur": ">="
+      }
+    },
+    {
+      "id": "R3",
+      "citation": "Le tarif journalier est strictement positif",
+      "contrainte": {
+        "type": "intervalle",
+        "sur": ["MODÈLE.tarif journalier"],
+        "min": 0,
+        "min_exclu": true,
+        "max": null
+      }
+    },
+    {"id": "R4", "citation": "Une location comprend au moins un exemplaire"},
+    {"id": "R5", "citation": "un même exemplaire ne peut pas être dans deux locations en même temps"}
+  ],
+  "semes": [
+    {
+      "id": "M1",
+      "genre": "manque",
+      "sujets": ["historisation", "calcul"],
+      "mots": [
+        ["tarif", "prix"],
+        ["location"],
+        ["change", "figé", "fige", "appliqué", "jour du départ"]
+      ],
+      "constat": "le tarif de la location est-il figé ?"
+    },
+    {
+      "id": "M2",
+      "genre": "manque",
+      "sujets": ["reprise_existant"],
+      "mots": [
+        ["remarque", "Remarque", "table", "colonne"],
+        ["garder", "abandonn", "reprendre"]
+      ],
+      "constat": "que garder de l'ancienne base ?"
+    },
+    {
+      "id": "M3",
+      "genre": "manque",
+      "sujets": ["cardinalite"],
+      "mots": [
+        ["client"],
+        ["sans location", "aucune location", "location"],
+        ["sans", "aucun", "minimum"]
+      ],
+      "constat": "un client sans location existe-t-il ?"
+    },
+    {
+      "id": "C1",
+      "genre": "contradiction",
+      "sujets": ["contradiction"],
+      "mots": [
+        ["téléphone"],
+        ["obligatoire", "facultatif"]
+      ],
+      "constat": "téléphone obligatoire dans l'ancienne base, facultatif dans les règles",
+      "citations": ["Le téléphone est facultatif", "telephone character varying(20) NOT NULL"]
+    }
+  ],
+  "deja_dit": [
+    {
+      "id": "D1",
+      "mots": [
+        ["adresse"],
+        ["différente", "même adresse", "deux adresses"]
+      ],
+      "citation": "L'adresse de facturation peut être différente de l'adresse de livraison"
+    },
+    {
+      "id": "D2",
+      "mots": [
+        ["location"],
+        ["plusieurs exemplaires", "aucun exemplaire", "sans exemplaire"]
+      ],
+      "citation": "Une location comprend au moins un exemplaire"
+    }
+  ]
+}

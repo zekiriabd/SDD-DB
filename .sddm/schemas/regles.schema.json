@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Règles de gestion",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "regles"
+  ],
+  "properties": {
+    "regles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "enonce",
+          "compris",
+          "destination",
+          "sources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^RG-[0-9]{3,}$"
+          },
+          "enonce": {
+            "type": "string",
+            "minLength": 1
+          },
+          "destination": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "enum": [
+                "cardinalite",
+                "not_null",
+                "unique",
+                "check",
+                "cle_etrangere",
+                "trigger",
+                "application"
+              ]
+            },
+            "minItems": 1
+          },
+          "explication": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref",
+                    "citation"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "source"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^SRC-[0-9]{3,}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "lieu": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "regle"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^RG-[0-9]{3,}$"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "ref"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "question"
+                    },
+                    "ref": {
+                      "type": "string",
+                      "pattern": "^Q-[0-9]{3,}$"
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          },
+          "compris": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

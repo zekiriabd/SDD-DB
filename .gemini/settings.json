@@ -1,0 +1,22 @@
+{
+  "context": {
+    "fileName": [
+      "GEMINI.md"
+    ]
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|edit|run_shell_command|read_file|read_many_files|search_file_content|grep_search",
+        "hooks": [
+          {
+            "name": "sddm-proteger",
+            "type": "command",
+            "command": "python -c \"import os,runpy; runpy.run_path(os.path.join(os.environ.get('GEMINI_PROJECT_DIR') or '.','.sddm','hooks','proteger.py'),run_name='__main__')\"",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}

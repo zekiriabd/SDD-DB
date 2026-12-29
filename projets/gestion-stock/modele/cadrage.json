@@ -1,0 +1,71 @@
+{
+  "objectif": "Petit système classique de gestion de stock pour une petite quincaillerie : produits, clients, commandes, achats, ventes et bons. Projet de test d'environ 5 à 6 tables. L'application ancienne sert seulement à récupérer quelques idées.",
+  "hors_perimetre": "La comptabilité, la paie et le paiement en ligne. Il y a un seul dépôt.",
+  "methode": "merise",
+  "type_base": "relationnelle",
+  "moteur_evoque": null,
+  "mode": "complet",
+  "anonymisation_confirmee": true,
+  "sources": [
+    {
+      "id": "SRC-001",
+      "chemin": "entrees/regles/besoin-gestion-stock.docx",
+      "nature": "regle",
+      "sha256": "d0f535050a585cff3d549f1b6c0b7fae79a9260d2fb848656a2e4a7df987fedb"
+    },
+    {
+      "id": "SRC-002",
+      "chemin": "entrees/regles/notes-reunion.txt",
+      "nature": "regle",
+      "sha256": "2785d6433ea7186735b2efb48eb8c447f295bad7458a9d19847ca8942d6a5329"
+    },
+    {
+      "id": "SRC-003",
+      "chemin": "entrees/documents/bon-d-achat-BA-2026-0061.pdf",
+      "nature": "document",
+      "sha256": "a5618c318a211c25dc12e48b620f255cc6e304b34feb8354c0207fe6222bea7b"
+    },
+    {
+      "id": "SRC-004",
+      "chemin": "entrees/documents/bon-de-commande-CMD-2026-0157.pdf",
+      "nature": "document",
+      "sha256": "0452b3273f25699807457ba520b03ec6a227017b79b304039b364782439ca979"
+    },
+    {
+      "id": "SRC-005",
+      "chemin": "entrees/documents/bon-de-livraison-BL-2026-0143.pdf",
+      "nature": "document",
+      "sha256": "16c2e7b6f491b3a149ed94eff05b4dc00f3df2a15ddf2e62771af5106c5e632c"
+    },
+    {
+      "id": "SRC-006",
+      "chemin": "entrees/documents/clients-fournisseurs.xlsx",
+      "nature": "document",
+      "sha256": "7c023b65f1994bfc38880c48e6426157bf5f059500248e12f40812c9c2183632"
+    },
+    {
+      "id": "SRC-007",
+      "chemin": "entrees/documents/facture-FA-2026-0139.pdf",
+      "nature": "document",
+      "sha256": "6d90c4ad518c0cd38116812d2133f2fb637dfb6d96269f59f25eed5a3a401d35"
+    },
+    {
+      "id": "SRC-008",
+      "chemin": "entrees/documents/stock-produits.csv",
+      "nature": "document",
+      "sha256": "69665fa4d4cf41b2d0fe64b454fc019df0929caf759e4a449fec12fdb51d375e"
+    },
+    {
+      "id": "SRC-009",
+      "chemin": "entrees/ecrans-legacy/fiche-article.html",
+      "nature": "ecran-legacy",
+      "sha256": "9b9fc73bd5ce35580a2b4e5b299f1cd1bd9bd9e18b813374d63a54abed88dc9f"
+    },
+    {
+      "id": "SRC-010",
+      "chemin": "entrees/ecrans-legacy/saisie-commande.html",
+      "nature": "ecran-legacy",
+      "sha256": "872aba20b566914d6470e346febec73d9e247e7cc5844435f42f9d5cc731d65d"
+    }
+  ]
+}

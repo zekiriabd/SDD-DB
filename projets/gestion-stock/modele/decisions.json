@@ -1,0 +1,128 @@
+{
+  "cle_primaire": {
+    "strategie": "bigint_auto",
+    "exceptions": {}
+  },
+  "nommage": "snake_case",
+  "moteur": {
+    "nom": "sqlserver",
+    "saisi": null,
+    "version": "2019 (15.0.4382.1)",
+    "justification": "Aucun document n'impose de moteur ; SQL Server est le seul installé directement sur ce poste, donc réellement testable sans téléchargement.",
+    "criteres": {
+      "volumes": "Hypothèse haute : environ 12 000 commandes par an, 60 000 en cinq ans (Q-096)",
+      "acces_simultanes": "5 utilisateurs",
+      "hebergement": "Instance LocalDB du poste, pour l'essai ; l'hébergement réel n'est pas connu"
+    },
+    "ecartes": [
+      {
+        "nom": "PostgreSQL",
+        "raison": "Pas installé directement sur ce poste : le script n'aurait pas pu être testé sans téléchargement"
+      },
+      {
+        "nom": "MySQL",
+        "raison": "Pas installé directement sur ce poste : le script n'aurait pas pu être testé sans téléchargement"
+      }
+    ]
+  },
+  "exports": [
+    "html",
+    "drawio",
+    "dbml",
+    "mermaid",
+    "plantuml"
+  ],
+  "suppressions": [
+    {
+      "association": "REL-001",
+      "patte": "ENT-002",
+      "action": "interdire"
+    },
+    {
+      "association": "REL-002",
+      "patte": "ENT-002",
+      "action": "interdire"
+    },
+    {
+      "association": "REL-003",
+      "patte": "ENT-001",
+      "action": "interdire"
+    },
+    {
+      "association": "REL-003",
+      "patte": "ENT-003",
+      "action": "interdire"
+    },
+    {
+      "association": "REL-004",
+      "patte": "ENT-004",
+      "action": "interdire"
+    },
+    {
+      "association": "REL-005",
+      "patte": "ENT-001",
+      "action": "interdire"
+    },
+    {
+      "association": "REL-005",
+      "patte": "ENT-005",
+      "action": "interdire"
+    }
+  ],
+  "index": [],
+  "classement": "insensible_casse",
+  "reprise_existant": false,
+  "notes": {
+    "transactions": "En-tête et lignes d'une commande ou d'un bon d'achat dans la même transaction. Passage à « livrée » et sortie de stock dans la même transaction ; passage à « reçu » et entrée de stock dans la même transaction, une seule fois.",
+    "acces_simultanes": "Retirer la quantité dans la base même (stock = stock - quantité), jamais lire, calculer puis écrire ; si la base refuse un stock négatif, annuler toute la livraison. Sur une fiche, n'écrire que les champs changés, jamais le stock avec le reste.",
+    "volumes": "Hypothèse haute de 40 commandes par jour. Le numéro 157 au 02/11/2026 suggère environ 190 commandes par an : à confirmer par le métier.",
+    "tracabilite": "Pas d'auteur ni de date de modification dans cette version (Q-032).",
+    "droits": "Pas de droits différents dans la base : les 5 utilisateurs voient tout (Q-034).",
+    "donnees_personnelles": "Anonymisation à programmer. Celle des factures lève un instant le blocage du nom et de l'adresse facturés (Q-085)."
+  },
+  "donnees_personnelles": [
+    {
+      "attribut": "ATT-024",
+      "conservation": "3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation"
+    },
+    {
+      "attribut": "ATT-026",
+      "conservation": "3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation"
+    },
+    {
+      "attribut": "ATT-027",
+      "conservation": "3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation"
+    },
+    {
+      "attribut": "ATT-028",
+      "conservation": "3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation"
+    },
+    {
+      "attribut": "ATT-029",
+      "conservation": "3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation"
+    },
+    {
+      "attribut": "ATT-030",
+      "conservation": "3 ans après la dernière commande d'un particulier, ou après la création de sa fiche s'il n'a jamais commandé, puis anonymisation"
+    },
+    {
+      "attribut": "ATT-050",
+      "conservation": "Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée"
+    },
+    {
+      "attribut": "ATT-051",
+      "conservation": "Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée"
+    },
+    {
+      "attribut": "ATT-052",
+      "conservation": "Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée"
+    },
+    {
+      "attribut": "ATT-053",
+      "conservation": "Pour un particulier : 10 ans après la date de la facture, puis anonymisation par une opération de maintenance contrôlée"
+    }
+  ],
+  "choix_par_defaut": [
+    "Tables dans le schéma dbo, celui de SQL Server par défaut"
+  ]
+}

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets : les connexions et la clé de validation restent chez l'utilisateur, jamais dans le dépôt
+connexions.env
+connexions.local.env
+cle-validation*
+.env
+.env.*
+
+# Réglages personnels des outils
+.claude/settings.local.json
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# Lanceur généré par pip : inutile ici, et il garde le chemin du poste qui l'a installé
+.sddm/pilotes/bin/
+
+# Projets de travail : seul le projet d'exemple est publié
+projets/*
+!projets/gestion-stock/
+
+# Système
+Thumbs.db
+Desktop.ini
+.DS_Store

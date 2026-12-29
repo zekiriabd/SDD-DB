@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inventaire des écrans",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ecrans"
+  ],
+  "properties": {
+    "ecrans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source",
+          "titre",
+          "role",
+          "acteurs",
+          "champs",
+          "actions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ECR-[0-9]{3,}$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^SRC-[0-9]{3,}$"
+          },
+          "titre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acteurs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "champs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "libelle",
+                "controle",
+                "obligatoire",
+                "lecture_seule",
+                "destination"
+              ],
+              "properties": {
+                "libelle": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "controle": {
+                  "enum": [
+                    "saisie",
+                    "liste",
+                    "case",
+                    "choix",
+                    "date",
+                    "tableau",
+                    "fichier",
+                    "affichage",
+                    "recherche"
+                  ]
+                },
+                "obligatoire": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "lecture_seule": {
+                  "type": "boolean"
+                },
+                "lieu": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reprise": {
+                  "enum": [
+                    "garder",
+                    "changer",
+                    "abandonner",
+                    null
+                  ]
+                },
+                "destination": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "ref"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "donnee"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^ATT-[0-9]{3,}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "ref"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "question"
+                        },
+                        "ref": {
+                          "type": "string",
+                          "pattern": "^Q-[0-9]{3,}$"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "raison"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "ignore"
+                        },
+                        "raison": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "concept",
+                    "libelle"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "creer",
+                        "lire",
+                        "modifier",
+                        "supprimer"
+                      ]
+                    },
+                    "concept": {
+                      "type": "string",
+                      "pattern": "^CPT-[0-9]{3,}$"
+                    },
+                    "libelle": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "donnee",
+                    "vers",
+                    "libelle"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "transition"
+                    },
+                    "donnee": {
+                      "type": "string",
+                      "pattern": "^ATT-[0-9]{3,}$"
+                    },
+                    "vers": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "libelle": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "libelle"
+                  ],
+                  "description": "Bouton qui ne change rien dans la base : quitter, imprimer, aide.",
+                  "properties": {
+                    "type": {
+                      "const": "aucune"
+                    },
+                    "libelle": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

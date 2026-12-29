@@ -1,0 +1,27 @@
+{
+ "cle_primaire": {
+  "strategie": "bigint_auto",
+  "exceptions": {}
+ },
+ "nommage": "snake_case",
+ "moteur": {
+  "nom": "sqlserver",
+  "saisi": null,
+  "version": null
+ },
+ "suppressions": [
+  {
+   "association": "REL-002",
+   "action": "cascade"
+  }
+ ],
+ "index": [],
+ "exports": [
+  "html",
+  "drawio",
+  "dbml",
+  "mermaid",
+  "plantuml"
+ ],
+ "choix_par_defaut": []
+}

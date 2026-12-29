@@ -1,0 +1,56 @@
+erDiagram
+    client {
+        bigint id PK "obligatoire"
+        nvarchar_20 numero_client UK "obligatoire"
+        nvarchar_150 nom "obligatoire"
+        nvarchar_254 email "obligatoire"
+        nvarchar_200 rue "obligatoire"
+        nvarchar_20 code_postal "obligatoire"
+        nvarchar_100 ville "obligatoire"
+        nvarchar_60 pays "obligatoire"
+        datetime2_7 archive_le
+    }
+    commande {
+        bigint id PK "obligatoire"
+        nvarchar_20 numero_commande UK "obligatoire"
+        date date_commande "obligatoire"
+        nvarchar_20 statut "obligatoire"
+        decimal_5_2 taux_remise "obligatoire"
+        bigint client_id FK "obligatoire"
+    }
+    facture {
+        bigint id PK "obligatoire"
+        nvarchar_20 numero_facture UK
+        date date_facture
+        nvarchar_20 statut "obligatoire"
+        nvarchar_150 nom_client_fige
+        nvarchar_200 rue_figee
+        nvarchar_20 code_postal_fige
+        nvarchar_100 ville_figee
+        nvarchar_60 pays_fige
+        decimal_14_2 total_ht
+        decimal_14_2 total_tva
+        decimal_14_2 total_ttc
+        bigint commande_id FK, UK "obligatoire"
+    }
+    produit {
+        bigint id PK "obligatoire"
+        nvarchar_30 reference UK "obligatoire"
+        nvarchar_200 libelle "obligatoire"
+        decimal_12_2 prix_ht "obligatoire"
+        decimal_5_2 taux_tva "obligatoire"
+        int stock_physique "obligatoire"
+        int stock_reserve "obligatoire"
+    }
+    contenir {
+        bigint commande_id PK, FK "obligatoire"
+        bigint produit_id PK, FK "obligatoire"
+        int quantite "obligatoire"
+        nvarchar_200 libelle_fige
+        decimal_12_2 prix_ht_fige
+        decimal_5_2 taux_tva_fige
+    }
+    client ||--o{ commande : "client_id"
+    commande ||--o| facture : "commande_id"
+    commande ||--o{ contenir : "commande_id"
+    produit ||--o{ contenir : "produit_id"

@@ -1,0 +1,33 @@
+{
+ "regles": [
+  {
+   "id": "RG-001",
+   "enonce": "Règle de l'exemple",
+   "destination": [
+    "check"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ],
+   "compris": "Chaque contrainte de l'exemple vient de cette règle"
+  },
+  {
+   "id": "RG-002",
+   "enonce": "La validation réserve les livres",
+   "destination": [
+    "application"
+   ],
+   "explication": "dans la même transaction",
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ],
+   "compris": "Valider un prêt réserve ses livres dans la même opération"
+  }
+ ]
+}
