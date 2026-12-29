@@ -1,122 +1,160 @@
 # SDD-DB
 
-SDD-DB conçoit une base de données à partir de vos règles, documents et écrans. Il pose les questions qui manquent, propose un modèle Merise ou UML, puis génère le script de la base et le teste. Il sait aussi lire une base existante et en tirer des user stories.
+**English** · [Français](README.fr.md) · [العربية](README.ar.md)
 
-**L'IA propose, des scripts vérifient, vous décidez.** L'IA n'écrit jamais le SQL : un moteur Python le produit à partir du modèle que vous avez validé.
+![License](https://img.shields.io/badge/license-Apache%202.0-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Databases](https://img.shields.io/badge/databases-SQL%20Server%20%7C%20PostgreSQL%20%7C%20MySQL%20%7C%20Oracle%20%7C%20MongoDB%20%7C%20Firestore%20%7C%20DynamoDB-informational)
 
-## Installer
+**From business rules to a tested database script, with you approving every step.**
 
-Il faut Python 3.10 ou plus, et Claude Code. Codex et Gemini CLI sont pris en charge à titre expérimental.
+SDD-DB is an agentic database designer. Give it your business rules, documents and screens: it asks the questions that are missing, proposes a Merise or UML model, then generates the database script and tests it on a throwaway database. It can also read an existing database and turn it into user stories.
+
+> **The AI proposes, scripts verify, you decide.**
+> The AI never writes the SQL. A Python engine produces it from the model you approved.
+
+## Why SDD-DB
+
+- **No silent guesses.** Whatever your sources do not say becomes a question or a written assumption that you accept or correct.
+- **Contradictions stop the process.** You settle them, never the AI.
+- **Everything is traceable.** Every entity, attribute and rule cites its source: a document extract, a rule or one of your answers.
+- **You sign three times.** The data dictionary, the model and the physical schema are each approved by you, in your own terminal.
+- **The script is tested, not just written.** It runs on a throwaway database, with allowed and forbidden cases checked.
+- **Merise or UML, relational or NoSQL.** Same process, same checks; only the vocabulary and the drawing change.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Rules, documents,<br/>screens] --> B[Questions<br/>and assumptions]
+    B --> C{{You approve<br/>the dictionary}}
+    C --> D[Merise or UML<br/>model]
+    D --> E{{You approve<br/>the model}}
+    E --> F[Script generated<br/>and tested]
+    F --> G{{You approve the<br/>physical schema}}
+```
+
+A complete worked example is included in [projets/gestion-stock](projets/gestion-stock): source documents, model, SQL Server script, tests and report. All its data is fictitious.
+
+## Quick start
+
+You need Python 3.10 or later, and Claude Code. Codex and Gemini CLI are supported experimentally.
 
 ```
 python -m pip install jsonschema lxml python-docx pyodbc openpyxl pdfplumber
 python bootstrap.py
 ```
 
-Pour tester les scripts PostgreSQL, ajoutez `psycopg2-binary`. Les pilotes MySQL et Oracle sont fournis.
+To test PostgreSQL scripts, add `psycopg2-binary`. The MySQL and Oracle drivers are bundled.
 
-## Utiliser
+Then open Claude Code in this folder and type `/demarrer`.
 
-Ouvrez Claude Code dans ce dossier, puis tapez :
+> The tool currently talks to you in French: commands, questions and reports.
 
-| Commande | Rôle |
+## Commands
+
+| Command | What it does |
 |---|---|
-| `/demarrer` | **pour commencer** : demande ce que vous voulez faire, puis lance le bon parcours |
-| `/modeliser <projet>` | tout le parcours, du besoin au script |
-| `/analyser <projet>` | s'arrête quand le dictionnaire est validé |
-| `/generer <projet>` | reprend, du modèle au script |
-| `/statut <projet>` | montre où en est le projet |
-| `/reverse-base <connexion>` | lit une base existante et écrit ses user stories |
+| `/demarrer` | **start here**: asks what you want to do, then runs the right workflow |
+| `/modeliser <project>` | the whole workflow, from the need to the script |
+| `/analyser <project>` | stops once the data dictionary is approved |
+| `/generer <project>` | resumes, from the model to the script |
+| `/statut <project>` | shows where the project stands |
+| `/reverse-base <connection>` | reads an existing database and writes its user stories |
 
-1. Déposez vos fichiers dans `projets/<projet>/entrees/`, ou répondez simplement aux questions.
-2. Répondez aux questions, par lots de quatre au plus, puis acceptez ou corrigez le tableau des hypothèses.
-3. Validez trois fois, dans votre terminal : le dictionnaire, le modèle, puis le schéma physique. L'outil vous donne la commande à lancer. En mode rapide, conseillé sous 10 entités, le dictionnaire et le modèle se valident ensemble.
-4. Récupérez le résultat dans `projets/<projet>/sortie/`. Commencez par `rapport.md`.
+## Design a new database
 
-Chaque validation est signée sur votre poste, dans `~/.sddm/`. Un projet validé avec une ancienne version, ou sur un autre poste, n'est donc pas reconnu : relisez son historique, puis adoptez-le une fois, vous-même :
+1. Drop your files in `projets/<project>/entrees/`, or simply answer the questions.
+2. Answer the questions, in batches of four at most, then accept or correct the table of assumptions.
+3. Approve three times, in your terminal: the dictionary, the model, then the physical schema. The tool gives you the command to run. In fast mode, recommended under 10 entities, the dictionary and the model are approved together.
+4. Collect the result in `projets/<project>/sortie/`. Start with `rapport.md`.
+
+| Folder in `entrees/` | Content |
+|---|---|
+| `regles` | business rules, notes, specifications |
+| `documents` | invoices, order forms, Excel or CSV files |
+| `ecrans-cibles` | wanted mock-ups, as HTML or images |
+| `ecrans-legacy` | screenshots of the old application |
+| `bases-legacy` | SQL script of the old database, without data |
+
+Formats read: Word (`.docx`), Excel (`.xlsx`), PDF, CSV, text, Markdown, HTML and images. Put **no real customer data** in them.
+
+Each approval is signed on your machine, in `~/.sddm/`. A project approved with an older version, or on another machine, is therefore not recognised: review its history, then adopt it once, yourself:
 
 ```
-python .sddm/moteur/projet.py versions <projet>
-python .sddm/moteur/approuver.py <projet> --adopter
+python .sddm/moteur/projet.py versions <project>
+python .sddm/moteur/approuver.py <project> --adopter
 ```
 
-| Dossier de `entrees/` | Contenu |
-|---|---|
-| `regles` | règles de gestion, notes, cahier des charges |
-| `documents` | factures, bons, fichiers Excel ou CSV |
-| `ecrans-cibles` | maquettes souhaitées, en HTML ou en image |
-| `ecrans-legacy` | captures de l'ancienne application |
-| `bases-legacy` | script SQL de l'ancienne base, sans données |
+## Understand an existing database
 
-Formats lus : Word (`.docx`), Excel (`.xlsx`), PDF, CSV, texte, Markdown, HTML et images. N'y mettez **aucune donnée réelle de client**.
+1. Create the file `.sddm/connexions.env` in your **home folder** (`C:\Users\<name>\.sddm\connexions.env` on Windows), outside the project, and add a line: `ventes = <connection string>`. Sample lines are in `connexions.exemple.env`. The AI is not allowed to open this file. Use a **read-only** account.
+2. Type `/reverse-base ventes`.
+3. Read the user stories in `projets/<database name>/us/`.
 
-## Reprendre une base existante
+Each procedure, function, view or trigger gives one user story, and each acceptance criterion cites the SQL lines that prove it. Only the simplest objects (a list with no condition) are described without AI. The workflow stops there: it produces no features.
 
-1. Créez le fichier `.sddm/connexions.env` dans votre **dossier personnel** (`C:\Users\<nom>\.sddm\connexions.env` sous Windows), hors du projet, puis ajoutez une ligne : `ventes = <chaîne de connexion>`. Les modèles de lignes sont dans `connexions.exemple.env`. L'IA n'a pas le droit d'ouvrir ce fichier. Utilisez un compte **en lecture seule**.
-2. Tapez `/reverse-base ventes`.
-3. Lisez les user stories dans `projets/<nom de la base>/us/`.
+- **The database is never modified**: only catalog reads are sent. No data from your tables is read.
+- **The SQL code of your objects is sent to the AI** you use. Check that you are allowed to do so.
+- A database that only has tables gives no user story: its rules live in the application.
+- Run again later, the command only redoes the objects that changed.
 
-Chaque procédure, fonction, vue ou trigger donne une user story, dont chaque critère cite les lignes SQL qui le prouvent. Seuls les objets les plus simples (une liste sans condition) sont décrits sans IA. Le parcours s'arrête là : il ne produit pas de features.
+Drivers: `pyodbc` for SQL Server, `psycopg2-binary` for PostgreSQL; MySQL and Oracle are bundled. Oracle has not yet been tried on a real database.
 
-- **La base n'est jamais modifiée** : seules des lectures de catalogue sont envoyées. Aucune donnée de vos tables n'est lue.
-- **Le code SQL de vos objets est envoyé à l'IA** que vous utilisez. Vérifiez que vous en avez le droit.
-- Une base qui n'a que des tables ne donne aucune user story : ses règles sont dans l'application.
-- Relancée plus tard, la commande ne refait que les objets modifiés.
+## Supported databases
 
-Pilotes : `pyodbc` pour SQL Server, `psycopg2-binary` pour PostgreSQL ; MySQL et Oracle sont fournis. Oracle n'a pas encore été essayé sur une vraie base.
+The database is chosen at the end. All of them stay in the list, even when they are not installed on your machine.
 
-## Bases proposées
-
-La base se choisit à la fin. Toutes restent dans la liste, même si elles ne sont pas installées sur votre poste.
-
-| Base | Ce qui est livré | Pour tester le script |
+| Database | What you get | To test the script |
 |---|---|---|
-| SQL Server | script SQL | LocalDB |
-| PostgreSQL | script SQL | Docker, image `postgres:18-alpine` |
-| MySQL | script SQL | Docker, image `mysql:8.4` |
-| Oracle | script SQL | Docker, image `container-registry.oracle.com/database/free:latest-lite` |
-| MongoDB | plan des documents, script `schema.mongodb.js` | Docker, image `mongo:8.0`, et `pymongo` |
-| Firestore | plan des documents, règles et index | outils d'essai à installer, indiqués dans le rapport |
-| DynamoDB | plan des documents, tables et lectures | outils d'essai à installer, indiqués dans le rapport |
-| Elasticsearch, graphe, séries temporelles… | étude et modèle validé | pas encore possible |
-| Autre base relationnelle | schéma neutre, sans script | pas encore possible |
+| SQL Server | SQL script | LocalDB |
+| PostgreSQL | SQL script | Docker, image `postgres:18-alpine` |
+| MySQL | SQL script | Docker, image `mysql:8.4` |
+| Oracle | SQL script | Docker, image `container-registry.oracle.com/database/free:latest-lite` |
+| MongoDB | document plan, `schema.mongodb.js` script | Docker, image `mongo:8.0`, and `pymongo` |
+| Firestore | document plan, rules and indexes | test tools to install, listed in the report |
+| DynamoDB | document plan, tables and reads | test tools to install, listed in the report |
+| Elasticsearch, graph, time series… | study and approved model | not possible yet |
+| Other relational database | neutral schema, no script | not possible yet |
 
-Si une base de la liste n'est pas installée, ses fichiers sont quand même écrits. Le rapport indique alors **« Non testé »** et la raison. Essayez-les sur une vraie base avant de les utiliser. Au 29/12/2026, nos modèles d'essai passent sur MongoDB 8.0, et sur les émulateurs officiels de DynamoDB et de Firestore, pas sur leurs services en ligne. Les fichiers d'Oracle n'ont jamais été essayés.
+When a database of the list is not installed, its files are still written. The report then says **"Non testé"** (not tested) and why. Try them on a real database before using them.
 
-Pour ses essais, l'outil ne se connecte jamais à vos bases : il crée une base jetable, puis la supprime. Seul `/reverse-base` lit une de vos bases, à votre demande.
+For its tests, the tool never connects to your databases: it creates a throwaway database, then deletes it. Only `/reverse-base` reads one of your databases, at your request.
 
-## Ce que « testé » veut dire
+## What "tested" means
 
-Le script a été joué sur une base jetable, sa structure a été relue, et les cas autorisés et interdits ont donné le résultat attendu. Cela prouve que la base suit **le modèle validé**. Une règle oubliée dans le modèle reste oubliée : faites relire le résultat par un DBA avant la production.
+The script was run on a throwaway database, its structure was read back, and the allowed and forbidden cases gave the expected result. This proves that the database follows **the approved model**. A rule forgotten in the model stays forgotten: have a DBA review the result before production.
 
-## Ce qui n'est pas encore prouvé
+## Not proven yet
 
-État au 29 décembre 2026.
+We would rather tell you. Status on 29 December 2026.
 
-- **La qualité du travail de l'IA** : pas encore mesurée, voir [tests/evaluation/README.md](tests/evaluation/README.md).
-- **Oracle** : script écrit, jamais essayé sur une vraie base.
-- **DynamoDB et Firestore** : essayés sur leurs émulateurs, pas sur les services en ligne. L'émulateur de Firestore ne vérifie pas les index.
-- **`/demarrer`** : jamais joué avec une vraie IA.
-- **Droits « chacun ses lignes »** : pas prouvés quand la colonne fait moins de 29 caractères, car le nom du compte d'essai n'y tient pas. Le rapport le dit.
+- **Quality of the AI's work**: not measured yet. Four runs were started and none reached the model. See [tests/evaluation/README.md](tests/evaluation/README.md).
+- **Oracle**: script written, never tried on a real database.
+- **MongoDB, DynamoDB and Firestore**: our test models pass on MongoDB 8.0 and on the official DynamoDB and Firestore emulators, not on the online services. The Firestore emulator does not check indexes.
+- **`/demarrer`**: never played with a real AI.
+- **"Each user sees their own rows" permissions**: not proven when the column is shorter than 29 characters, because the test account name does not fit. The report says so.
 
-## Développer SDD-DB
+## Develop SDD-DB
 
-| Dossier | Contenu |
+| Folder | Content |
 |---|---|
-| `.sddm/` | la source : moteur, consignes, agents, formats |
-| `.claude/`, `.agents/`, `.gemini/`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` | générés par `bootstrap.py`, à ne pas modifier |
-| `projets/` | vos projets |
-| `tests/` | tests du moteur, dont les projets d'exemple `exemple` et `commandes`, et projets d'évaluation de l'IA |
+| `.sddm/` | the source: engine, instructions, agents, formats |
+| `.claude/`, `.agents/`, `.gemini/`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` | generated by `bootstrap.py`, do not edit |
+| `projets/` | your projects |
+| `tests/` | engine tests, including the sample projects `exemple` and `commandes`, and the AI evaluation projects |
 
-Un garde-fou empêche l'IA de modifier l'application pendant un projet. Pour développer, ouvrez la session avec la variable d'environnement `SDDM_DEV=1`, puis retirez-la avant de reprendre un projet.
+A guard prevents the AI from modifying the application during a project. To develop, open the session with the environment variable `SDDM_DEV=1`, then remove it before resuming a project.
 
 ```
-python bootstrap.py          # après chaque changement dans .sddm/
-python -m pytest -q          # toute la suite
+python bootstrap.py          # after each change in .sddm/
+python -m pytest -q          # the whole suite
 ```
 
-Les tests qui demandent une base absente sont ignorés, et la fin de la suite les liste.
+Tests that need a missing database are skipped, and the end of the run lists them.
 
-Pour dépenser moins, l'outil propose de temps en temps une **session neuve** : tapez `/clear`, puis `/modeliser <projet>`. Rien n'est perdu, tout est enregistré dans le projet. Vous pouvez aussi répondre « continue ».
+To spend less, the tool sometimes suggests a **fresh session**: type `/clear`, then `/modeliser <project>`. Nothing is lost, everything is saved in the project. You can also answer "continue".
 
-La qualité du travail de l'IA se mesure à part : voir [tests/evaluation/README.md](tests/evaluation/README.md). Quatre parcours ont été lancés, aucun n'est allé jusqu'au modèle : la qualité n'est pas encore mesurée.
+## License
+
+SDD-DB is released under the [Apache License 2.0](LICENSE). Parts reused from other projects keep their original license, listed in `.sddm/licences/`.
