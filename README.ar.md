@@ -14,6 +14,12 @@
 > **الذكاء الاصطناعي يقترح، والسكربتات تتحقق، وأنت تقرّر.**
 > الذكاء الاصطناعي لا يكتب SQL أبدًا. محرّك مكتوب بلغة Python ينتجه من النموذج الذي وافقت عليه.
 
+## عرض بالفيديو
+
+[![شاهد العرض التعريفي لـ SDD-DB](https://img.youtube.com/vi/Mc8gRIg_M1Y/hqdefault.jpg)](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+
+▶ [شاهد العرض التعريفي على YouTube](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+
 ## لماذا SDD-DB
 
 - **لا افتراضات صامتة.** كل ما لا تذكره مصادرك يصبح سؤالًا، أو فرضية مكتوبة تقبلها أو تصحّحها.

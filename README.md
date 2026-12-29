@@ -13,6 +13,12 @@ SDD-DB is an agentic database designer. Give it your business rules, documents a
 > **The AI proposes, scripts verify, you decide.**
 > The AI never writes the SQL. A Python engine produces it from the model you approved.
 
+## Video presentation
+
+[![Watch the SDD-DB video presentation](https://img.youtube.com/vi/Mc8gRIg_M1Y/hqdefault.jpg)](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+
+▶ [Watch the video presentation on YouTube](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+
 ## Why SDD-DB
 
 - **No silent guesses.** Whatever your sources do not say becomes a question or a written assumption that you accept or correct.

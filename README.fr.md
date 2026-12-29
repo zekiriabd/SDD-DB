@@ -13,6 +13,12 @@ SDD-DB est un concepteur de bases de données agentique. Donnez-lui vos règles,
 > **L'IA propose, des scripts vérifient, vous décidez.**
 > L'IA n'écrit jamais le SQL. Un moteur Python le produit à partir du modèle que vous avez validé.
 
+## Présentation en vidéo
+
+[![Voir la présentation vidéo de SDD-DB](https://img.youtube.com/vi/Mc8gRIg_M1Y/hqdefault.jpg)](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+
+▶ [Voir la présentation vidéo sur YouTube](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+
 ## Pourquoi SDD-DB
 
 - **Aucune supposition silencieuse.** Ce que vos sources ne disent pas devient une question, ou une hypothèse écrite que vous acceptez ou corrigez.
