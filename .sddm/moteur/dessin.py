@@ -343,9 +343,9 @@ def physique(projet: str, mpd: dict, dec: dict, r: dict, repere: str) -> str:
         formes.append("</g>")
     nom = LIBELLES.get(moteur) or dec["moteur"]["saisi"] or moteur
     reserve = preuves.reserve(r)
-    essai = {"teste": f"script testé sur une base jetable, {r['cas_joues']} cas conformes" + (f", réserve : {reserve}" if reserve else ""), "non_teste": f"script NON TESTÉ : {r['raison']}",
-             "echec": "EN ÉCHEC, ne pas utiliser : " + "; ".join(r["problemes"][:2])}[r["verdict"]]
-    return _page(f"MPD : {projet}", [f"{nom} {dec['moteur']['version'] or ''}".strip() + f"  |  {essai}"[:170],
+    essai = {"teste": f"script testé sur une base jetable, {r.get('cas_joues')} cas conformes" + (f", réserve : {reserve}" if reserve else ""), "non_teste": f"script NON TESTÉ : {r.get('raison')}",
+             "neutre": "schéma neutre, le même pour toutes les bases", "echec": "EN ÉCHEC, ne pas utiliser : " + "; ".join((r.get("problemes") or [])[:2])}[r["verdict"]]
+    return _page(f"MPD : {projet}", [(f"{nom} {dec['moteur']['version'] or ''}".strip() + "  |  " if r["verdict"] != "neutre" else "") + essai[:165],
                                      f"{len(boites)} tables  |  repère {repere}"],
                  ["PK clé primaire, FK clé étrangère, U unique.  Gras : obligatoire, gris : facultatif.",
                   "Fourche : plusieurs lignes, barre : une seule, rond et pointillé : lien facultatif."], lignes + formes, boites)

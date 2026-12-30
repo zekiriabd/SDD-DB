@@ -1,14 +1,7 @@
 <!-- Repris de SDD_Pro, rules/db-reverse-tsql.md (Apache 2.0) ; sommaire et renvois internes retirés. -->
 # Règle — Sémantique SQL pour le reverse base de données
 
-> **Socle d'expertise partagé** par les 5 agents du reverse DB
-> (`reverse-db-architect`, `reverse-sql-analyst`, `reverse-sql-function-analyst`,
-> `reverse-sql-view-analyst`, `reverse-sql-trigger-analyst`). Ils diffèrent par
-> l'**angle** — une opération, un calcul, une projection, un invariant — pas par
-> ce qu'ils savent du SQL. Factoriser ce socle évite qu'ils dérivent les uns des
-> autres sur la même construction.
-
-Cette règle ne dit pas *quoi produire* (c'est le prompt de chaque agent). Elle
+Cette règle ne dit pas *quoi produire* (c'est la fiche de chaque type d'objet). Elle
 dit **comment lire correctement une construction SQL**, en particulier celles
 qui se lisent de travers et produisent une User Story fausse mais crédible.
 

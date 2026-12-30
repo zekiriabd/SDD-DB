@@ -3,7 +3,8 @@
 Protège les validations humaines, les fichiers calculés des projets et les mots de passe, et réserve
 l'accès aux bases au moteur. C'est un garde-fou, pas une barrière étanche : quelques règles courtes sur les commandes
 et le texte des scripts évitent les gestes ordinaires, pas un nom composé, un encodage ou un langage inattendu.
-Une validation forgée quand même est détectée après coup (moteur/authenticite.py) ; un mot de passe lu ne l'est pas :
+Une validation se fait dans le chat : la commande qui l'enregistre ne passe que si la conversation contient un vrai « Oui » de
+l'utilisateur à la question qui porte son repère. Une validation forgée quand même est détectée après coup (moteur/authenticite.py) ; un mot de passe lu ne l'est pas :
 donner à SDD-DB un compte de base en lecture seule.
 L'application elle-même (.sddm/, bootstrap.py…) n'est pas bloquée : l'agent la modifie quand l'utilisateur le demande.
 """
@@ -209,11 +210,11 @@ def refus_ecriture(chemin: str) -> str | None:
     except ValueError:
         return None
     if rel.endswith("/sceaux.json"):
-        return "sceaux.json est écrit par projet.py sceller"
+        return "sceaux.json est écrit par le moteur"
     if rel.endswith("/approbations.json"):
         return VALIDE
     if rel.endswith(("/mpd-relationnel.json", "/mpd-documents.json")):
-        return "le schéma physique est écrit par projet.py generer, à partir du modèle"
+        return "le schéma physique est calculé par le moteur, à partir du modèle"
     if re.match(r"projets/[^/]+/(sortie|markdown|brouillon)/", rel):
         return "les dossiers sortie, markdown et brouillon sont réservés au moteur"
     if re.match(r"projets/[^/]+/versions(/|$)", rel):
@@ -223,15 +224,76 @@ def refus_ecriture(chemin: str) -> str | None:
     return None
 
 
+# --- l'accord de l'utilisateur, relu dans la conversation -------------------------------------------
+ACCORDS = r"valider|adopter|importer-reponses|livrer-evolution"
+AVEC_REPERE = re.compile(rf"(?:python3?|py)(?:\.exe)?\s+\S*\.sddm/moteur/projet\.py\s+(?:{ACCORDS})\s+[\w.-]+\s+([0-9a-f]{{8}})(?:\s+\d+)?")
+OUI = re.compile(r"\s*(oui|ok|yes|d'accord|je valide|j'accepte|je confirme|c'est bon)\b(?!.*\b(mais|sauf|non|pas)\b)", re.I | re.S)
+
+
+def _texte(contenu: object) -> str:
+    if isinstance(contenu, list):
+        return "\n".join(str(b.get("text") or "") for b in contenu if isinstance(b, dict) and b.get("type") == "text")
+    return contenu if isinstance(contenu, str) else ""
+
+
+def accord(conversation: Path, repere: str) -> bool:
+    """La dernière réponse de l'utilisateur depuis que ce repère a été montré est-elle un « Oui » ?
+
+    Compte : la réponse choisie dans AskUserQuestion à une question qui cite le repère, ou un message écrit par une personne. Ce que l'agent, un
+    sous-agent ou le harness écrit ne compte jamais.
+    """
+    vu, oui, questions = False, False, set()
+    with open(conversation, encoding="utf-8", errors="replace") as lignes:
+        for ligne in lignes:
+            montre = repere in ligne
+            if not montre and not vu:
+                continue
+            try:
+                x = json.loads(ligne)
+            except ValueError:
+                continue
+            contenu = (x.get("message") or {}).get("content")
+            blocs = [b for b in contenu if isinstance(b, dict)] if isinstance(contenu, list) else []
+            if x.get("type") == "assistant":
+                questions |= {b.get("id") for b in blocs if b.get("type") == "tool_use" and b.get("name") == "AskUserQuestion"
+                              and repere in json.dumps(b.get("input"), ensure_ascii=False)}
+                vu = vu or montre
+            elif x.get("type") != "user":
+                continue
+            elif resultats := [b for b in blocs if b.get("type") == "tool_result"]:
+                vu, r = vu or montre, x.get("toolUseResult")
+                if isinstance(r, dict) and any(b.get("tool_use_id") in questions and not b.get("is_error") for b in resultats):
+                    dites = [str(v) for q, v in (r.get("answers") or {}).items() if repere in q]
+                    oui = bool(dites) and all(OUI.match(v) for v in dites)
+            elif vu and (x.get("origin") or {}).get("kind") == "human" and not x.get("isMeta") and not x.get("isCompactSummary"):
+                oui = bool(OUI.match(_texte(contenu)))
+    return oui
+
+
+def refus_accord(cmd: str, conversation: str | None) -> str | None:
+    """Enregistrer un accord : la commande s'écrit en clair, seule, avec le repère auquel l'utilisateur a dit « Oui »."""
+    c = re.sub(r"[\"'`^]", "", cmd.replace("\\", "/"))
+    if re.search(r"projet\.py\s+[$%(]", c):
+        return "l'action du moteur s'écrit en toutes lettres"
+    if not re.search(rf"projet\.py\b[^\n]*\b({ACCORDS})\b", c):
+        return None
+    m = AVEC_REPERE.fullmatch(re.sub(r"^\s*cd\s+[^;&|\n]+\s*(&&|;)\s*", "", c).strip())
+    if m is None:       # demander un repère, ou relire un fichier de réponses, n'enregistre encore rien
+        return "cette commande se lance seule, telle que le moteur l'a rendue" if re.search(r"(?<![\w.])[0-9a-f]{8}(?![\w.])|[$%]\w", c) else None
+    if conversation is None:        # harness qui ne donne pas la conversation : le README le dit
+        return None
+    if not Path(conversation).is_file() or not accord(Path(conversation), m[1]):
+        return f"l'utilisateur n'a pas répondu « Oui » à la question qui porte le repère {m[1]} : pose-la, et attends sa réponse"
+    return None
+
+
 def refus_texte(c: str) -> str | None:
     """Ce qui est refusé partout, dans une commande comme dans un script."""
     nu = re.sub(r"[\"'`^]", "", c)      # ils ne changent pas la commande que le shell exécute
     if SECRETS.search(nu):
         return SECRET
-    if re.search(r"approuver|approbations|\bappr\w*[*?\[]|import[^\n;]*\bauthenticite\b", nu, re.I):
+    if re.search(r"approuver|approbations|\bappr\w*[*?\[]|\b(import|from|import_module|run_path|run_module)\b[^\n;]*\b(authenticite|validation)\b", nu, re.I):
         return VALIDE
-    if re.search(r"importer[-_]?reponses", nu, re.I):
-        return "seul l'utilisateur importe des réponses, dans son terminal"
     if re.search(r"\b(import|from|import_module|run_path|run_module)\b[^\n;&|]*\b(reverse_base|conn_string)\b|\b_chaines\b", nu, re.I):
         return "le reverse se lance par sa commande : l'importer donnerait les chaînes de connexion"
     if LANCE.search(c) and CHAINE_CLIENT.search(c):
@@ -239,7 +301,7 @@ def refus_texte(c: str) -> str | None:
     return None
 
 
-VALIDE = "seul l'utilisateur valide, dans son terminal"
+VALIDE = "une validation s'enregistre seulement par projet.py, après le « Oui » de l'utilisateur"
 SANS_LANCER = CHERCHEURS | {"ls", "dir", "cat", "head", "tail", "wc", "diff", "cd", "echo", "git", "rm"}
 
 
@@ -270,12 +332,21 @@ def refus_commande(cmd: str, base: Path = RACINE) -> str | None:
     seul = re.search(r"(?<![\w.-])(versions|sortie|markdown|brouillon)(?![\w.-])", re.sub(r"projet\.py\s+\w+", "", c), re.I)
     c = re.sub(r"\bpython\S*\s+\.sddm/(moteur/projet|reverse/reverse_base)\.py\b", "python", c)       # lancer le moteur n'est pas y écrire
     ecrit = ECRITURE.search(c) or ECRITURE_AUTRE.search(c) or ECRITURE_CODE.search(c)
+    if ecrit and copie_ailleurs(c, toutes):
+        return None
     if ecrit and re.search(RESERVES, c, re.I) or ECRITURE_AUTRE.search(c) and seul:
         return RESERVE
     return None
 
 
-RESERVE = ("les relectures scellées, l'historique, le schéma physique et les dossiers sortie, markdown et brouillon d'un projet sont "
+def copie_ailleurs(c: str, toutes: list[tuple[list[str], bool]]) -> bool:
+    """Copier depuis un dossier réservé est une lecture : seule la destination compte."""
+    copies = [mots for mots, _ in toutes if any(x.search(" ".join(mots)) for x in (ECRITURE, ECRITURE_AUTRE, ECRITURE_CODE))]
+    return bool(copies) and ">" not in c and all(nom(mots[0]) in ("cp", "copy", "copy-item") and len(mots) == 3 and not any(x.startswith("-") for x in mots)
+                                                 and not re.search(RESERVES, mots[2] + "/", re.I) for mots in copies)
+
+
+RESERVE = ("l'historique, le schéma physique et les dossiers sortie, markdown et brouillon d'un projet sont "
            "écrits par le moteur")
 
 
@@ -315,7 +386,7 @@ def main() -> int:
         if outil in LECTURES | RECHERCHES:
             raison = refus_lecture(outil, entree, base)
         else:
-            raison = refus_commande(entree["command"], base) if "command" in entree else None
+            raison = (refus_accord(entree["command"], appel.get("transcript_path")) or refus_commande(entree["command"], base)) if "command" in entree else None
             raison = raison or ((refus_ecriture(chemin) or refus_script(chemin, entree)) if chemin else None)
     except Exception as exc:  # noqa: BLE001 : une entrée illisible est refusée
         raison = f"entrée du hook illisible ({type(exc).__name__})"

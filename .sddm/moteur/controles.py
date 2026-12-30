@@ -12,8 +12,8 @@ from jsonschema import Draft202012Validator, ValidationError
 from jsonschema.validators import extend
 
 from moteur import calcul, exemples as cas_neutres
-from moteur import coherence, conversion, dialectes, documents, droits, ecrans, hypotheses, lectures, legacy, liens, mld, phrases, refus, relectures, valeurs
-from moteur.commun import DOCUMENTS, DOSSIERS, SCHEMAS, charger, famille, sha_fichier
+from moteur import coherence, conversion, dependances, dialectes, documents, droits, ecrans, hypotheses, lectures, legacy, liens, mld, refus, valeurs
+from moteur.commun import DOCUMENTS, DOSSIERS, SCHEMAS, charger, famille, parcours, sha_fichier
 
 
 def _motif(v, motif: str, x: Any, _):
@@ -24,23 +24,8 @@ def _motif(v, motif: str, x: Any, _):
 
 VALIDATEUR = extend(Draft202012Validator, {"pattern": _motif})
 
-SUJETS_METIER = ("identification", "cycle_de_vie", "historisation", "suppression", "droits",
-                 "donnees_personnelles", "formats", "synonymes", "acces_simultanes", "tracabilite",
-                 "acteurs", "restitutions", "sous_types", "valeurs_multiples", "referentiels")
-SUJETS_PAR_CONCEPT = hypotheses.PAR_CONCEPT
-# Ce qui fixe les entités d'abord, puis leurs identifiants et leurs liens ; le reste ensuite.
-ORDRE = ("contradiction", "perimetre", "acteurs", "synonymes", "identification", "sous_types", "cardinalite", "valeurs_multiples",
-         "historisation", "cycle_de_vie", "suppression", "referentiels", "reprise_existant")
-SUJETS_TECHNIQUES = ("cle_primaire", "nommage", "transactions", "volumes",
-                     "moteur", "version", "exports")
-# NoSQL : le moteur d'abord, car ses limites jugent le plan des documents.
-SUJETS_NOSQL = ("moteur", "version", "imbrication", "cle_primaire", "nommage", "transactions", "volumes", "exports")
-FACULTATIFS_NOSQL = ("type_base", "recherche")
 # Fichiers posés par le système ou par un logiciel ouvert : ce ne sont pas des sources.
 PARASITES = re.compile(r"^(~\$|\.)|^(thumbs\.db|desktop\.ini)$", re.I)
-LOT = 4                 # questions posées à la fois
-SANS_TRACE = ("aucune relecture scellée ni validation ne le connaît : corrige l'identifiant s'il est faux ; s'il a été abandonné avant, retire-le "
-              "et ajoute-le à la `raison` de la question")
 ECHELLE_MAX = 30        # la plus stricte : MySQL
 PRECISION_MAX = 38      # la plus stricte des quatre bases : SQL Server et Oracle
 # Types qui ont un ordre, et leur famille : deux données se comparent dans la même famille.
@@ -90,7 +75,7 @@ def cadrage(projet: Path) -> list[str]:
             pb.append(f"source modifiée depuis le cadrage : {k}")
         if declares[k]["nature"] != reels[k]["nature"]:
             pb.append(f"nature incohérente avec le dossier : {k}")
-    return sorted(pb) + _doublons("sources", c["sources"]) + legacy.declarations(c["sources"])
+    return sorted(pb) + _doublons("sources", c["sources"]) + (legacy.declarations(c["sources"]) if parcours(projet) == 1 else [])
 
 
 def _doublons(titre: str, elements: list[dict]) -> list[str]:
@@ -198,22 +183,16 @@ def extraction(projet: Path) -> list[str]:
     connus, textes = _references(projet)
     pb += _sources(projet, d["concepts"] + d["donnees"] + r + d.get("dependances", []) + liens.sourcables(d)
                    + [x for x in q if x.get("sources")], connus, textes)
-    pb += liens.inventaire(d, q) + ecrans.inventaire(
+    # Parcours unique : les liens s'écrivent une seule fois, dans le modèle.
+    pb += (liens.inventaire(d, q) if "liens" in d or parcours(projet) == 1 else []) + ecrans.inventaire(
         projet, textes, _normal, lambda lieu, ref: _lieu_accepte(lieu, textes[ref], conversion.pages_scannees(
             projet, next(s["chemin"] for s in charger(projet, "cadrage")["sources"] if s["id"] == ref))))
-    pb += coherence.contradictions_tranchees(q) + _dependances(q) + _series(q)
+    pb += _dependances(q)
     concepts = {c["id"] for c in d["concepts"]}
     elements = concepts | connus["source"] | connus["regle"] | {a["id"] for a in d["donnees"]} | {l["id"] for l in d.get("liens", [])}
     elements |= {x["id"] for x in ecrans.tous(projet)}
-    perdus = [(x["id"], i) for x in q for i in x.get("concerne", [])
-              if i not in elements and i.split("-")[0] in ("CPT", "ATT", "RG", "SRC", "LIE", "ECR")]
-    anciens = [(x["id"], a["id"]) for x in q for a in x.get("concernait", [])]
-    if perdus or anciens:
-        existe = relectures.ayant_existe(projet)
-        pb += [f"{x} : concerne un élément inconnu {i} ; " + ("s'il a été abandonné, déplace-le dans `concernait`, avec la raison"
-                                                             if i in existe else SANS_TRACE) for x, i in perdus]
-        pb += [f"{x} : `concernait` cite {i}, toujours présent : mets-le dans `concerne`" for x, i in anciens if i in elements]
-        pb += [f"{x} : `concernait` cite {i}, que le moteur n'a jamais vu dans ce projet ; {SANS_TRACE}" for x, i in anciens if i not in elements | existe]
+    pb += [f"{x['id']} : concerne un élément inconnu {i} ; s'il a été abandonné, déplace-le dans `concernait`, avec la raison" for x in q
+           for i in x.get("concerne", []) if i not in elements and i.split("-")[0] in ("CPT", "ATT", "RG", "SRC", "LIE", "ECR")]
     pb += [f"{a['id']} : concept inconnu {a['concept']}" for a in d["donnees"] if a["concept"] not in concepts]
     pb += [x for a in d["donnees"] for x in _precision(a)]
     for x in d.get("dependances", []):
@@ -229,8 +208,12 @@ def extraction(projet: Path) -> list[str]:
     citees = {s["ref"] for e in d["concepts"] + d["donnees"] + r + d.get("dependances", []) + liens.sourcables(d) for s in e["sources"]}
     # Un écran est suivi par son inventaire : l'ignorer en bloc, ou ne pas le citer, n'y change rien.
     citees |= {i["source"] for i in d["ignores"]} | {e["source"] for e in ecrans.tous(projet)}
-    pb += [f"source jamais utilisée : {s}" for s in sorted(connus["source"] - citees)] + legacy.oublis(projet, d)
-    return pb
+    pb += [f"source jamais utilisée : {s} ; cite-la, ou écris dans `ignores` pourquoi elle n'apporte rien" for s in sorted(connus["source"] - citees)]
+    if parcours(projet) == 1:
+        return pb + legacy.oublis(projet, d)
+    pb += [f"{a['id']} ({a['nom']}) : donne son type et dis si elle est obligatoire ; si rien ne le dit, choisis" for a in d["donnees"]
+           if not a["calculee"] and None in (a["type"], a["obligatoire"])]
+    return pb + hypotheses.refus(q) + dependances.manques(d)
 
 
 def _precision(a: dict) -> list[str]:
@@ -295,17 +278,6 @@ def _types_des_contraintes(contraintes: list[dict], donnees: dict[str, dict]) ->
     return pb
 
 
-def _series(questions: list[dict]) -> list[str]:
-    """Un sujet se pose dans sa série. `suppression` se précise côté par côté dans la série technique."""
-    pb = []
-    for q in questions:
-        interdits = {*SUJETS_TECHNIQUES, *SUJETS_NOSQL, *FACULTATIFS_NOSQL} if q["serie"] == "metier" else {*SUJETS_METIER, "reprise_existant"} - {"suppression"}
-        if q["sujet"] in interdits:
-            autre = "technique" if q["serie"] == "metier" else "metier"
-            pb.append(f"{q['id']} : le sujet « {q['sujet']} » se pose dans la série {autre}")
-    return pb
-
-
 def _dependances(questions: list[dict]) -> list[str]:
     """Une dépendance désigne une question qui existe, et l'on peut toujours commencer quelque part."""
     dep = {q["id"]: q.get("depend_de", []) for q in questions}
@@ -317,113 +289,6 @@ def _dependances(questions: list[dict]) -> list[str]:
     return pb + ([f"dépendances en boucle entre questions : {', '.join(boucle)}"] if boucle else [])
 
 
-def _fiches(dico: dict) -> list[str]:
-    """Une ligne par concept dont une donnée stockée n'a pas encore son type ou son caractère obligatoire."""
-    pb = []
-    for c in dico["concepts"]:
-        manque = [f"{a['nom']} : {' et '.join(x for x, vide in (('type', a['type'] is None), ('obligatoire ou non', a['obligatoire'] is None)) if vide)}"
-                  for a in dico["donnees"] if a["concept"] == c["id"] and not a["calculee"] and None in (a["type"], a["obligatoire"])]
-        if manque:
-            pb.append(f"fiche à confirmer, {c['id']} ({c['nom']}) : {' ; '.join(manque)}")
-    return pb
-
-
-def _sans_effet(projet: Path, tout: bool) -> list[str]:
-    """Réponses qu'aucun élément ne cite. Avant le modèle (`tout` faux), les cardinalités attendent encore leur place."""
-    citees: set[str] = set()
-    for nom in ("dictionnaire", "regles", "mcd", "exemples", "ecrans"):
-        if (c := charger(projet, nom)) is not None:
-            citees |= set(re.findall(r'"(Q-\d{3,})"', json.dumps(c)))
-    return [f"{q['id']} : réponse reportée dans aucun élément ; cite-la comme source là où elle joue, ou explique dans "
-            f"`sans_effet` pourquoi elle ne change rien : {q['question']}"
-            for q in charger(projet, "questions")["questions"]
-            if q["serie"] == "metier" and q["statut"] == "repondue" and q["id"] not in citees and not q.get("sans_effet")
-            and not q.get("alerte") and (tout or q["sujet"] != "cardinalite")]
-
-
-def _a_poser(projet: Path, serie: str) -> tuple[list[dict], list[dict], set[str]]:
-    """(questions à poser maintenant, questions qui attendent une autre réponse, identifiants ouverts)."""
-    qs = [q for q in charger(projet, "questions")["questions"] if q["serie"] == serie]
-    ouvertes = {q["id"] for q in qs if q["statut"] in ("ouverte", "differee")}
-    # Ce qui change le modèle se demande avant la validation, même si l'agent l'a dit non bloquant.
-    c = hypotheses.Contexte(projet)
-    voulues = {q["id"] for q in qs if q["id"] in ouvertes and (q["bloquante"] or hypotheses.a_poser(q, c))}
-    while plus := {x for q in qs if q["id"] in voulues for x in q.get("depend_de", []) if x in ouvertes} - voulues:
-        voulues |= plus
-    a_poser = sorted((q for q in qs if q["id"] in voulues),
-                     key=lambda q: hypotheses.rang(q, c, ORDRE))
-    pretes = [q for q in a_poser if not ouvertes & set(q.get("depend_de", []))]
-    return pretes, [q for q in a_poser if q not in pretes], ouvertes
-
-
-def questionnaire(projet: Path, serie: str) -> list[str]:
-    """Ce qui reste à demander pour clore une série. Une question non bloquante attend : `questions_en_attente`."""
-    pretes, attendent, ouvertes = _a_poser(projet, serie)
-    c = hypotheses.Contexte(projet)
-    pb = [f"{q['id']} {_attente(q)} ({'bloquante' if q['bloquante'] else hypotheses.a_poser(q, c) or 'une question bloquante en dépend'}) : {q['question']}"
-          for q in pretes]
-    pb += [f"{q['id']} attend la réponse à {', '.join(x for x in q['depend_de'] if x in ouvertes)}, ne la pose pas encore"
-           for q in attendent]
-    return pb + _autres_points(projet, serie)
-
-
-def resume(projet: Path) -> dict[str, Any]:
-    """La série métier en bref, pour le statut : le prochain lot, sur un même sujet, et le nombre de ce qui reste."""
-    pretes, attendent, ouvertes = _a_poser(projet, "metier")
-    c = hypotheses.Contexte(projet)
-    # Un détail encore ouvert rejoint le tableau d'hypothèses, sauf s'il attend déjà quelqu'un. Une question bloquante, jamais d'office.
-    n, voulues = len(pretes) + len(attendent), {q["id"] for q in pretes + attendent}
-    details = [q["id"] for q in c.questions if q["serie"] == "metier" and q["statut"] == "ouverte" and q["id"] not in voulues]
-    # Une contradiction se tranche seule : la réponse à l'une peut changer les suivantes.
-    lot = [q for q in pretes if q["sujet"] == pretes[0]["sujet"]][:1 if pretes and pretes[0]["sujet"] == "contradiction" else LOT]
-    points = _autres_points(projet, "metier")
-    if len(points) > LOT:
-        points = points[:LOT] + [f"et encore {len(points) - LOT} : python .sddm/moteur/projet.py controler {projet.name}"]
-    out = {"problemes": points, "reste": {"a_poser": n - len(lot),
-                                          "non_bloquantes": len(ouvertes) - n}}
-    if lot:
-        out["prochain_lot"] = {"sujet": lot[0]["sujet"], "questions": [_a_montrer(q) for q in lot]}
-    if details:
-        out["a_passer_en_hypothese"] = details
-    if (h := sum(map(len, hypotheses.restantes(c, "metier")))):
-        out["hypotheses"] = {"nombre": h, "quand": "après les questions" if pretes or attendent or details else "maintenant : un seul tableau, à accepter en bloc ou à corriger ligne par ligne"}
-    if x := hypotheses.ecartes(c):
-        out["sujets_ecartes"] = x
-    return out
-
-
-def _a_montrer(q: dict) -> str:
-    """La question avec ses choix et le choix conseillé : rien à relire dans questions.json."""
-    conseil = q.get("recommandation") and f" | conseillé : {q['recommandation']}" + (f" ({q['raison']})" if q.get("raison") else "")
-    return f"{q['id']} {_attente(q)} : {q['question']}" + (f" | choix : {' / '.join(q['choix'])}" if q.get("choix") else "") + (conseil or "")
-
-
-def _autres_points(projet: Path, serie: str) -> list[str]:
-    """Ce qui empêche de clore une série, en dehors des questions ouvertes."""
-    c = hypotheses.Contexte(projet)
-    qs, pb = [q for q in c.questions if q["serie"] == serie], []
-    vus = {q["sujet"] for q in qs}
-    sujets = SUJETS_METIER if serie == "metier" else SUJETS_NOSQL if famille(projet) in DOCUMENTS else SUJETS_TECHNIQUES
-    if serie == "metier":
-        if any(s["nature"] in ("ecran-legacy", "base-legacy") for s in charger(projet, "cadrage")["sources"]):
-            sujets += ("reprise_existant",)
-    pb += hypotheses.refus(c, serie, sujets) + hypotheses.a_accepter(projet, c, serie)
-    if serie == "metier":
-        pb += coherence.relecture_traitee(projet) + _sans_effet(projet, tout=False)
-        pb += _fiches(charger(projet, "dictionnaire")) + liens.a_etablir(charger(projet, "dictionnaire"), _repondues(projet))
-        pb += ecrans.a_trancher(projet)
-        for s in SUJETS_PAR_CONCEPT:
-            couverts = {i for q in qs if q["sujet"] == s for i in q.get("concerne", [])}
-            manque = [f"{c['id']} ({c['nom']})" for c in charger(projet, "dictionnaire")["concepts"] if c["id"] not in couverts]
-            if s in vus and manque:
-                pb.append(f"sujet « {s} » à aborder aussi pour : {', '.join(manque)}")
-    return pb + [f"sujet obligatoire non abordé : {s}" for s in sujets if s not in vus]
-
-
-def _attente(q: dict) -> str:
-    return f"différée, réponse attendue de {q['attend_de']}" if q["statut"] == "differee" else "ouverte"
-
-
 def _repondues(projet: Path) -> set[str]:
     return {q["id"] for q in charger(projet, "questions")["questions"] if q["statut"] in ("repondue", "hypothese")}
 
@@ -433,20 +298,6 @@ def _sans_reponse(projet: Path, elements: list[dict]) -> list[str]:
     closes = _repondues(projet)
     return [f"{e['id']} : {s['ref']} n'a pas de réponse, elle ne prouve rien" for e in elements for s in e["sources"]
             if s["type"] == "question" and s["ref"].startswith("Q-") and s["ref"] not in closes]
-
-
-def questions_bloquantes(projet: Path) -> list[str]:
-    """Celles qui arrêtent le parcours tant qu'elles n'ont pas de réponse."""
-    qs = (charger(projet, "questions") or {"questions": []})["questions"]
-    return [f"{q['id']} {_attente(q)} : {q['question']}" for q in qs if q["statut"] in ("ouverte", "differee") and q["bloquante"]]
-
-
-def questions_en_attente(projet: Path) -> list[str]:
-    """Ce qui n'arrête pas une série, mais doit être clos avant la génération : questions non bloquantes, hypothèses."""
-    qs = (charger(projet, "questions") or {"questions": []})["questions"]
-    return [f"{q['id']} {_attente(q)} : {q['question']}" for q in qs
-            if q["statut"] in ("ouverte", "differee") and not q["bloquante"]] + [
-            f"{q['id']} hypothèse à confirmer : {q['question']} -> {q['reponse']}" for q in qs if q["statut"] == "hypothese"]
 
 
 def mcd(projet: Path) -> list[str]:
@@ -521,13 +372,11 @@ def mcd(projet: Path) -> list[str]:
         if r["attributs"] and any(p["max"] == "1" for p in r["pattes"]):
             pb.append(f"{r['id']} : porte des attributs alors qu'un côté est à 1, place-les dans l'entité")
     pb += _verbes(rels, noms) + _boucles(ents, rels, spes)
-    pb += _types_des_contraintes(m["contraintes"], donnees) + _unicites_d_un_lien(m["contraintes"], rels) + _sans_effet(projet, tout=True)
+    pb += _types_des_contraintes(m["contraintes"], donnees) + _unicites_d_un_lien(m["contraintes"], rels)
     pb += [f"{e['id']} : entité isolée non justifiée" for e in ents
            if e["id"] not in relies and not e.get("isolement_justifie")]
     pb += [f"{x['id']} : règle sans destination" for x in charger(projet, "regles")["regles"] if not x["destination"]]
-    pb += [f"{q['id']} : question bloquante ouverte" for q in charger(projet, "questions")["questions"]
-           if q["serie"] == "metier" and q["bloquante"] and q["statut"] in ("ouverte", "differee")]
-    return pb or _exemples(projet, m) or phrases.sans_cas(projet)
+    return pb or _exemples(projet, m)
 
 
 def _verbes(rels: list[dict], noms: dict[str, str]) -> list[str]:
@@ -683,14 +532,7 @@ def avertissements(projet: Path) -> list[str]:
     m, x = charger(projet, "mcd"), charger(projet, "exemples")
     if m is None or x is None or schema("mcd", m) or schema("exemples", x):
         return []
-    return contraintes_sans_cas(m["contraintes"], x["cas"]) + sans_essai(projet) + droits.regles_oubliees(projet)
-
-
-def sans_essai(projet: Path) -> list[str]:
-    """Phrases du testeur que la base n'essaie pas, quand le modèle se lit."""
-    if any((x := charger(projet, n)) is None or schema(n, x) for n in ("mcd", "exemples", "regles", "phrases")):
-        return []
-    return phrases.laissees(projet)
+    return (contraintes_sans_cas(m["contraintes"], x["cas"]) if parcours(projet) == 1 else []) + droits.regles_oubliees(projet)
 
 
 class _Neutre:
@@ -703,8 +545,10 @@ def _exemples(projet: Path, m: dict) -> list[str]:
     """Contraintes et cas concrets : ils se traduisent, et chaque règle vérifiable a son cas refusé."""
     regles = charger(projet, "regles")
     connus = {r["id"] for r in regles["regles"]} | {q["id"] for q in charger(projet, "questions")["questions"]}
-    pb = _doublons("contraintes", m["contraintes"])
+    pb, neuf = _doublons("contraintes", m["contraintes"]), parcours(projet) == 2
     x = charger(projet, "exemples")
+    if x is None and neuf:
+        x = {"preparation": [], "cas": []}
     if x is None:
         return pb + ["exemples.json manquant"]
     pb += schema("exemples", x)
@@ -720,6 +564,8 @@ def _exemples(projet: Path, m: dict) -> list[str]:
                              connus | {s["id"] for s in charger(projet, "cadrage")["sources"]})
     pb += [f"{e['id']} : justification inconnue {j}" for e in m["contraintes"] + x["cas"]
            for j in e["justifie_par"] if j not in connus]
+    if neuf:        # le script n'est joué nulle part : les cas concrets sont facultatifs, et le schéma neutre se calcule à part
+        return pb
     try:
         mpd = mld.construire(charger(projet, "dictionnaire"), regles, m, ESSAI)
         for c in cas_neutres.instructions(_Neutre, mpd, x):

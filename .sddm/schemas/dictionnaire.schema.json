@@ -350,6 +350,10 @@
               ]
             },
             "minItems": 1
+          },
+          "secret": {
+            "description": "Jeton, empreinte, mot de passe haché, code : se compare au caractère près.",
+            "type": "boolean"
           }
         }
       },
@@ -398,10 +402,11 @@
             "pattern": "^DEP-[0-9]{3,}$"
           },
           "determinant": {
+            "description": "Donnée(s), ou l'élément lui-même (CPT) quand rien de métier ne l'identifie ; deux CPT : la donnée appartient au lien.",
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^ATT-[0-9]{3,}$"
+              "pattern": "^(ATT|CPT)-[0-9]{3,}$"
             },
             "minItems": 1,
             "uniqueItems": true

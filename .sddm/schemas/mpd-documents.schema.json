@@ -503,6 +503,29 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "regles": {
+      "description": "Règles à garantir, en clair : le script choisit comment.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "enonce"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enonce": {
+            "type": "string"
+          },
+          "precision": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {

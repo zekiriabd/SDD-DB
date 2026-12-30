@@ -1,10 +1,10 @@
 """Historique des validations : lister, comparer, restaurer.
 
-Une validation = un fichier `versions/0001.json`, écrit par `approuver.py` et jamais réécrit. Il garde ce qui a été
+Une validation = un fichier `versions/0001.json`, écrit par `validation.py` et jamais réécrit. Il garde ce qui a été
 approuvé (`elements`) et les fichiers du modèle à cet instant (`fichiers`), pour pouvoir y revenir.
 Chaque version cite le sceau de la précédente, et chaque approbation le numéro de sa version : une version changée ou une
 fin d'historique effacée se voit. Les archives et approbations d'avant ces deux repères restent lisibles ; `authenticite` demande
-à l'utilisateur de les adopter.
+à l'utilisateur de les reconnaître.
 Sans archive, les validations d'avant l'historique sont relues dans `approbations.json`.
 """
 from __future__ import annotations

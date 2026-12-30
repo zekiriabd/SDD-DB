@@ -4,25 +4,35 @@ Un essai réel (29/12/2026) a dépensé l'essentiel de son budget en petites mod
 relit toute la conversation. L'agent écrit donc `modele/lot.json`, et le moteur reporte tout, ou rien.
 
     {"questions": {"questions": [{"id": "Q-012", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "…"}]},
-     "dictionnaire": {"donnees": [{"id": "ATT-014", "obligatoire": true}], "liens": [{"id": "LIE-003", "retirer": ["note"]}]},
-     "relecture": {"remarques": [{"id": "REM-002", "suite": {"action": "question", "question": "Q-012"}}]}}
+     "dictionnaire": {"donnees": [{"id": "ATT-014", "obligatoire": true}, {"id": "ATT-015", "retirer": ["format"]}]}}
 
 Identifiant connu : seuls les champs donnés changent, `retirer` enlève des champs. Identifiant nouveau : l'élément est ajouté. `supprimer`
-retire l'élément, sauf une question ou une remarque. `sources` et les autres listes sont remplacées, pas complétées. Un fichier absent est
+retire l'élément, sauf une question. `sources` et les autres listes sont remplacées, pas complétées. Un fichier absent est
 créé : un fichier que l'agent écrit lui-même lui revient en entier à chaque modification du moteur (302 000 caractères sur un essai).
+
+Écrire court coûte moins : une source s'écrit "SRC-001: citation exacte", "RG-003" ou "Q-002", et ce qui vaut sa valeur ordinaire (DEFAUTS) ne s'écrit pas.
 """
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
-from moteur import controles, hypotheses, versions
+from moteur import controles, hypotheses, neutre, versions
 from moteur.commun import SCHEMAS, ErreurProjet, charger
 
-FICHIERS = ("questions", "dictionnaire", "regles", "ecrans", "relecture", "mcd", "exemples", "decisions")
+FICHIERS = ("questions", "dictionnaire", "regles", "ecrans", "mcd", "exemples", "decisions")
 # Listes dont les éléments n'ont pas d'id : ce qui les distingue. Vide : la liste donnée remplace l'ancienne.
 CLES = {"ignores": ("element", "source"), "non_traduites": ("phrase",), "preparation": ()}
+# Un premier lot n'a pas à écrire les listes vides.
+VIDES = {"dictionnaire": {"concepts": [], "donnees": [], "ignores": [], "dependances": []}, "mcd": {"entites": [], "associations": [], "contraintes": []},
+         "exemples": {"preparation": [], "cas": []}, "decisions": neutre.DECISIONS}
+# Champs qu'un élément nouveau n'a pas à écrire.
+DEFAUTS = {"concepts": {"synonymes": []}, "donnees": {"defaut": None, "calculee": False, "figee": False, "donnee_personnelle": False},
+           "regles": {"destination": None}, "questions": {"serie": "metier", "bloquante": False, "statut": "hypothese"},
+           "associations": {"attributs": []}, "entites": {"attributs": []}}
+SOURCE = re.compile(r"(SRC-\d{3,})(?:\s*\(([^)]+)\))?\s*(?::\s*(.+))?", re.S)
 COURT = 12      # au-delà, le bilan compte au lieu de nommer
 
 
@@ -33,28 +43,31 @@ def enregistrer(projet: Path) -> dict:
     pb, neufs, bilan = [], {}, {}
     for nom, listes in lot.items():
         actuel = charger(projet, nom) if nom in FICHIERS else None
-        if nom not in FICHIERS or nom == "relecture" and actuel is None:
-            pb.append(f"{nom} : fichier inconnu, ou écrit par une relecture ; possibles : {', '.join(FICHIERS)}")
+        if nom not in FICHIERS:
+            pb.append(f"{nom} : fichier inconnu ; possibles : {', '.join(FICHIERS)}")
             continue
         if not isinstance(listes, dict):
             pb.append(f"{nom} : un objet est attendu, comme dans {nom}.json")
             continue
-        neuf = json.loads(json.dumps(actuel or {}))
+        listes = _sources_longues(listes)
+        neuf = json.loads(json.dumps(actuel or VIDES.get(nom, {})))
         if nom == "decisions":
             pb += _decider(listes, neuf, bilan)
         else:
             for cle, elements in listes.items():
                 pb += _reporter(nom, cle, elements, neuf, bilan)
+        if nom == "dictionnaire":
+            _sources_des_dependances(neuf)
+        elif nom == "mcd":
+            for x in neuf["associations"]:      # la preuve de l'association vaut pour ses nombres, sauf preuve propre à une patte
+                for p in x.get("pattes") or []:
+                    p.setdefault("sources", x.get("sources", []))
         if actuel is None:
             bilan.setdefault("crees", []).append(f"{nom}.json")
         pb += controles.schema(nom, neuf)
         neufs[nom] = neuf
     if not pb and "questions" in neufs:
-        vues = (charger(projet, "sceaux") or {}).get("hypotheses", {})
-        for q in neufs["questions"]["questions"]:       # `sources` est réservé aux hypothèses : une question qu'on pose n'en garde pas
-            if q["statut"] in ("ouverte", "differee") and q["id"] not in vues:
-                q.pop("sources", None)
-        pb = _jamais_montrees(projet, neufs["questions"]["questions"])
+        pb = hypotheses.non_montrees(projet, neufs["questions"]["questions"])
     if pb:
         raise ErreurProjet("rien n'est enregistré, corrige modele/lot.json : " + " ; ".join(pb[:12]))
     for nom, neuf in neufs.items():
@@ -97,8 +110,6 @@ def _reporter(nom: str, cle: str, elements: Any, neuf: dict, bilan: dict) -> lis
         k, retirer = cle_de(e), e.get("retirer", [])
         if not isinstance(retirer, list) or any(not isinstance(x, str) for x in retirer):
             pb.append(f"{ici} {k[0]} : `retirer` est une liste de noms de champs")
-        elif nom == "relecture" and (k not in connus or set(e) - {"id", "suite"}):
-            pb.append(f"relecture {k[0]} : seule la `suite` d'une remarque existante se change")
         elif "supprimer" in e:
             if nom == "questions" or e["supprimer"] is not True or k not in connus:
                 pb.append(f"{ici} {k[0]} : `supprimer` vaut true, sur un élément existant ; une question ne se supprime pas")
@@ -107,7 +118,9 @@ def _reporter(nom: str, cle: str, elements: Any, neuf: dict, bilan: dict) -> lis
             bilan.setdefault("supprimes", []).append(k[0])
         else:
             if k not in connus:
-                neuf[cle].append(connus.setdefault(k, {}))
+                neuf[cle].append(connus.setdefault(k, json.loads(json.dumps(DEFAUTS.get(cle, {})))))
+                if cle == "regles":
+                    connus[k]["compris"] = e.get("enonce")
                 bilan.setdefault("ajoutes", []).append(k[0])
             else:
                 bilan.setdefault("modifies", []).append(k[0])
@@ -117,6 +130,32 @@ def _reporter(nom: str, cle: str, elements: Any, neuf: dict, bilan: dict) -> lis
             for x in retirer:
                 connus[k].pop(x, None)
     return pb
+
+
+def _sources_longues(x: Any, cle: str | None = None) -> Any:
+    """"SRC-001 (page 2): citation" devient l'objet que le format attend."""
+    if isinstance(x, dict):
+        return {k: _sources_longues(v, k) for k, v in x.items()}
+    if not isinstance(x, list):
+        return x
+    if cle != "sources":
+        return [_sources_longues(y) for y in x]
+    out = []
+    for s in x:
+        if isinstance(s, str) and (m := SOURCE.fullmatch(s.strip())):
+            s = {"type": "source", "ref": m[1], **({"citation": m[3].strip()} if m[3] else {}), **({"lieu": m[2]} if m[2] else {})}
+        elif isinstance(s, str) and (m := re.fullmatch(r"(RG|Q)-\d{3,}", s.strip())):
+            s = {"type": "regle" if m[1] == "RG" else "question", "ref": s.strip()}
+        out.append(s)
+    return out
+
+
+def _sources_des_dependances(d: dict) -> None:
+    """Une dépendance sans source se lit au même endroit que la donnée qu'elle détermine."""
+    donnees = {a.get("id"): a for a in d.get("donnees", []) if isinstance(a, dict)}
+    for x in d.get("dependances") or []:
+        if isinstance(x, dict) and not x.get("sources") and isinstance(x.get("determine"), list) and x["determine"]:
+            x["sources"] = (donnees.get(x["determine"][0]) or {}).get("sources", [])
 
 
 def _citer(neuf: dict, ancien: dict) -> None:
@@ -138,17 +177,6 @@ def _citer(neuf: dict, ancien: dict) -> None:
                 _citer(x, avant[i] if len(pareils) > 1 and i < len(avant) and avant[i] in pareils else pareils[0] if pareils else {})
 
 
-def _jamais_montrees(projet: Path, neuves: list[dict]) -> list[str]:
-    """Une hypothèse de l'outil ne devient pas une réponse sans avoir été montrée telle quelle."""
-    c = hypotheses.Contexte(projet)
-    proposees = [(q, avant) for q in neuves if (avant := c.par_id.get(q["id"])) and hypotheses.proposee(avant)]
-    return [f"{q['id']} : hypothèse que l'utilisateur n'a pas vue ; montre le tableau, ou repasse-la en `ouverte` et pose-la d'abord"
-            for q, avant in proposees if q["statut"] in ("hypothese", "repondue") and q.get("auteur") and not hypotheses.presentee(avant, c)
-            ] + [f"{q['id']} : hypothèse du tableau ; acceptée ou corrigée, elle garde `sources`. Pour en faire une question, repasse-la d'abord en `ouverte`"
-                 for q, avant in proposees if q["statut"] == "repondue" and "sources" in avant and "sources" not in q
-                 and q["sujet"] != "contradiction" and hypotheses.presentee(avant, c)]
-
-
 def _type(s: Any, defs: dict, marge: str) -> str:
     if not isinstance(s, dict):
         return "tout" if s else "jamais"
@@ -166,6 +194,9 @@ def _type(s: Any, defs: dict, marge: str) -> str:
         lignes = []
         for k, v in s["properties"].items():
             note = v.get("description") if isinstance(v, dict) else None
+            if k == "sources":
+                lignes.append(f"{dedans}sources{'' if k in requis else '?'}: [source]")
+                continue
             lignes.append(f"{dedans}{k}{'' if k in requis else '?'}: {_type(v, defs, dedans)}" + (f"   // {note}" if note else ""))
         return "{\n" + "\n".join(lignes) + f"\n{marge}}}"
     types = s.get("type")
@@ -176,11 +207,16 @@ def _type(s: Any, defs: dict, marge: str) -> str:
     return out + (f" /{s['pattern']}/" if "pattern" in s else "")
 
 
-def format_court(nom: str | None) -> str:
+def format_court(noms: list[str]) -> str:
     """Le format d'un fichier du modèle, tiré de son schéma : « ? » veut dire facultatif. Le schéma complet reste la référence."""
     possibles = sorted(f.name.removesuffix(".schema.json") for f in SCHEMAS.glob("*.schema.json"))
-    if nom not in possibles:
+    if not noms or any(n not in possibles for n in noms):
         raise ErreurProjet(f"précise le format : {', '.join(possibles)}")
+    ordinaires = "Ne s'écrit pas quand il vaut : " + " ; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in DEFAUTS.items()) + '. Une règle : `compris` vaut `enonce`.'
+    return "\n\n".join(['source = "SRC-001: citation exacte" | "SRC-001 (page 2): citation" | "RG-003" | "Q-002"', ordinaires, *map(_format, noms)])
+
+
+def _format(nom: str) -> str:
     s = json.loads((SCHEMAS / f"{nom}.schema.json").read_text(encoding="utf-8"))
     defs = s.get("$defs", {})
     out = [f"{nom}.json = {_type(s, defs, '')}"] + [f"{k} = {_type(v, defs, '')}" for k, v in defs.items()]

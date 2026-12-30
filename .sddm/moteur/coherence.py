@@ -18,14 +18,6 @@ from moteur.dialectes.base import expression_reguliere
 ID = re.compile(r"\b(?:ATT|ENT|REL|RG|CTR|CPT|LIE|ECR|LEC|SPE|Q)-\d{3,}\b")
 
 
-# --- avant le modèle ---------------------------------------------------------
-def contradictions_tranchees(questions: list[dict]) -> list[str]:
-    """Une contradiction bloque toujours : ni hypothèse, ni « non applicable »."""
-    return [f"{q['id']} : une contradiction est bloquante et se tranche par une réponse de l'utilisateur"
-            for q in questions if q["sujet"] == "contradiction"
-            and (not q["bloquante"] or q["statut"] not in ("ouverte", "repondue"))]
-
-
 GRAVITES = {"bloquant": "bloquant", "a_preciser": "à préciser"}
 
 
@@ -33,27 +25,6 @@ def questions_de(remarque: dict) -> list[str]:
     """Questions posées à la suite d'une remarque : une seule, ou une liste."""
     q = (remarque.get("suite") or {}).get("question", [])
     return [q] if isinstance(q, str) else q
-
-
-def relecture_traitee(projet: Path, phases: tuple[str, ...] = ("extraction", "reponses")) -> list[str]:
-    """Chaque remarque du relecteur a une suite, et une contradiction devient toujours une question."""
-    sujets = {q["id"]: q["sujet"] for q in charger(projet, "questions")["questions"]}
-    pb = []
-    remarques = (charger(projet, "relecture") or {"remarques": []})["remarques"]
-    for r in sorted(remarques, key=lambda r: r.get("gravite") != "bloquant"):
-        s, posees = r.get("suite"), questions_de(r)
-        if r.get("phase", "extraction") not in phases:
-            continue
-        if not s:
-            pb.append(f"{r['id']} : remarque du relecteur sans suite ({r['nature']}, {r['element']}"
-                      + (f", {GRAVITES[r['gravite']]}" if r.get("gravite") else "") + ")")
-        elif s["action"] == "question" and (inconnues := [q for q in posees if q not in sujets]):
-            pb.append(f"{r['id']} : question inconnue {', '.join(inconnues)}")
-        elif r["nature"] == "contradiction" and (s["action"] != "question" or "contradiction" not in [sujets[q] for q in posees]):
-            pb.append(f"{r['id']} : une contradiction devient une question de sujet « contradiction »")
-        elif s["action"] != "question" and not s.get("explication"):
-            pb.append(f"{r['id']} : explique la correction ou le rejet")
-    return pb
 
 
 # --- dans le modèle ----------------------------------------------------------

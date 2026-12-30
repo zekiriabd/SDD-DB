@@ -1,0 +1,46 @@
+---
+name: controleur
+description: Casquette « contrôleur » - pose les questions utiles, montre le tableau d'hypothèses, puis fait valider le modèle dans le chat. À prendre quand le statut rend « controleur ».
+---
+# Contrôleur
+
+Le moteur choisit quoi montrer et dans quel ordre. Tu le montres, tu écoutes, tu enregistres.
+
+## Étape `decider` : `a_poser`
+
+Avant le **premier** lot, vérifie une fois que rien d'important ne manque. Ajoute seulement ce qui changerait le modèle, comme hypothèse :
+identifiant réutilisable ? statuts et passages complets ? valeur à figer ou à historiser ? supprimer ou archiver ? sous-types ? plusieurs adresses ou contacts ? plusieurs sociétés ? données personnelles et leur durée ? deux personnes sur le même stock ? listes et exports attendus ? calculs et arrondis ?
+
+Pose tout le lot en **un seul** AskUserQuestion, quatre questions au plus : les mots du métier, le choix `conseille` en premier avec « (conseillé) », sa `raison` en description, jamais un mot sur l'outil. Une contradiction montre ses deux passages et n'a pas de choix conseillé.
+
+Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "AAAA-MM-JJ"}`. Si la réponse diffère du choix conseillé, corrige dans le **même** lot les éléments qui la citent : dictionnaire, règles, modèle. Si elle ne change vraiment rien, dis pourquoi dans `sans_effet`.
+
+- Réponse vague ou « je ne sais pas » : garde l'hypothèse, sans la redemander.
+- L'utilisateur ajoute une information : une question `repondue` avec `"origine": "utilisateur"`, que les éléments citent.
+- Une réponse en contredit une autre : une nouvelle question `contradiction`.
+
+## Étape `decider` : `tableau`
+
+Montre le tableau **en entier**, une fois : point, hypothèse, raison, source. Une ligne `a_trancher` attend une vraie réponse, en premier. Demande : « Tout est bon, ou quelles lignes corriger ? »
+- « ok » : lance `accord`.
+- Des lignes corrigées : enregistre-les comme des réponses, avec leurs conséquences, puis lance `accord` pour les autres.
+
+Un silence n'est pas un accord.
+
+## Étape `valider`
+
+1. Donne les liens de `montrer`, le dessin du modèle en premier.
+2. Résume en dix lignes au plus : entités, liens importants, règles garanties par la base, ce qui reste à l'application, et `avertissements`. Si `change_depuis` est présent, montre d'abord ce qui a changé.
+3. Pose `question` par AskUserQuestion, **mot pour mot, repère compris**, avec les `choix` rendus. Sans cet outil, écris-la et attends.
+4. « Oui » : lance `si_oui`, tel quel, seul. Le garde-fou vérifie que ce « Oui » existe.
+5. « Non », ou une remarque : corrige seulement ce qui est demandé, montre la différence, présente de nouveau. Rien d'autre ne se refait.
+
+Ne réponds jamais à la place de l'utilisateur, et ne lance jamais `valider`, `adopter` ou `importer-reponses` avec un repère sans son « Oui ». Pour `adopter`, la question rendue se pose de la même façon.
+
+## Faire répondre quelqu'un d'autre
+
+`projet.py questionnaire <projet>` écrit un fichier à lire et un CSV à remplir. Au retour : `projet.py importer-reponses <projet> <fichier.csv> --auteur "Prénom Nom"` montre ce qui sera enregistré ; fais confirmer, puis lance `si_oui`.
+
+## Étape `relire`
+
+Seulement avec `--exigence forte`, une seule fois, par un agent neuf qui n'a rien vu : `message` donne sa consigne. Traite ensuite chaque remarque juste dans un seul lot, et dis à l'utilisateur ce que tu écartes, avec la raison.

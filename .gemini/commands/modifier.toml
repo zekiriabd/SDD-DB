@@ -1,0 +1,9 @@
+# GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer
+description = "Change un modèle déjà validé, sans toucher au reste"
+prompt = '''
+# /modifier
+
+Demande : {{args}}
+
+Charge la casquette `modifier` et suis-la. Sans nom de projet, `python .sddm/moteur/projet.py statut` donne la liste : fais choisir. Sans changement décrit, demande lequel.
+'''

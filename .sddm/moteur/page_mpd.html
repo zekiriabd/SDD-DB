@@ -306,8 +306,7 @@ function pageValider() {
     bloc("Choix faits sans vous interroger", liste(D.choix, "Aucun.")), bloc("Avertissements", liste(D.avertissements, "Aucun.")),
     bloc("Vos corrections", n.length ? el("ul", {}, n.map(([t, x]) => el("li", {}, el("b", {}, t), ` : ${x}`))) : el("p", { class: "vide" }, "Aucune. Pour en demander une, cliquez sur une table du schéma."),
       n.length ? el("p", {}, el("button", { onclick: e => copier(e.target, texte) }, "Copier les corrections"), " puis collez-les dans la conversation avec l'agent.") : ""),
-    D.verdict === "echec" ? "" : bloc("Valider", n.length ? el("p", {}, "Vous avez des corrections en attente : transmettez-les avant de valider.") : el("p", {}, "Si le schéma vous convient, lancez cette commande dans votre terminal :"),
-      el("p", {}, el("code", {}, D.commande), " ", el("button", { onclick: e => copier(e.target, D.commande) }, "Copier")), el("p", { class: "vide" }, `Repère de ce schéma : ${D.repere}. Le terminal doit afficher le même.`)));
+    D.verdict === "echec" ? "" : bloc("Valider", n.length ? el("p", {}, "Vous avez des corrections en attente : transmettez-les avant de valider.") : el("p", {}, "Si le schéma vous convient, répondez « Oui » à la question posée dans la conversation.")));
 }
 const theme = v => { document.documentElement.dataset.theme = v; garde.ecrire("theme", v) };
 $("#theme").onclick = () => theme(document.documentElement.dataset.theme === "sombre" ? "clair" : "sombre");

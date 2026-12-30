@@ -1,0 +1,287 @@
+"""Schéma physique neutre, le même pour toutes les bases, calculé depuis le modèle. Sans IA.
+
+Il reprend `mld.Constructeur`, vérifié par `coherence.fidelite`, puis le complète : secrets comparés au caractère près, compteurs jamais négatifs,
+textes interdits, liens qui doivent rester égaux, vues tirées des données calculées, et règles que le format ne sait pas dire, écrites en clair.
+Les noms viennent d'ici, jamais de l'agent : c'est ce qui permet de comparer un script, puis de faire évoluer la base.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from moteur import coherence, dialectes, documents, ecrans, mld, versions
+from moteur.commun import DOCUMENTS, ErreurProjet, charger, famille
+from moteur.dialectes.reserves import bases_reservant
+
+LONGUEUR = 30           # la plus stricte des bases encore en service
+NEUVES = ("exclut", "meme_lien")        # contraintes que `mld` ne connaît pas
+COMPTEUR = re.compile(r"(^|_)(nb|nbre|nombre|quantite|qte|compteur|effectif|stock|tentatives|occurrences)(_|$)")
+VIDES = {"de", "du", "des", "la", "le", "les", "et", "a", "au", "aux", "en", "par", "pour", "sur", "un", "une"}
+DECISIONS = {"cle_primaire": {"strategie": "bigint_auto", "exceptions": {}}, "nommage": "snake_case", "moteur": {"nom": "autre", "saisi": "schéma neutre", "version": None},
+             "exports": [], "suppressions": [], "index": [],
+             "choix_par_defaut": ["clé technique : numéro automatique", "noms en minuscules, séparés par « _ »",
+                                  "supprimer un élément encore utilisé est refusé"]}
+EXEMPLES = {"preparation": [], "cas": []}
+
+
+class Neutre(mld.Constructeur):
+    longueur_max = LONGUEUR
+
+    def nom(self, *parties: str) -> str:
+        """30 caractères au plus : d'abord les petits mots, puis des mots plus courts, puis une empreinte."""
+        n = self._assembler(liste := mld.mots("_".join(parties)))
+        if len(n) <= LONGUEUR:
+            return n
+        utiles = [m for i, m in enumerate(liste) if not i or m.lower() not in VIDES]
+        for taille in (12, 9, 7, 6, 5, 4):
+            if len(court := self._assembler([m[:taille] for m in utiles])) <= LONGUEUR:
+                return court
+        return f"{self._assembler([m[:4] for m in utiles])[:LONGUEUR - 5].rstrip('_')}_{hashlib.sha256(n.encode()).hexdigest()[:4]}"
+
+    def _assembler(self, liste: list[str]) -> str:
+        return "_".join(m.lower() for m in liste) if self.dec["nommage"] == "snake_case" else "".join(
+            m[:1].upper() + (m[1:].lower() if m.isupper() else m[1:]) for m in liste)
+
+    def attribut(self, t: dict, att: str) -> None:
+        """Le nom de la table n'est pas répété dans celui de la colonne, sauf si ce qui reste est un mot réservé ou déjà pris."""
+        a, avant = self.dico[att], self.dico[att]["nom"]
+        mots, table = mld.mots(avant), [m.lower() for m in mld.mots(t["nom"])]
+        k = len(table)
+        bas = [m.lower() for m in mots]
+        reste = mots[k:] if bas[:k] == table else mots[:-k] if bas[-k:] == table else mots
+        while reste != mots and reste and reste[-1].lower() in VIDES:
+            reste = reste[:-1]
+        court = self.nom("_".join(reste)) if reste else ""
+        autres = {self.nom(self.dico[x]["nom"]).lower() for x in self._attributs_de(t["origine"]) if x != att} | {c["nom"].lower() for c in t["colonnes"]}
+        if reste != mots and court and court.lower() not in autres | {"id"} and not bases_reservant(court):
+            self.dico[att] = {**a, "nom": "_".join(reste)}
+        super().attribut(t, att)
+        self.dico[att] = a
+
+    def _attributs_de(self, origine: str) -> list[str]:
+        x = self.ents.get(origine) or self.rels.get(origine) or {"attributs": []}
+        return [i for i in x["attributs"] if i in self.dico]
+
+
+# --- calcul ------------------------------------------------------------------------------------------
+def decisions(projet: Path) -> dict:
+    """Les choix physiques ont tous une valeur par défaut ; `decisions.json` ne dit que ce qui en diffère, puis reçoit le reste."""
+    d = {**DECISIONS, **(charger(projet, "decisions") or {})}
+    f, cadrage = famille(projet), charger(projet, "cadrage")
+    if f in DOCUMENTS:
+        seule = cadrage["bases"][0] if len(cadrage["bases"]) == 1 else ""
+        nom = seule if seule in ("mongodb", "firestore", "dynamodb") else "autre"
+        d["moteur"] = {"nom": nom, "saisi": None if nom != "autre" else ", ".join(cadrage["bases"]), "version": None}
+        if d["cle_primaire"]["strategie"] not in ("uuid", "natif", "metier"):
+            d["cle_primaire"] = {**d["cle_primaire"], "strategie": "uuid"}
+        if d["choix_par_defaut"] == DECISIONS["choix_par_defaut"]:
+            d["choix_par_defaut"] = ["identifiant technique : UUID", "forme des documents conseillée d'après les lectures"]
+    return d
+
+
+def _entrees(projet: Path) -> tuple[dict, dict, dict, dict]:
+    m = charger(projet, "mcd")
+    return charger(projet, "dictionnaire"), charger(projet, "regles"), m, charger(projet, "exemples") or EXEMPLES
+
+
+def construire(projet: Path) -> tuple[dict, dict]:
+    """(schéma neutre, décisions complètes). ValueError dit ce que le modèle ne permet pas."""
+    dico, regles, mcd, ex = _entrees(projet)
+    connues = {**mcd, "contraintes": [c for c in mcd["contraintes"] if c["type"] not in NEUVES]}
+    dec = decisions(projet)
+    if famille(projet) in DOCUMENTS:
+        dec = _formes(projet, dico, regles, connues, ex, dec)
+        mpd = documents.construire(dico, regles, connues, ex, dec, famille(projet))
+        pb = coherence.fidelite_documents(connues, dico, mpd, dec, ex, famille(projet), dialectes.garanties(dec["moteur"]["nom"]), regles)
+        mpd["regles"] = _regles_en_clair(regles, mcd, sans_table=True)
+        mpd["avertissements"] = [x for x in mpd["avertissements"] if not x.startswith("Aucun traducteur")]
+    else:
+        c = Neutre(dico, regles, connues, dec)
+        mpd = json.loads(json.dumps(c.construire()))
+        pb = coherence.fidelite(connues, dico, mpd, dec)
+        _completer(mpd, c, dico, regles, mcd)
+    if pb:
+        raise ValueError(f"le schéma ne suit pas le modèle : {pb[0]}")
+    return mpd, dec
+
+
+def _formes(projet: Path, dico: dict, regles: dict, mcd: dict, ex: dict, dec: dict) -> dict:
+    """Forme des documents : ce que le moteur conseille d'après les lectures, partout où rien n'est décidé."""
+    from moteur.plan_documents import Plan, en_decision, proposer
+    plan = Plan(dico, mcd, dec)
+    if not plan.sans_forme:
+        return dec
+    rels = {r["id"]: r for r in mcd["associations"]}
+    conseils = {x["association"]: x for x in proposer(plan, ex.get("lectures", []), ecrans.tous(projet))}
+    # Un maximum inventé finirait dans le script : c'est au modélisateur d'en écrire un, en hypothèse.
+    if sans := [i for i in plan.sans_forme if "max" in conseils.get(i, {}).get("a_donner", [])]:
+        raise ValueError(" ; ".join(f"{i} ({rels[i]['nom']}) : liste dans un document, écris combien d'éléments au plus dans `decisions.documents.liens` : "
+                                    + json.dumps({k: conseils[i][k] for k in ("association", "forme", "dans") if k in conseils[i]} | {"max": "?"}, ensure_ascii=False) for i in sans)
+                         + " ; et une hypothèse, sujet `imbrication`")
+    liens = (dec.get("documents") or {}).get("liens", [])
+    liens = liens + [en_decision(conseils[i], rels[i]["pattes"]) for i in plan.sans_forme if i in conseils]
+    return {**dec, "documents": {**(dec.get("documents") or {}), "liens": liens}}
+
+
+def _completer(mpd: dict, c: Neutre, dico: dict, regles: dict, mcd: dict) -> None:
+    tables = {t["origine"]: t for t in mpd["tables"]}
+    donnees = {a["id"]: a for a in dico["donnees"]}
+    pris = {o["nom"].lower() for t in mpd["tables"] for k in ("uniques", "cles_etrangeres", "checks", "index", "transitions", "verrous") for o in t[k]}
+
+    def nommer(*parties: str) -> str:
+        base = nom = c.nom(*parties)
+        n = 2
+        while nom.lower() in pris:
+            nom, n = f"{base[:LONGUEUR - 3]}_{n}", n + 1
+        pris.add(nom.lower())
+        return nom
+    for t in mpd["tables"]:
+        bornees = {k["expression"].get("colonne") for k in t["checks"] if k["expression"]["type"] in ("intervalle", "valeurs")}
+        for col in t["colonnes"]:
+            a = donnees.get(col["origine"] or "", {})
+            if a.get("secret") and col["type"]["base"] == "texte":
+                col["type"]["classement"] = "sensible"
+            if col["type"]["base"] in ("entier", "grand_entier", "decimal") and a and not a.get("calcul") and col["nom"] not in bornees \
+                    and COMPTEUR.search(mld.simple(a["nom"])):
+                t["checks"].append({"nom": nommer("ck", t["nom"], col["nom"]), "justifie_par": [a["id"]],
+                                    "expression": {"type": "intervalle", "colonne": col["nom"], "min": 0, "max": None, "min_exclu": False, "max_exclu": False}})
+    for x in mcd["contraintes"]:
+        if x["type"] == "exclut":
+            origine, (col,) = _place(c, x["id"], x["attribut"])
+            tables[origine]["checks"].append({"nom": nommer("ck", tables[origine]["nom"], col, "exclut"), "justifie_par": x["justifie_par"],
+                                              "expression": {"type": "exclut", "colonne": col, "textes": x["textes"]}})
+        elif x["type"] == "meme_lien":
+            _meme_lien(c, tables, x, nommer)
+    mpd["vues"] = _vues(dico, mcd, tables, c, nommer)
+    mpd["regles"] = _regles_en_clair(regles, mcd)
+    mpd["avertissements"] = [x for x in mpd["avertissements"] if "clé technique" not in x]
+
+
+def _place(c: Neutre, qui: str, ref: str) -> tuple[str, list[str]]:
+    if ref not in c.places:
+        raise ValueError(f"{qui} : {ref} ne correspond à aucune colonne")
+    return c.places[ref]
+
+
+def _meme_lien(c: Neutre, tables: dict, x: dict, nommer) -> None:
+    """« Toujours le même » : la décision et sa demande visent le même contact. Une clé étrangère composée le garantit."""
+    direct, via, au_dela = x["lien"], *x["via"]
+    (ici, cd), (ici2, cv), (parent, cp) = (_place(c, x["id"], i) for i in (direct, via, au_dela))
+    t, p = tables[ici], tables[parent]
+    fk = {f["origine"]: f for y in (t, p) for f in y["cles_etrangeres"]}
+    if ici != ici2 or fk[via]["table"] != p["nom"] or fk[direct]["table"] != fk[au_dela]["table"]:
+        raise ValueError(f"{x['id']} : `lien` et le premier de `via` partent de la même entité, le second de `via` part de l'entité intermédiaire, et "
+                         "les deux chemins finissent au même endroit ; sinon, écris la règle avec la destination « trigger »")
+    cle = p["cle_primaire"]["colonnes"]
+    if not any(u["colonnes"] == [*cle, *cp] for u in p["uniques"]):
+        p["uniques"].append({"nom": nommer("uq", p["nom"], *cle, *cp), "colonnes": [*cle, *cp], "ignore_nuls": False, "justifie_par": x["justifie_par"]})
+    t["cles_etrangeres"].append({"nom": nommer("fk", t["nom"], *cv, *cd), "colonnes": [*cv, *cd], "table": p["nom"], "colonnes_cibles": [*cle, *cp],
+                                 "suppression": "interdire", "origine": x["id"]})
+
+
+def _vues(dico: dict, mcd: dict, tables: dict, c: Neutre, nommer) -> list[dict]:
+    """Une vue par entité qui a des données calculées mais non stockées : total, statut, âge."""
+    entite = {e.get("concept"): e["id"] for e in mcd["entites"] if e.get("concept")}
+    concept_de = {a["id"]: a["concept"] for a in dico["donnees"]}
+    for e in mcd["entites"]:
+        for a in e["attributs"]:
+            entite.setdefault(concept_de.get(a), e["id"])
+    par: dict[str, list[dict]] = {}
+    for a in dico["donnees"]:
+        if a["calculee"] and a["id"] not in c.places and a["concept"] in entite:
+            par.setdefault(entite[a["concept"]], []).append(a)
+    return [{"nom": nommer("v", tables[e]["nom"]), "table": tables[e]["nom"],
+             "colonnes": [{"nom": c.nom(a["nom"]), "origine": a["id"], "formule": a.get("formule") or a["definition"]} for a in l]} for e, l in par.items()]
+
+
+def _regles_en_clair(regles: dict, mcd: dict, sans_table: bool = False) -> list[dict]:
+    """Règles que la base doit tenir et qu'aucune contrainte ne porte : l'agent choisit trigger, contrainte ou vue."""
+    portees = {j for x in mcd["contraintes"] if not (sans_table and x["type"] in NEUVES) for j in x["justifie_par"]}
+    citees = {s["ref"] for x in mcd["entites"] + mcd["associations"] for y in (x, *x.get("pattes", [])) for s in y.get("sources") or []}
+    return [{"id": r["id"], "enonce": r["enonce"], **({"precision": r["explication"]} if r.get("explication") else {})} for r in regles["regles"]
+            if r["id"] not in portees and ("trigger" in (r["destination"] or []) or "check" in (r["destination"] or []) and r["id"] not in citees)]
+
+
+def calculer(projet: Path) -> list[str]:
+    """Écrit le schéma neutre et les décisions complètes si quelque chose a changé. Rend ce qui empêche de le calculer."""
+    from moteur import controles
+    try:
+        mpd, dec = construire(projet)
+    except (ValueError, KeyError, StopIteration) as exc:
+        return [str(exc) if isinstance(exc, ValueError) else f"schéma impossible à construire : {type(exc).__name__} {exc}"]
+    voulu, autre = ("mpd-documents", "mpd-relationnel") if famille(projet) in DOCUMENTS else ("mpd-relationnel", "mpd-documents")
+    if pb := controles.schema(voulu, mpd) + controles.schema("decisions", dec):
+        raise ErreurProjet(f"schéma neutre invalide : {pb[0]}")
+    (projet / "modele" / f"{autre}.json").unlink(missing_ok=True)
+    for nom, neuf in ((voulu, mpd), ("decisions", dec)):
+        if charger(projet, nom) != neuf:
+            versions.deposer(projet / "modele" / f"{nom}.json", neuf)
+    return []
+
+
+def schema(projet: Path) -> dict | None:
+    return charger(projet, "mpd-documents" if famille(projet) in DOCUMENTS else "mpd-relationnel")
+
+
+# --- le schéma en court, pour l'agent qui le convertit ----------------------------------------------------
+def _type(t: dict) -> str:
+    n = f"({t['longueur']})" if t.get("longueur") else f"({t['precision']},{t['echelle'] or 0})" if t.get("precision") else ""
+    return t["base"] + n + (" SENSIBLE À LA CASSE" if t.get("classement") == "sensible" else f" {t['classement']}" if t.get("classement") else "")
+
+
+def _si(x: dict | None) -> str:
+    if not x:
+        return ""
+    return f" si {x['colonne']} " + (f"parmi {_liste(x['valeurs'])}" if "valeurs" in x else "vide" if x["vide"] else "rempli")
+
+
+def _liste(v: list[Any]) -> str:
+    return "(" + ", ".join(json.dumps(x, ensure_ascii=False) for x in v) + ")"
+
+
+def _regle(e: dict) -> str:
+    c = e.get("colonne")
+    return {"valeurs": lambda: f"{c} parmi {_liste(e['valeurs'])}",
+            "intervalle": lambda: " et ".join(x for x in (f"{c} {'>' if e['min_exclu'] else '>='} {e['min']}" if e["min"] is not None else "",
+                                                          f"{c} {'<' if e['max_exclu'] else '<='} {e['max']}" if e["max"] is not None else "") if x),
+            "comparaison": lambda: f"{e['gauche']} {e['operateur']} {e['droite']}",
+            "condition": lambda: f"{_si(e['si']).strip()} : " + " ; ".join(x for x in (
+                f"rempli {', '.join(e['obligatoires'])}" if e["obligatoires"] else "", f"vide {', '.join(e['vides'])}" if e["vides"] else "") if x),
+            "presence": lambda: f"{e['mode']} rempli parmi {', '.join(e['colonnes'])}",
+            "format": lambda: f"{c} a la forme {' ou '.join(e['modeles'])}",
+            "exclut": lambda: f"{c} ne contient aucun de {_liste(e['textes'])}"}[e["type"]]()
+
+
+def texte(mpd: dict) -> str:
+    """Tout ce que le script doit contenir, avec ses noms, et rien d'autre."""
+    if mpd["type"] == "documents":
+        L = [x for col in mpd["collections"] for x in (f"COLLECTION {col['nom']}", *(f"  {y}" for y in documents.arbre(col)))]
+        L += ["", "À TENIR PAR LA BASE SI ELLE LE PEUT, SINON DANS L'APPLICATION (NON GARANTI)", *(f"  {x}" for x in mpd["hors_base"])]
+        return "\n".join(L + [f"RÈGLE {r['id']} : {r['enonce']}" for r in mpd.get("regles", [])])
+    L = ["Colonnes : nom type, * = obligatoire. FK : -> table(colonnes)."]
+    for t in mpd["tables"]:
+        L += ["", f"TABLE {t.get('schema', '') + '.' if t.get('schema') else ''}{t['nom']}  -- {' '.join((t['commentaire'] or '').split())[:120]}"]
+        for c in t["colonnes"]:
+            d = c["defaut"]
+            L.append(f"  {c['nom']} {_type(c['type'])}{'' if c['nullable'] else ' *'}{' AUTO' if c['auto'] else ''}"
+                     + (f" défaut {json.dumps(d.get('valeur', d.get('fonction')), ensure_ascii=False)}" if d else "")
+                     + (f" CALCULÉE {json.dumps(c['calcul'], ensure_ascii=False)}" if c.get("calcul") else ""))
+        L.append(f"  PK {t['cle_primaire']['nom']} ({', '.join(t['cle_primaire']['colonnes'])})")
+        L += [f"  UNIQUE {u['nom']} ({', '.join(u['colonnes'])}){_si(u.get('condition'))}{' ; plusieurs vides permis' if u['ignore_nuls'] else ''}" for u in t["uniques"]]
+        L += [f"  FK {f['nom']} ({', '.join(f['colonnes'])}) -> {f['table']}({', '.join(f['colonnes_cibles'])}) suppression {f['suppression']}" for f in t["cles_etrangeres"]]
+        L += [f"  CHECK {k['nom']} : {_regle(k['expression'])}" for k in t["checks"]]
+        L += [f"  INDEX {i['nom']} ({', '.join(i['colonnes'])})" for i in t["index"]]
+        for x in t["transitions"]:
+            L.append(f"  CYCLE {x['nom']} : {x['colonne']} commence par {_liste(x['initiales'])} ; passages {' ; '.join(' -> '.join(p) for p in x['transitions'])}"
+                     + "".join(f" ; {i['vers']} interdit si {i['table']}.{i['colonne']} parmi {_liste(i['valeurs'])} (lien {i['liens']})" for i in x["interdit_si"]))
+        for v in t["verrous"]:
+            d = v["condition"]
+            L.append(f"  VERROU {v['nom']} : ligne figée (ni modifiée ni supprimée) si {d['table']}.{d['colonne']} parmi {_liste(d['valeurs'])}"
+                     + (f" (lien {d['liens']})" if d["liens"] else "") + (f" ; restent libres {', '.join(v['colonnes_libres'])}" if v["colonnes_libres"] else ""))
+        L += [f"  MAXIMUM {m['nom']} : {m['max']} lignes au plus par {m['colonne']}{_si(m.get('condition'))}" for m in t.get("maximums", [])]
+    L += [""] + [f"VUE {v['nom']} sur {v['table']} : " + " ; ".join(f"{c['nom']} = {c['formule']}" for c in v["colonnes"]) for v in mpd.get("vues", [])]
+    L += [f"RÈGLE {r['id']} : {r['enonce']}" + (f" ({r['precision']})" if r.get("precision") else "") for r in mpd.get("regles", [])]
+    return "\n".join(L).rstrip()

@@ -38,7 +38,7 @@ from sdd_reverse.object_filter import ObjectFilter  # noqa: E402
 from sdd_reverse.readonly_guard import ReadOnlyViolation  # noqa: E402
 from sdd_reverse.sql_body_analyzer import raise_lines  # noqa: E402
 from sdd_reverse.wave_barrier import _norm, close_wave, regenerate_wave_packs  # noqa: E402
-from sdd_reverse_scripts.build_proc_us import _AGENT_BY_FAMILY, build_us  # noqa: E402
+from sdd_reverse_scripts.build_proc_us import FICHE_PAR_FAMILLE, build_us  # noqa: E402
 from sdd_reverse_scripts.reverse_proc_introspect import REFUS_SECRET, build_inventory, refuser_secret  # noqa: E402
 from sdd_reverse_scripts.scan_snapshot_secrets import scan_file, secrets_de  # noqa: E402
 
@@ -50,7 +50,7 @@ PORTS = {"sqlserver": "1433", "postgresql": "5432", "mysql": "3306", "oracle": "
 NOM_CONNEXION = r"\w[\w .-]*"
 LOT = 4                     # spécialistes lancés ensemble
 # « none » : trop simple pour exiger un modèle, mais trop large (4 paramètres, 3 appelants) pour le texte sans IA.
-MODELES = {"none": "haiku", "fast": "haiku", "balanced": "sonnet", "deep": "opus"}
+FICHES = ".sddm/skills/reverse"
 CONFIANCE = {"low": 0, "medium": 1, "high": 2}
 HYPOTHESES = "db-context.hypotheses.json"
 LISTES = {"glossary": ("term", "meaning"), "subdomains": ("name", "objects"), "objectRoles": ("object", "role"),
@@ -456,8 +456,8 @@ def hypotheses(p: Path, ctx: dict) -> tuple[dict | None, list[str]]:
     return (None, pb) if pb else (h, [])
 
 
-def etape(nom: str, type_: str, message: str, **plus) -> dict:
-    return {"etape": nom, "type": type_, "message": message, **{k: v for k, v in plus.items() if v}}
+def etape(etape_: str, type_: str, message: str, **plus) -> dict:
+    return {"etape": etape_, "type": type_, "message": message, **{k: v for k, v in plus.items() if v}}
 
 
 def avancer(nom: str, sans_architecte: bool = False, lot: int = LOT) -> dict:
@@ -495,8 +495,8 @@ def avancer(nom: str, sans_architecte: bool = False, lot: int = LOT) -> dict:
         else:
             etat["lances"].append("architecte")
             garder()
-            return etape("comprendre-la-base", "agent", f"Lance l'agent avec son bloc recopié tel quel, puis : {encore}",
-                         agents=[{"agent": "reverse-db-architect", "base": nom, "dossier": (p / ".sys").as_posix(), "modele": "opus"}], problemes=pb)
+            return etape("comprendre-la-base", "skill", f"Casquette « reverse » : suis cette fiche, puis : {encore}", nom="reverse",
+                         a_faire=[{"fiche": f"{FICHES}/architecte.md", "base": nom, "dossier": (p / ".sys").as_posix()}], problemes=pb)
         garder()
 
     def accepter(x: dict, extraction: str) -> None:
@@ -544,10 +544,10 @@ def avancer(nom: str, sans_architecte: bool = False, lot: int = LOT) -> dict:
             return arret("analyser", bloques, avancement=f"{faites} user stories sur {len(tous)}")
         if attente:
             # Les membres d'une boucle d'appels se lisent ensemble, dans la même vague : chacun garde sa user story.
-            return etape("analyser", "agent", f"Lance ces agents en parallèle, chacun avec son bloc recopié tel quel, puis : {encore}",
+            return etape("analyser", "skill", f"Casquette « reverse » : une user story par bloc, toutes dans le même tour, puis : {encore}", nom="reverse",
                          avancement=f"{faites} user stories sur {len(tous)}", ecrites_sans_ia=ecrites, vague=f"{k + 1} sur {len(vagues)}",
                          restent_dans_la_vague=len(attente), refuses_trois_fois=sorted(bloques),
-                         agents=[{"agent": _AGENT_BY_FAMILY[family_of(x["routineType"])], "modele": MODELES[x["modelTier"]], "base": nom,
+                         a_faire=[{"fiche": f"{FICHES}/{FICHE_PAR_FAMILLE[family_of(x['routineType'])]}.md", "base": nom,
                                   "objet": x["fqName"], "type": x["routineType"], "pack": f"{racine}/{pack_relpath(x['fqName'])}",
                                   "corps": f"{racine}/{x['snapshotFile']}", "preuve": x["snapshotFile"],
                                   "ecrire": f"{racine}/us/{x['fichier']}", "id": f"{x['n']}-{x['usIndex']}-{x['usName']}",

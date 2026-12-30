@@ -129,6 +129,8 @@ def defauts_decisions(mcd: dict, decisions: dict) -> list[str]:
 
 
 class Constructeur:
+    longueur_max = LONGUEUR_MAX_NOM
+
     def __init__(self, dico: dict, regles: dict, mcd: dict, decisions: dict) -> None:
         self.dico = {a["id"]: a for a in dico["donnees"]}
         self.regles, self.mcd, self.dec = regles["regles"], mcd, decisions
@@ -148,8 +150,8 @@ class Constructeur:
         liste = mots("_".join(parties))
         n = ("_".join(m.lower() for m in liste) if self.dec["nommage"] == "snake_case"
              else "".join(m[:1].upper() + (m[1:].lower() if m.isupper() else m[1:]) for m in liste))
-        if len(n) > LONGUEUR_MAX_NOM:
-            n = f"{n[:LONGUEUR_MAX_NOM - 9]}_{hashlib.sha256(n.encode()).hexdigest()[:8]}"
+        if len(n) > self.longueur_max:
+            n = f"{n[:self.longueur_max - 9]}_{hashlib.sha256(n.encode()).hexdigest()[:8]}"
         return n
 
     def unique_dans(self, table: dict, nom: str) -> str:
@@ -745,12 +747,12 @@ class Constructeur:
                 self.hors.append(f"{r['id']} {r['enonce']}" + (f" : {r['explication']}" if r.get("explication") else ""))
         self.dire_specialisations(), self.reponses()
         tables = _ordonner(list(self.tables.values()))
-        _dedoublonner(tables)
+        _dedoublonner(tables, self.longueur_max)
         return {"type": "relationnel", "tables": tables,
                 "avertissements": self.avert, "hors_base": self.hors}
 
 
-def _dedoublonner(tables: list[dict]) -> None:
+def _dedoublonner(tables: list[dict], longueur: int = LONGUEUR_MAX_NOM) -> None:
     """Un nom de contrainte, d'index ou de trigger est unique dans tout le schéma (exigé par plusieurs bases)."""
     vus = {t["nom"].lower() for t in tables}
     for t in tables:
@@ -758,7 +760,7 @@ def _dedoublonner(tables: list[dict]) -> None:
                                                     "verrous", "maximums") for o in t.get(k, []))]:
             base, n = o["nom"], 2
             while o["nom"].lower() in vus:
-                o["nom"] = f"{base[:LONGUEUR_MAX_NOM - 4]}_{n}"
+                o["nom"] = f"{base[:longueur - 4]}_{n}"
                 n += 1
             vus.add(o["nom"].lower())
 

@@ -12,12 +12,12 @@ from __future__ import annotations
 # so the agent differs too. Exception assumée : les packages Oracle sont
 # possédés par le proc-analyst (1 package = 1 US, un package est un faisceau
 # d'opérations — même angle qu'une procédure, pas une cinquième spécialité).
-_AGENT_BY_FAMILY = {
-    "procedures": "reverse-sql-analyst",
-    "functions": "reverse-sql-function-analyst",
-    "views": "reverse-sql-view-analyst",
-    "triggers": "reverse-sql-trigger-analyst",
-    "packages": "reverse-sql-analyst",
+FICHE_PAR_FAMILLE = {
+    "procedures": "procedure",
+    "functions": "fonction",
+    "views": "vue",
+    "triggers": "trigger",
+    "packages": "procedure",
 }
 
 

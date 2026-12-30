@@ -60,8 +60,7 @@ def donnees(projet: str, mpd: dict, dec: dict, r: dict, cas: list[dict], script:
             "reserve": preuves.reserve(r), "sans_preuve": (r.get("cas_generes") or {}).get("sans_autre_preuve", []),
             "tables": tables, "script": script, "cas": [{"phrase": c["phrase"], "ok": c["attendu"] == "accepte"} for c in cas],
             "avertissements": mpd["avertissements"], "hors_base": mpd["hors_base"],
-            "choix": dec.get("choix_par_defaut", []), "changements": changements,
-            "commande": f"python .sddm/moteur/approuver.py {projet}"}
+            "choix": dec.get("choix_par_defaut", []), "changements": changements}
 
 
 def page(*args) -> str:

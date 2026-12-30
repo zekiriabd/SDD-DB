@@ -53,6 +53,11 @@ def methode(projet: Path) -> str:
     return (charger(projet, "cadrage") or {}).get("methode") or "merise"
 
 
+def parcours(projet: Path) -> int:
+    """2 : projet né avec le parcours unique. 1 : projet plus ancien, dont rien ne se redemande."""
+    return (charger(projet, "cadrage") or {}).get("parcours", 1)
+
+
 def famille(projet: Path) -> str | None:
     """Famille NoSQL choisie au cadrage ; None pour une base relationnelle, ou un projet NoSQL d'avant cette question."""
     c = charger(projet, "cadrage") or {}
@@ -109,6 +114,12 @@ def _contenus(projet: Path, raison: bool) -> dict[str, Any]:
         if mcd is not None:
             out["mcd"] = [mcd, regles, charger(projet, "exemples"),
                           reponses(projet, lambda q: q["serie"] == "metier" and q.get("alerte"), raison)]
+    if parcours(projet) == 2:
+        # Le script n'en fait pas partie : il traduit ce schéma, et le moteur vérifie qu'il lui est conforme.
+        mpd = charger(projet, "mpd-documents" if famille(projet) in DOCUMENTS else "mpd-relationnel")
+        if mpd is not None and "mcd" in out:
+            out["mpd"] = ["neutre", mpd, None, reponses(projet, lambda q: q["serie"] == "technique", raison), {"decisions": charger(projet, "decisions")}]
+        return out
     fichier = projet / "sortie" / "resultat.json"
     r = json.loads(fichier.read_text(encoding="utf-8")) if fichier.is_file() else {}
     # Un résultat plus ancien ne dit ni son type ni ses fichiers : le plan présent le dit, la génération effaçant toujours l'autre.

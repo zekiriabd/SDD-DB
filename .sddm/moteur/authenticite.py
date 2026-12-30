@@ -1,8 +1,8 @@
-"""Une validation écrite hors de `approuver.py` se voit.
+"""Une validation écrite hors du moteur se voit.
 
-`approuver.py` signe chaque version avec une clé gardée hors du projet, dans le dossier personnel de l'utilisateur, et l'inscrit
+`validation.py` signe chaque version avec une clé gardée hors du projet, dans le dossier personnel de l'utilisateur, et l'inscrit
 au registre du projet, à côté de la clé : un fichier par dossier de projet, signé lui aussi. Une validation ni signée ici ni
-inscrite est fausse, sauf si l'utilisateur l'adopte lui-même : `approuver.py <projet> --adopter`.
+inscrite est fausse, sauf si l'utilisateur la reconnaît dans le chat : `projet.py adopter <projet>`.
 - Dossier renommé ou copié : il n'a pas de registre, ses signatures suffisent. Dossier connu : une version validée ailleurs y est refusée.
 - Autre poste : sa signature ne se vérifie pas ici. L'utilisateur déclare ce poste ; ses versions passent alors, et `statut` le dit.
 Limite, à dire : un programme qui a les droits de l'utilisateur peut lire la clé. Cela détecte un contournement, cela ne l'empêche pas.
@@ -22,13 +22,9 @@ from moteur.commun import charger
 CLE = Path.home() / ".sddm" / "cle-validation"
 
 
-def commande_adopter(projet: Path) -> str:
-    return f"python .sddm/moteur/approuver.py {projet.name} --adopter"
-
-
 def remede(projet: Path) -> str:
-    return (f"Si ce sont bien ses validations, l'utilisateur le déclare une fois, dans son terminal : {commande_adopter(projet)} (rien ne change dans "
-            "le projet). Sinon, il remet versions/ et modele/approbations.json depuis une sauvegarde")
+    return (f"Lance python .sddm/moteur/projet.py adopter {projet.name}, et pose à l'utilisateur la question rendue : lui seul sait si ce sont ses "
+            "validations. Sinon, il remet versions/ et modele/approbations.json depuis une sauvegarde")
 
 
 def _cle(creer: bool = False) -> bytes | None:
@@ -153,4 +149,4 @@ def verifier(projet: Path) -> tuple[list[str], list[str]]:
     faux, dits, _ = examiner(projet)
     if not faux:
         versions.toutes(projet)     # version citée absente, sans sceau ou modifiée, approbation qui ne lui correspond pas : ErreurProjet
-    return [f"Validations non reconnues : {' ; '.join(faux)}. Rien ne prouve qu'elles viennent de approuver.py. {remede(projet)}"] if faux else [], dits
+    return [f"Validations non reconnues : {' ; '.join(faux)}. Rien ne prouve qu'elles viennent de l'utilisateur. {remede(projet)}"] if faux else [], dits

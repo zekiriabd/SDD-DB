@@ -257,6 +257,11 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 9 | Garder la signature des validations | c'est une garantie que le chat n'a pas |
 | 10 | Un essai réel dès la fin du lot 3 | découvrir un mauvais parcours au lot 8 coûterait toute la refonte |
 | 11 | Pas de répertoire `tests/` | demande de l'utilisateur ; des essais jetables suffisent à vérifier chaque lot |
+| 12 | Le script est lu par un petit lecteur maison, pas par une bibliothèque SQL | rien à installer, et il lit aussi une base « Autre » |
+| 13 | Une source s'écrit en une ligne (`"SRC-001: citation"`) et une valeur ordinaire ne s'écrit pas | l'agent écrit moins, donc plus vite et moins cher |
+| 14 | Les `liens` du dictionnaire sont facultatifs dans le nouveau parcours | le modèle les dit déjà ; les écrire deux fois coûte |
+| 15 | En NoSQL, le nombre maximum d'éléments d'une liste est demandé au modélisateur, qui l'écrit en hypothèse | un nombre inventé en silence finirait dans le script |
+| 16 | Les lots 1 à 6 sont dans un seul commit | le parcours, la validation et la conversion s'appellent entre eux : séparés, aucun ne marcherait seul |
 
 ## 12. Avancement
 
@@ -265,3 +270,11 @@ Travail repris sur une autre machine, depuis la version publique `a3bf55e`. L'au
 | Lot | État | Notes |
 |---|---|---|
 | 0 | fait | garde-fou sans `SDDM_DEV` ; huit fichiers du moteur ne se lisaient qu'avec Python 3.12 ou plus, alors que le README promet 3.10 : corrigés ; `tests/` retiré |
+| 1 | fait | six casquettes, chacune sous 4 Ko, reverse compris ; un ancien projet se lit encore |
+| 2 | à prouver en réel | 21 conversations d'essai sur 21 bien jugées par le garde-fou ; reste une vraie conversation |
+| 3 | fait | deux lots de quatre, puis un tableau ; une neuvième question n'est jamais posée ; une réponse à une question jamais montrée est refusée |
+| 4 | fait | obligatoires pour un nouveau projet, matrice, donnée mal rangée signalée |
+| 5 | fait, sauf consent-hub | la copie de consent-hub n'est pas sur cette machine |
+| 6 | fait | scripts SQL Server, BigQuery et DuckDB (« Autre ») déclarés conformes, script abîmé refusé ; plan de documents calculé pour MongoDB, script à voir en essai réel ; comparaison d'évolution vérifiée, son accord dans le chat non essayé |
+
+Non-régression : les anciens tests, relancés dans une copie jetable sur le nouveau moteur. Reverse : 507 réussites, 13 échecs qui cherchent les anciens noms d'agents. Le reste échoue surtout sur le nom des étapes et des fonctions remplacées ; les échecs hors de ce cas ont été lus par groupes, et trois vrais défauts en ont été corrigés.

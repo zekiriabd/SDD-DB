@@ -10,8 +10,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from moteur import calcul, coherence, controles, dessin, dialectes, dossier_documents, droits, ecrans, generation, hypotheses, index, lectures, lectures_sql, liens, mld, notation, preuves, valeurs
-from moteur.commun import DOCUMENTS, FONCTIONS, ErreurProjet, a_approuver, charger, empreintes, methode
+from moteur import calcul, coherence, controles, dessin, dialectes, dossier_documents, droits, ecrans, generation, hypotheses, index, lectures, lectures_sql, liens, mld, neutre, notation, preuves, valeurs
+from moteur.commun import DOCUMENTS, FONCTIONS, ErreurProjet, a_approuver, charger, empreintes, methode, parcours
 
 NON_ETABLI = "Pas encore établi."
 A_DECIDER = "à décider"
@@ -144,6 +144,8 @@ class Projet:
 
     def _schema_physique(self) -> tuple[dict | None, dict | None, bool]:
         """(résultat, schéma, périmé ?). Un schéma d'un ancien modèle n'est pas montré : il tromperait."""
+        if parcours(self.chemin) == 2:
+            return None, None if self.defauts else neutre.schema(self.chemin), False
         fichier = self.chemin / "sortie" / "resultat.json"
         if self.defauts or not fichier.is_file():
             return None, None, fichier.is_file()
@@ -397,8 +399,7 @@ def _regles(p: Projet) -> list[str]:
     # La destination est écrite avant le choix de la base : une base NoSQL tient souvent moins que prévu.
     return tableau(("Règle", "Ce qui a été compris", "Où elle devait être garantie" if p.documents else "Où elle est garantie", "D'après"), [
         (p.plein(r["id"]), p.libre(r["compris"]), ou(r), p.preuves(r))
-        for r in p.regles]) + ([*("Phrases du testeur laissées à l'application, sans essai dans la base :", ""), *(f"- {p.libre(x)}" for x in sans), ""]
-                               if (sans := controles.sans_essai(p.chemin)) else []) if p.regles else ["Aucune règle.", ""]
+        for r in p.regles]) if p.regles else ["Aucune règle.", ""]
 
 
 def reponse(p: Projet, q: dict) -> tuple[str, str]:
@@ -631,19 +632,6 @@ def _matrice(p: Projet) -> list[str]:
     return tableau(("Règle", "Élément du modèle", "Colonne", "Contrainte", "Cas de test"), lignes) if lignes else ["Aucune règle.", ""]
 
 
-def _relecteur(p: Projet) -> list[str]:
-    def suite(r: dict) -> str:
-        s = r.get("suite")
-        if not s:
-            return "aucune suite pour l'instant"
-        mot = {"question": "question posée", "corrige": "corrigé", "rejete": "remarque écartée"}[s["action"]]
-        return " : ".join([mot + ("".join(f", {p.ref(q)}" for q in coherence.questions_de(r)))]
-                          + ([p.libre(s["explication"])] if s.get("explication") else []))
-    return tableau(("Remarque", "Nature", "À propos de", "Suite donnée"), [
-        (p.plein(r["id"]), r["nature"] + (f", {coherence.GRAVITES[r['gravite']]}" if r.get("gravite") else ""), p.libre(r["element"]), suite(r)) for r in p.remarques]
-    ) if p.remarques else ["Aucune remarque.", ""]
-
-
 def _validations(p: Projet) -> list[str]:
     titres = {"dictionnaire": "Dictionnaire, règles et réponses métier", "mcd": "Modèle et cas concrets", "mpd": "Plan des documents" if p.documents else "Schéma physique et script"}
     try:
@@ -669,7 +657,7 @@ SECTIONS = (("Objectif et périmètre", _objectif, ("cadrage",)), ("Glossaire", 
             ("Questions et réponses", _questions, ("questions",)),
             ("Hypothèses et choix par défaut", _hypotheses, ("questions",)),
             ("Décisions techniques", _decisions, ("decisions",)), ("De la règle au test", _matrice, ("regles", "mcd")),
-            ("Remarques du relecteur", _relecteur, ("relecture",)), ("Validations", _validations, ()))
+            ("Validations", _validations, ()))
 
 
 def texte(projet: Path, etape: dict | None) -> str:

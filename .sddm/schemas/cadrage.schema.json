@@ -104,6 +104,27 @@
         }
       },
       "minItems": 1
+    },
+    "parcours": {
+      "description": "2 : projet né avec le parcours unique.",
+      "const": 2
+    },
+    "bases": {
+      "description": "Bases visées ; une seule suffit.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(autre-(sql|nosql):)?[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "exigence": {
+      "description": "forte : une relecture isolée du modèle, une seule fois.",
+      "enum": [
+        "normale",
+        "forte"
+      ]
     }
   }
 }

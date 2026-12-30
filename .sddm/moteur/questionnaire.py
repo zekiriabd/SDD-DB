@@ -1,19 +1,17 @@
-"""Questionnaire à remplir hors de l'agent : export lisible et CSV, puis import lancé par l'utilisateur. Sans IA.
+"""Questionnaire à remplir hors de l'agent : export lisible et CSV, puis import. Sans IA.
 
-L'import n'interprète rien d'autre que la lettre d'un choix proposé. À la moindre erreur, il n'écrit rien.
+L'import montre d'abord ce qu'il enregistrerait, avec un repère, et n'écrit qu'après le « Oui » de l'utilisateur. Il n'interprète rien d'autre que la lettre d'un choix proposé. À la moindre erreur, il n'écrit rien.
 """
 from __future__ import annotations
 
 import csv
 import io
-import json
-import os
 import re
 from datetime import date
 from pathlib import Path
 
-from moteur import controles, dossier, hypotheses
-from moteur.commun import ErreurProjet, charger
+from moteur import controles, dossier, hypotheses, validation, versions
+from moteur.commun import ErreurProjet, charger, empreinte
 
 DESTINATAIRES = {"metier": "Métier", "technique": "Technique", "dba": "DBA"}
 PROPOSE = "Choix conseillé"
@@ -65,28 +63,28 @@ def exporter(projet: Path) -> dict:
     """
     toutes = _questions(projet)
     ctx = hypotheses.Contexte(projet, toutes)
-    if refusees := [x for s in ("metier", "technique") for x in hypotheses.refus(ctx, s, (*controles.SUJETS_METIER, "reprise_existant") if s == "metier" else ())]:
+    if refusees := hypotheses.refus(toutes):
         raise ErreurProjet(f"à corriger avant de présenter le questionnaire : {' | '.join(refusees)}")
     _proteger_le_travail(projet, {q["id"]: q for q in toutes})
     p = dossier.Projet(projet)
     restantes = [q for q in toutes if q["statut"] in EN_ATTENTE]
     attente = {q["id"] for q in restantes}
-    restantes.sort(key=lambda q: (not q["bloquante"], hypotheses.rang(q, ctx, controles.ORDRE)))
+    restantes.sort(key=lambda q: (not q["bloquante"], hypotheses.rang(q)))
     groupes = [(titre, concept, qs) for d, titre in DESTINATAIRES.items()
                for concept, qs in p.par_concept([q for q in restantes if destinataire(q) == d]).items()]
     a_demander = [(t, n, l) for t, n, qs in groupes if (l := [q for q in qs if not hypotheses.proposee(q)])]
     sortie = projet / "sortie"
     try:
         sortie.mkdir(exist_ok=True)
-        (sortie / "questionnaire.csv").write_text(_csv(p, groupes, attente, ctx), encoding="utf-8-sig", newline="")
+        (sortie / "questionnaire.csv").write_text(_csv(p, groupes, attente), encoding="utf-8-sig", newline="")
         (sortie / "questionnaire.md").write_text(_markdown(p, a_demander, attente, len(toutes) - len(restantes) - sum(map(hypotheses.ecartee, toutes)), ctx),
                                                  encoding="utf-8", newline="\n")
     except OSError as exc:
         raise ErreurProjet(f"questionnaire impossible à écrire ({exc.strerror}) : ferme-le dans Excel, puis relance") from exc
-    ici, vues = f"projets/{projet.name}/sortie", hypotheses.noter(projet, ctx)
-    return {"questions": len(restantes) - len(vues), "hypotheses": vues, "sujets_ecartes": hypotheses.ecartes(ctx), "a_lire": f"{ici}/questionnaire.md", "a_remplir": f"{ici}/questionnaire.csv",
-            "import": "à lancer par l'utilisateur, dans son terminal : python .sddm/moteur/projet.py importer-reponses "
-                      f"{projet.name} <fichier.csv> --auteur \"Prénom Nom\""}
+    hypotheses.montrer(projet, restantes)
+    ici = f"projets/{projet.name}/sortie"
+    return {"questions": len(restantes), "sujets_ecartes": hypotheses.ecartes(ctx), "a_lire": f"{ici}/questionnaire.md", "a_remplir": f"{ici}/questionnaire.csv",
+            "import": f"python .sddm/moteur/projet.py importer-reponses {projet.name} <fichier.csv> --auteur \"Prénom Nom\""}
 
 
 def _proteger_le_travail(projet: Path, questions: dict[str, dict]) -> None:
@@ -106,21 +104,14 @@ def _proteger_le_travail(projet: Path, questions: dict[str, dict]) -> None:
         raise ErreurProjet(f"sortie/questionnaire.csv contient des réponses qui ne sont pas dans questions.json ({', '.join(perdues)}) ; {remede}")
 
 
-def _valeurs(a: dict) -> str:
-    vaut = [dossier.type_lisible(a), {True: "obligatoire", False: "facultatif", None: "obligation à décider"}[a["obligatoire"]]]
-    vaut += [f"par défaut {dossier.valeur(a['defaut'])}"] if a["defaut"] is not None else []
-    return ", ".join(vaut + ([f"valeurs : {' / '.join(map(dossier.valeur, a['valeurs']))}"] if a.get("valeurs") else []))
-
-
-def _propose(q: dict, ctx: hypotheses.Contexte) -> str:
-    """Ce qu'un « ok » accepte, fiche comprise. L'import le compare : il ne vaut que pour ce qui a été lu."""
+def _propose(q: dict) -> str:
+    """Ce qu'un « ok » accepte. L'import le compare : il ne vaut que pour ce qui a été lu."""
     if q["statut"] != "hypothese":
         return " : ".join(x for x in (q.get("recommandation"), q.get("raison")) if x)
-    return (" : ".join(x for x in (q["reponse"], q.get("raison")) if x) + (f" ({hypotheses.source_lisible(q)})" if hypotheses.proposee(q) else "")
-            + "".join(f"\n{a['id']} {a['nom']} : {_valeurs(a)}" for a in hypotheses.fiche(q, ctx)))
+    return " : ".join(x for x in (q["reponse"], q.get("raison")) if x) + (f" ({hypotheses.source_lisible(q)})" if hypotheses.proposee(q) else "")
 
 
-def _csv(p: dossier.Projet, groupes: list[tuple], attente: set[str], ctx: hypotheses.Contexte) -> str:
+def _csv(p: dossier.Projet, groupes: list[tuple], attente: set[str]) -> str:
     def sur(x: str) -> str:
         return f"'{x}" if x.startswith(FORMULE) else x      # sinon Excel y lit une formule
     tampon = io.StringIO()
@@ -131,7 +122,7 @@ def _csv(p: dossier.Projet, groupes: list[tuple], attente: set[str], ctx: hypoth
             w.writerow(map(sur, (
                 q["id"], titre, concept, q["question"], q.get("enjeu") or "",
                 "\n".join(f"{k}) {v}" for k, v in _choix(q).items()),
-                _propose(q, ctx),
+                _propose(q),
                 "oui" if q["bloquante"] else "non", _etat(p, q, attente), "")))
     return tampon.getvalue()
 
@@ -165,15 +156,8 @@ def _markdown(p: dossier.Projet, groupes: list[tuple], attente: set[str], faites
 
 def _hypotheses(p: dossier.Projet, ctx: hypotheses.Contexte) -> list[str]:
     """Le tableau à accepter en bloc ou à corriger ligne par ligne, puis les sujets écartés."""
-    # Une donnée que deux hypothèses fixent (décimales, puis fiche) ne se montre qu'une fois : deux corrections se contrediraient.
-    lignes, par = [], {}
-    for q in filter(hypotheses.proposee, p.questions):
-        for a in hypotheses.fiche(q, ctx):
-            par.setdefault(a["id"], []).append(q["id"])
-    for q in filter(hypotheses.proposee, p.questions):
-        lignes.append((q["id"], p.libre(q["question"]), p.libre(q["reponse"]), p.libre(q.get("raison")), hypotheses.source_lisible(q, p.ref)))
-        for a in (a for a in hypotheses.fiche(q, ctx) if par[a["id"]][-1] == q["id"]):
-            lignes.append((f"{q['id']} / {a['id']}", a["nom"], _valeurs(a), f"voir {', '.join(par[a['id']])}", p.preuves(a)))
+    lignes = [(q["id"], p.libre(q["question"]), p.libre(q["reponse"]), p.libre(q.get("raison")), hypotheses.source_lisible(q, p.ref))
+              for q in filter(hypotheses.proposee, p.questions)]
     L = []
     if lignes:
         L += ["## Hypothèses à accepter ou à corriger", "", "Rien ici n'est acquis : ce sont des propositions de l'outil, pas des réponses. « ok » les accepte toutes. Sinon, "
@@ -228,8 +212,8 @@ def _lire(fichier: Path) -> tuple[list[tuple[int, dict[str, str]]], str]:
 ACCORDS = {"ok", "d'accord", "confirme", "confirmé", "je confirme"}
 
 
-def importer_reponses(projet: Path, fichier: Path, auteur: str | None) -> dict:
-    """Reporte les réponses du fichier dans questions.json, toutes ou aucune."""
+def lire_reponses(projet: Path, fichier: Path, auteur: str | None) -> dict:
+    """Ce que le fichier enregistrerait, et la question à poser. Rien n'est écrit dans le modèle."""
     auteur = (auteur or "").strip()
     if not auteur:
         raise ErreurProjet("indique l'auteur des réponses : --auteur \"Prénom Nom\"")
@@ -261,7 +245,7 @@ def importer_reponses(projet: Path, fichier: Path, auteur: str | None) -> dict:
                 vides.append(i)
             continue
         # Un « ok » ne vaut que pour la valeur lue : celle du fichier, qui est aussi la dernière présentée.
-        if q["statut"] == "hypothese" and (not meme(x[PROPOSE], _propose(q, ctx)) or hypotheses.proposee(q) and not hypotheses.presentee(q, ctx)):
+        if q["statut"] == "hypothese" and (not meme(x[PROPOSE], _propose(q)) or hypotheses.proposee(q) and not hypotheses.presentee(q, ctx)):
             erreurs.append(f"ligne {n} : la proposition de {i} a changé depuis l'export, ou la colonne « {PROPOSE} » manque ; refais un export")
             continue
         choix = _choix(q)
@@ -290,19 +274,28 @@ def importer_reponses(projet: Path, fichier: Path, auteur: str | None) -> dict:
         avertissements.append("fichier enregistré sans UTF-8 : des caractères rares ont pu devenir « ? », relis les réponses")
     resume = [{"id": i, "question": par_id[i]["question"], "reponse": r,
                **({"hypothese": par_id[i]["reponse"]} if par_id[i]["statut"] == "hypothese" else {})} for i, r in neuves.items()]
-    if neuves:
-        jour = date.today().isoformat()
-        neuf = {"questions": [{**q, "statut": "repondue", "reponse": neuves[q["id"]], "auteur": auteur, "date": jour}
-                              if q["id"] in neuves else q for q in questions]}
-        if pb := controles.schema("questions", neuf):
-            raise ErreurProjet(f"rien n'a été enregistré : {pb[0]}")
-        f = projet / "modele" / "questions.json"
-        essai = f.with_suffix(".tmp")
-        try:
-            essai.write_text(json.dumps(neuf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-            os.replace(essai, f)        # jamais un fichier à moitié écrit
-        except OSError as exc:
-            essai.unlink(missing_ok=True)
-            raise ErreurProjet(f"rien n'a été enregistré : {exc.strerror}") from exc
-    return {"auteur": auteur, "enregistrees": resume, "deja_enregistrees": deja, "sans_reponse": vides,
-            "avertissements": avertissements, "suite": f"Relancez /modeliser {projet.name}" if neuves else "rien de nouveau"}
+    r = {"auteur": auteur, "a_enregistrer": resume, "deja_enregistrees": deja, "sans_reponse": vides, "avertissements": avertissements}
+    if not neuves:
+        return {**r, "message": "rien de nouveau"}
+    versions.deposer(projet / "modele" / "import.json", {"auteur": auteur, "reponses": neuves})
+    return {**r, **validation.demander(projet, "importer-reponses", _sujet(projet), f"Enregistrer ces {len(neuves)} réponses de {auteur}")}
+
+
+def _sujet(projet: Path) -> str:
+    return empreinte([charger(projet, "import"), charger(projet, "questions")])
+
+
+def importer(projet: Path, repere: str) -> dict:
+    """Après le « Oui » : reporte les réponses dans questions.json, toutes ou aucune."""
+    x = charger(projet, "import")
+    if x is None:
+        raise ErreurProjet("aucun import en attente : relis d'abord le fichier rempli")
+    validation.confirmer(projet, "importer-reponses", _sujet(projet), repere)
+    jour, neuves = date.today().isoformat(), x["reponses"]
+    neuf = {"questions": [{**q, "statut": "repondue", "reponse": neuves[q["id"]], "auteur": x["auteur"], "date": jour}
+                          if q["id"] in neuves else q for q in _questions(projet)]}
+    if pb := controles.schema("questions", neuf):
+        raise ErreurProjet(f"rien n'a été enregistré : {pb[0]}")
+    versions.deposer(projet / "modele" / "questions.json", neuf)
+    (projet / "modele" / "import.json").unlink()
+    return {"enregistrees": len(neuves), "auteur": x["auteur"]}

@@ -95,7 +95,8 @@ def alertes(mcd: dict, dico: dict) -> dict[str, str]:
         elif i["nature"] == "metier" and set(e["attributs"]) == set(i["attributs"]) and not est_date(e["id"]):
             out[f"VIDE:{e['id']}"] = f"{e['nom']} ne contient que son identifiant. Est-ce un vrai objet du métier, ou une simple valeur ?"
     # Une dépendance déclarée remplace la question tirée des seuls noms.
-    return out | _normalisation(mcd, att) | dependances.alertes(mcd, dico) | _chemins(mcd, nom)
+    declarees = {f"TRANSITIVE:{a}" for x in dico.get("dependances") or [] for a in x["determine"]}
+    return out | {k: v for k, v in _normalisation(mcd, att).items() if k not in declarees} | dependances.alertes(mcd, dico) | dependances.places(mcd, dico) | _chemins(mcd, nom)
 
 
 def _normalisation(mcd: dict, att: dict[str, dict]) -> dict[str, str]:
@@ -206,5 +207,5 @@ def _chemins(mcd: dict, nom) -> dict[str, str]:
 
 
 def a_confirmer(mcd: dict, dico: dict, questions: list[dict]) -> list[str]:
-    fermees = {q.get("alerte") for q in questions if q["statut"] == "repondue"}
+    fermees = {q.get("alerte") for q in questions if q["statut"] != "ouverte"}
     return [f"{code} : {texte}" for code, texte in alertes(mcd, dico).items() if code not in fermees]

@@ -1035,6 +1035,89 @@
                 ]
               }
             }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "attribut",
+              "textes"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "exclut"
+              },
+              "attribut": {
+                "type": "string",
+                "pattern": "^(ATT)-[0-9]{3,}$"
+              },
+              "textes": {
+                "description": "Textes que la donnée ne doit jamais contenir.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "justifie_par",
+              "type",
+              "lien",
+              "via"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(CTR)-[0-9]{3,}$"
+              },
+              "justifie_par": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(RG|Q)-[0-9]{3,}$"
+                },
+                "minItems": 1
+              },
+              "type": {
+                "const": "meme_lien"
+              },
+              "lien": {
+                "type": "string",
+                "pattern": "^REL-[0-9]{3,}$"
+              },
+              "via": {
+                "description": "Le chemin qui mène toujours au même élément que `lien`.",
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "string",
+                  "pattern": "^REL-[0-9]{3,}$"
+                }
+              }
+            }
           }
         ]
       }

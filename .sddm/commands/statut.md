@@ -1,7 +1,7 @@
 ---
-description: Montre l'avancement d'un projet de modélisation, sans changer le modèle
+description: Montre où en est un projet, sans rien modifier
 argument-hint: <nom-du-projet>
 ---
 # /statut
 
-Lance `python .sddm/moteur/projet.py statut $ARGUMENTS` et résume : étape actuelle, ce qui bloque, prochaine action de l'utilisateur. Sans nom de projet, le script liste les projets. Ne modifie rien toi-même. Le script peut seulement remettre à jour le dossier lisible, dans `sortie/`.
+Lance `python .sddm/moteur/projet.py statut $ARGUMENTS` et résume en trois phrases : l'étape, ce qui bloque, ce que l'utilisateur a à faire. Sans nom, donne la liste des projets. N'exécute pas l'étape.

@@ -589,6 +589,30 @@
                           "minItems": 1
                         }
                       }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "type",
+                        "colonne",
+                        "textes"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "exclut"
+                        },
+                        "colonne": {
+                          "type": "string"
+                        },
+                        "textes": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   ]
                 },
@@ -910,6 +934,73 @@
       "items": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "vues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nom",
+          "table",
+          "colonnes"
+        ],
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "colonnes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "nom",
+                "origine",
+                "formule"
+              ],
+              "properties": {
+                "nom": {
+                  "type": "string"
+                },
+                "origine": {
+                  "type": "string"
+                },
+                "formule": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "regles": {
+      "description": "Règles à garantir, en clair : le script choisit comment.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "enonce"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "enonce": {
+            "type": "string"
+          },
+          "precision": {
+            "type": "string"
+          }
+        }
       }
     }
   },
