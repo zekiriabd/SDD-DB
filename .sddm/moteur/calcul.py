@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from decimal import ROUND_HALF_UP, Decimal, localcontext
+from decimal import ROUND_HALF_UP, Context, Decimal, localcontext
 from typing import Any
 
 SIGNES = {"somme": "+", "difference": "-", "produit": "*"}
@@ -40,7 +40,8 @@ def remplacer(e: dict, par: Callable[[str], Any]) -> dict:
 def ecrire(e: dict, feuille: Callable[[Any], str], signes: dict[str, str] = SIGNES) -> str:
     """Chaque opération entre parenthèses ; les nombres sans exposant."""
     termes = [ecrire(t, feuille, signes) if _operation(t) else f"{Decimal(str(t)):f}" if _nombre(t) else feuille(t) for t in e["termes"]]
-    return f"({f' {signes[e['operation']]} '.join(termes)})"
+    signe = signes[e["operation"]]
+    return "(" + f" {signe} ".join(termes) + ")"
 
 
 def lisible(e: dict) -> str:
@@ -49,7 +50,7 @@ def lisible(e: dict) -> str:
 
 def evaluer(e: dict, valeur: Callable[[str], Decimal | None]) -> Decimal | None:
     """Vide dès qu'une donnée manque, comme dans les quatre bases."""
-    with localcontext(prec=100):
+    with localcontext(Context(prec=100)):
         out = None
         for t in e["termes"]:
             v = evaluer(t, valeur) if _operation(t) else Decimal(str(t)) if _nombre(t) else valeur(t["colonne"])
@@ -62,7 +63,7 @@ def evaluer(e: dict, valeur: Callable[[str], Decimal | None]) -> Decimal | None:
 def arrondi(v: Decimal | None, type_: dict) -> int | Decimal | None:
     if v is None or type_["base"] != "decimal":
         return v if v is None else int(v)
-    with localcontext(prec=100):
+    with localcontext(Context(prec=100)):
         return v.quantize(Decimal(1).scaleb(-int(type_["echelle"] or 0)), rounding=ROUND_HALF_UP)
 
 

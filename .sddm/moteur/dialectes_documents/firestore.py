@@ -498,10 +498,10 @@ class Traducteur:
         if f:
             # Ajouter un élément imbriqué à la création fait partie de l'ajout ; sans cet élément, rien n'est à figer.
             la = f"{self.lire('d', cible)} == null || " if cible else ""
-            b.creer.append(f"{self._poser(b, r['nom'], self.nom(nom, 'creer'), 'd', [f'({la}!{fige("d")})'])}(request.resource.data)")
+            b.creer.append(self._poser(b, r["nom"], self.nom(nom, "creer"), "d", [f"({la}!" + fige("d") + ")"]) + "(request.resource.data)")
         propre = not cible or x["chemin"].startswith(f"{cible}.")       # figé par lui-même ; sinon, son contenant peut l'emporter
         if not cible or f is None and propre:
-            b.supprimer.append(f"{self._poser(b, r['nom'], self.nom(nom, 'supprimer'), 'a', [f'!({fige("a")})'])}(resource.data)")
+            b.supprimer.append(self._poser(b, r["nom"], self.nom(nom, "supprimer"), "a", ["!(" + fige("a") + ")"]) + "(resource.data)")
 
     # --- texte -------------------------------------------------------------------------
     def rendre(self) -> str:

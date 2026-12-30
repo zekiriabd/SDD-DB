@@ -52,7 +52,8 @@ def dbml(mpd: dict, type_) -> str:
                 o.append(f"default: {note(str(c['defaut']['valeur']))}")
             elif c["defaut"] and c["defaut"]["fonction"] in ("maintenant", "aujourd_hui"):
                 o.append("default: `now()`" if c["defaut"]["fonction"] == "maintenant" else "default: `current_date`")
-            L.append(f"  {q(c['nom'])} {q(type_(c))} [{', '.join(o)}, note: {note(c['commentaire'] + (f" (calculée : {calcul.lisible(c['calcul'])})" if c.get("calcul") else ""))}]")
+            dit = c["commentaire"] + (f" (calculée : {calcul.lisible(c['calcul'])})" if c.get("calcul") else "")
+            L.append(f"  {q(c['nom'])} {q(type_(c))} [{', '.join(o)}, note: {note(dit)}]")
         index = ([f"    ({', '.join(map(q, pk))}) [pk]"] if len(pk) > 1 else []) + [
             f"    ({', '.join(map(q, u['colonnes']))}) [unique]" for u in t["uniques"] if len(u["colonnes"]) > 1 and not u.get("condition")] + [
             f"    ({', '.join(map(q, i['colonnes']))})" for i in t["index"]]

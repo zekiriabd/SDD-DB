@@ -269,7 +269,8 @@ def _colonnes(t: dict) -> dict[str, dict]:
 
 
 def _refuser(condition: str, message: str, regles: list[str]) -> str:
-    return f"    IF {condition}\n        THROW 50001, {_chaine(message + (f' ({', '.join(regles)})' if regles else ''))}, 1;"
+    texte = _chaine(message + (" (" + ", ".join(regles) + ")" if regles else ""))
+    return f"    IF {condition}\n        THROW 50001, {texte}, 1;"
 
 
 def _creer_trigger(t: dict, nom: str, evenements: str, corps: list[str]) -> str:

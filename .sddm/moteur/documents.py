@@ -995,14 +995,15 @@ def arbre(c: dict) -> list[str]:
         for x in champs:
             etoile = " *" if x["obligatoire"] else ""
             if x["nature"] == "objets":
-                yield f"{marge}{x['nom']}{f' [{x['min']}..{x['max']}]' if x['multiple'] else ''}{etoile} :"
+                bornes = f" [{x['min']}..{x['max']}]" if x["multiple"] else ""
+                yield f"{marge}{x['nom']}{bornes}{etoile} :"
                 yield from lignes(x["champs"], marge + "  ")
                 continue
             t = x["type"]
             taille = f" {t['longueur']}" if t["longueur"] else f" {t['precision']},{t['echelle'] or 0}" if t["precision"] else ""
             suite = ""
             if x["nature"] == "reference":
-                suite = f", {f'liste de {x['max']} au plus, ' if x['multiple'] else ''}référence vers {x['reference']['collection']}"
+                suite = ", " + (f"liste de {x['max']} au plus, " if x["multiple"] else "") + f"référence vers {x['reference']['collection']}"
             elif x["nature"] == "copie":
                 suite = f", copie de {x['copie']['collection']}.{x['copie']['champ']}"
             elif x.get("calcul"):

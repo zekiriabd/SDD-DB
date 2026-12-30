@@ -133,7 +133,7 @@ Le script a été joué sur une base jetable, sa structure a été relue, et les
 
 Nous préférons vous le dire. État au 29 décembre 2026.
 
-- **La qualité du travail de l'IA** : pas encore mesurée. Quatre parcours ont été lancés, aucun n'est allé jusqu'au modèle. Voir [tests/evaluation/README.md](tests/evaluation/README.md).
+- **La qualité du travail de l'IA** : pas encore mesurée. Quatre parcours ont été lancés, aucun n'est allé jusqu'au modèle.
 - **Oracle** : script écrit, jamais essayé sur une vraie base.
 - **MongoDB, DynamoDB et Firestore** : nos modèles d'essai passent sur MongoDB 8.0 et sur les émulateurs officiels de DynamoDB et de Firestore, pas sur les services en ligne. L'émulateur de Firestore ne vérifie pas les index.
 - **`/demarrer`** : jamais joué avec une vraie IA.
@@ -146,16 +146,13 @@ Nous préférons vous le dire. État au 29 décembre 2026.
 | `.sddm/` | la source : moteur, consignes, agents, formats |
 | `.claude/`, `.agents/`, `.gemini/`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` | générés par `bootstrap.py`, à ne pas modifier |
 | `projets/` | vos projets |
-| `tests/` | tests du moteur, dont les projets d'exemple `exemple` et `commandes`, et projets d'évaluation de l'IA |
 
 L'IA peut modifier l'application quand vous le lui demandez. Un garde-fou protège toujours vos mots de passe, vos validations et les fichiers calculés par le moteur dans `projets/`.
 
 ```
 python bootstrap.py          # après chaque changement dans .sddm/
-python -m pytest -q          # toute la suite
 ```
 
-Les tests qui demandent une base absente sont ignorés, et la fin de la suite les liste.
 
 Pour dépenser moins, l'outil propose de temps en temps une **session neuve** : tapez `/clear`, puis `/modeliser <projet>`. Rien n'est perdu, tout est enregistré dans le projet. Vous pouvez aussi répondre « continue ».
 

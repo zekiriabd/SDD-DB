@@ -330,7 +330,7 @@ class Lecture:
             for k, d in self.docs.items():
                 champs = self._champs(sert[k])
                 if plusieurs := self._plusieurs(d, champs):
-                    remarques.append(f"Une requête par valeur cherchée dans {d.collection['nom']}.{f', {d.collection["nom"]}.'.join(plusieurs)}.")
+                    remarques.append("Une requête par valeur cherchée dans " + ", ".join(f"{d.collection['nom']}.{x}" for x in plusieurs) + ".")
         # Avec une base clé-valeur, une requête ne cherche qu'une valeur de sa clé : il en faut une pour chacune.
         requetes = sum(self._combien(d, sert[k]) for k, d in self.docs.items())
         a_trier = bool(self.apres or self.tri and not trie and acces != "index_manquant" and "id" not in self.surs)

@@ -281,7 +281,7 @@ def _triggers(t: dict, colonnes: dict[tuple[str, str], dict]) -> list[tuple[str,
         c = colonnes.get((t["nom"], r["colonne"]), TEXTE)
         base, ancien, neuf = c["type"]["base"], *(_exact(f"{x}.{citer(r['colonne'])}", c) for x in ("OLD", "NEW"))
         out.append((f"{r['nom']}_ins", "INSERT", _refus(
-            f"({_dans(f"NEW.{citer(r['colonne'])}", r['initiales'], c)}) IS NOT TRUE", t["nom"],
+            "(" + _dans(f"NEW.{citer(r['colonne'])}", r["initiales"], c) + ") IS NOT TRUE", t["nom"],
             f"valeur initiale de {r['colonne']} interdite", r["justifie_par"])))
         permis = " OR ".join(f"({ancien} = {litteral(a, base)} AND {neuf} = {litteral(b, base)})"
                              for a, b in r["transitions"]) or "FALSE"

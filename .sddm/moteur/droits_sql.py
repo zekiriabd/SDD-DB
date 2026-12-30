@@ -100,7 +100,7 @@ def _sqlserver(d: ModuleType, mpd: dict, roles: list[dict], projet: str, applica
         cols = _colonnes(t)
         lues = list(dict.fromkeys(x["lignes"]["colonne"] for r in roles for x in r["acces"].get(t["nom"], {}).values() if x["lignes"]))
         for action in SQL:
-            f = f"{s}.{d.citer(f'{prefixe}_{t["nom"]}_{action}')}"
+            f = f"{s}." + d.citer(f"{prefixe}_{t['nom']}_{action}")
             # Dans un trigger du schéma, toutes les lignes comptent.
             permis = ["TRIGGER_NESTLEVEL() > 0"]
             for role, l in _accordes(roles, t["nom"], action):
