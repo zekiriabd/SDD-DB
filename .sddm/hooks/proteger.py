@@ -1,11 +1,11 @@
 """Hook avant outil : refuse (code 2) ce que l'agent n'a pas le droit de faire.
 
-Protège les validations humaines, l'application, les fichiers générés et les mots de passe, et réserve
+Protège les validations humaines, les fichiers calculés des projets et les mots de passe, et réserve
 l'accès aux bases au moteur. C'est un garde-fou, pas une barrière étanche : quelques règles courtes sur les commandes
 et le texte des scripts évitent les gestes ordinaires, pas un nom composé, un encodage ou un langage inattendu.
 Une validation forgée quand même est détectée après coup (moteur/authenticite.py) ; un mot de passe lu ne l'est pas :
 donner à SDD-DB un compte de base en lecture seule.
-Pour développer l'application elle-même : lancer le harness avec SDDM_DEV=1.
+L'application elle-même (.sddm/, bootstrap.py…) n'est pas bloquée : l'agent la modifie quand l'utilisateur le demande.
 """
 from __future__ import annotations
 
@@ -17,8 +17,8 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
-GENERES = (".sddm", ".claude", ".gemini", ".codex", ".agents",
-           "claude.md", "agents.md", "gemini.md", "bootstrap.py")
+# L'application : son code nomme les fichiers protégés sans y toucher, son texte n'est donc pas examiné comme celui d'un script de passage.
+APPLICATION = (".sddm", ".claude", ".gemini", ".codex", ".agents", "tests", "bootstrap.py")
 PRIVE = Path.home() / ".sddm"       # clé et registres des validations, connexions.env
 ECRITURE = re.compile(r">|\b(rm|mv|cp|tee|del|move|copy|touch|truncate|(sed|perl)\s+(-\S+\s+)*(-\w*i|--in-place)|set-content|add-content|"
                       r"out-file|remove-item|move-item|copy-item|new-item|rename-item|expand-archive|unzip|tar\s+(-\S+\s+)*-?\w*x\w*|tar\s.*--extract)\b|"
@@ -33,7 +33,7 @@ ECRITURE_CODE = re.compile(r"\bopen\([^)\n]*,(?!\s*(encoding|errors|newline|buff
 ECRITURE_AUTRE = re.compile(r"(?<![\w./-])(rm|mv|del|move|rmdir|rd|ri|ren|rni|mi|ci|cpi|ni|sc|ac|clc|cli|erase|shred|dd|ln|rsync|xcopy|robocopy|unlink)(?![\w./-])|"
                             r"\b(remove-item|rename-item|move-item|clear-content|clear-item|set-item|rmtree|removedirs|write_bytes)\b|\.(unlink|rename|replace|rmdir)\(|"
                             r"\bos\.(remove|rename|replace|truncate)\b|\s-delete\b|\bgit\s+(clean|checkout|restore|reset|stash)\b", re.I)
-RESERVES = (r"\.sddm|\.claude/|\.gemini/|\.agents/|claude\.md|agents\.md|gemini\.md|/sortie/|/markdown/|/brouillon/|sceaux\.json|/versions\b|\bversions/|"
+RESERVES = (r"/sortie/|/markdown/|/brouillon/|sceaux\.json|/versions\b|\bversions/|"
             r"mpd-(relationnel|documents)\.json|(?<![\w-])\.sys(?![\w-])")
 CLIENTS = {"sqlcmd", "osql", "sqllocaldb", "invoke-sqlcmd", "bcp", "psql", "pg_dump", "pg_restore", "mysql", "mysqldump", "mysqladmin", "mariadb", "sqlplus",
            "mongosh", "mongo", "mongoimport", "mongodump", "mongorestore"}
@@ -208,12 +208,10 @@ def refus_ecriture(chemin: str) -> str | None:
         rel = p.relative_to(RACINE).as_posix().lower()
     except ValueError:
         return None
-    if rel.split("/")[0] in GENERES:
-        return "l'application ne se modifie pas pendant un projet"
     if rel.endswith("/sceaux.json"):
         return "sceaux.json est écrit par projet.py sceller"
     if rel.endswith("/approbations.json"):
-        return "seul l'utilisateur valide, dans son terminal"
+        return VALIDE
     if rel.endswith(("/mpd-relationnel.json", "/mpd-documents.json")):
         return "le schéma physique est écrit par projet.py generer, à partir du modèle"
     if re.match(r"projets/[^/]+/(sortie|markdown|brouillon)/", rel):
@@ -231,7 +229,7 @@ def refus_texte(c: str) -> str | None:
     if SECRETS.search(nu):
         return SECRET
     if re.search(r"approuver|approbations|\bappr\w*[*?\[]|import[^\n;]*\bauthenticite\b", nu, re.I):
-        return "seul l'utilisateur valide, dans son terminal"
+        return VALIDE
     if re.search(r"importer[-_]?reponses", nu, re.I):
         return "seul l'utilisateur importe des réponses, dans son terminal"
     if re.search(r"\b(import|from|import_module|run_path|run_module)\b[^\n;&|]*\b(reverse_base|conn_string)\b|\b_chaines\b", nu, re.I):
@@ -241,15 +239,25 @@ def refus_texte(c: str) -> str | None:
     return None
 
 
+VALIDE = "seul l'utilisateur valide, dans son terminal"
+SANS_LANCER = CHERCHEURS | {"ls", "dir", "cat", "head", "tail", "wc", "diff", "cd", "echo", "git", "rm"}
+
+
+def nomme_seulement(c: str, toutes: list[tuple[list[str], bool]]) -> bool:
+    """Chercher, lire, enregistrer dans git ou retirer du code : la validation est nommée, ni lancée ni écrite."""
+    return all(nom(mots[0]) in SANS_LANCER for mots, _ in toutes) and not (
+        (ECRITURE.search(c) or ECRITURE_AUTRE.search(c)) and re.search(r"\bappr(?!ouver)", re.sub(r"[\"'`^]", "", c), re.I))
+
+
 def refus_commande(cmd: str, base: Path = RACINE) -> str | None:
     c = cmd.replace("\\", "/")
-    if raison := refus_texte(c):
-        return raison
     toutes = commandes(c)
+    if (raison := refus_texte(c)) and not (raison == VALIDE and nomme_seulement(c, toutes)):
+        return raison
     if any(ouvre_une_base(mots) for mots, _ in toutes):
         return "l'accès aux bases passe par le moteur"
     if (ECRITURE.search(c) or ECRITURE_AUTRE.search(c)) and any(vise_approbations(mots) for mots, _ in toutes):
-        return "seul l'utilisateur valide, dans son terminal"
+        return VALIDE
     if lit_un_secret(c, base):
         return BALAYAGE
     if re.search(r"\bgit\s+clean\b", c, re.I):
@@ -267,14 +275,20 @@ def refus_commande(cmd: str, base: Path = RACINE) -> str | None:
     return None
 
 
-RESERVE = ("l'application, les relectures scellées, l'historique, le schéma physique et les dossiers sortie, markdown et brouillon ne se "
-           "modifient pas pendant un projet")
+RESERVE = ("les relectures scellées, l'historique, le schéma physique et les dossiers sortie, markdown et brouillon d'un projet sont "
+           "écrits par le moteur")
+
+
+def dans_application(chemin: str) -> bool:
+    p = Path(chemin)
+    p = (p if p.is_absolute() else RACINE / p).resolve()
+    return p.is_relative_to(RACINE) and p != RACINE and p.relative_to(RACINE).parts[0].lower() in APPLICATION
 
 
 def refus_script(chemin: str, entree: dict) -> str | None:
     """Un script écrit puis lancé ferait ce que la commande n'a pas le droit de faire : son texte suit les mêmes règles."""
     suffixe = Path(chemin).suffix.lower()
-    if suffixe not in SCRIPTS:
+    if suffixe not in SCRIPTS or dans_application(chemin):
         return None
     texte = "\n".join(str(x.get(k) or "") for x in (entree, *(entree.get("edits") or [])) for k in ("content", "new_string", "new_source"))
     if suffixe == ".txt":       # souvent un document : « approuver » ou « versions/ » y sont des mots ordinaires
@@ -294,8 +308,6 @@ def refus_script(chemin: str, entree: dict) -> str | None:
 
 def main() -> int:
     sys.stderr.reconfigure(encoding="utf-8")
-    if os.environ.get("SDDM_DEV") == "1":
-        return 0
     try:
         appel = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         entree, outil, base = appel["tool_input"], appel.get("tool_name"), Path(appel.get("cwd") or RACINE)

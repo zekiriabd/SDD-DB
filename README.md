@@ -150,7 +150,7 @@ We would rather tell you. Status on 29 December 2026.
 | `projets/` | your projects |
 | `tests/` | engine tests, including the sample projects `exemple` and `commandes`, and the AI evaluation projects |
 
-A guard prevents the AI from modifying the application during a project. To develop, open the session with the environment variable `SDDM_DEV=1`, then remove it before resuming a project.
+The AI may modify the application when you ask it to. A guard still protects your passwords, your approvals and the files computed by the engine in `projets/`.
 
 ```
 python bootstrap.py          # after each change in .sddm/

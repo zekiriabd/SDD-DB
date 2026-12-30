@@ -148,7 +148,7 @@ Nous préférons vous le dire. État au 29 décembre 2026.
 | `projets/` | vos projets |
 | `tests/` | tests du moteur, dont les projets d'exemple `exemple` et `commandes`, et projets d'évaluation de l'IA |
 
-Un garde-fou empêche l'IA de modifier l'application pendant un projet. Pour développer, ouvrez la session avec la variable d'environnement `SDDM_DEV=1`, puis retirez-la avant de reprendre un projet.
+L'IA peut modifier l'application quand vous le lui demandez. Un garde-fou protège toujours vos mots de passe, vos validations et les fichiers calculés par le moteur dans `projets/`.
 
 ```
 python bootstrap.py          # après chaque changement dans .sddm/

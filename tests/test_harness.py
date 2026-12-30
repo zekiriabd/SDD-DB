@@ -37,21 +37,18 @@ def test_skills_du_pilote_existent():
         assert (RACINE / ".sddm" / (f"skills/{nom}/SKILL.md" if type_ == "skill" else f"agents/{nom}.md")).is_file()
 
 
-def hook(entree, **env):
+def hook(entree):
     brut = entree if isinstance(entree, str) else json.dumps({"tool_name": "x", "tool_input": entree})
-    base = {k: v for k, v in os.environ.items() if k != "SDDM_DEV"}
-    return subprocess.run([sys.executable, str(RACINE / ".sddm/hooks/proteger.py")], input=brut.encode(),
-                          env={**base, **env}, capture_output=True).returncode
+    return subprocess.run([sys.executable, str(RACINE / ".sddm/hooks/proteger.py")], input=brut.encode(), capture_output=True).returncode
 
 
 @pytest.mark.parametrize("entree", [
-    {"file_path": "projets/x/modele/approbations.json"}, {"file_path": ".sddm/moteur/projet.py"},
-    {"file_path": "projets/../.sddm/hooks/proteger.py"}, {"file_path": "CLAUDE.md"},
+    {"file_path": "projets/x/modele/approbations.json"},
     {"file_path": "projets/x/markdown/documents/a.docx.md"}, {"command": "sed -i s/a/b/ projets/x/markdown/a.md"},
     {"file_path": "projets/x/modele/sceaux.json"}, {"command": "echo {} > projets/x/modele/sceaux.json"},
     {"file_path": "projets/x/sortie/schema.sql"}, {"command": "python .sddm/moteur/approuver.py x"},
     {"command": "echo {} > projets/x/modele/approbations.json"}, {"command": "sqlcmd -Q 'select 1'"},
-    {"command": "rm -rf .sddm/hooks"}, {"command": r"Set-Content .sddm\hooks\proteger.py ''"}, "pas du json"])
+    "pas du json"])
 def test_hook_refuse(entree):
     assert hook(entree) == 2
 
@@ -108,7 +105,7 @@ def test_hook_autorise_reverse(entree):
     ("docker start sddm-mysql", "docker exec sddm-mysql env"), ("docker logs sddm-mysql", "winpty docker run -it mysql"),
     ("grep -n 'docker run' README.md", "powershell -Command \"& 'C:/Outils/sqlcmd.exe' -Q x\""),
     ("python -c \"print(1 if 2 > 1 else 0, open('projets/x/sortie/r.json').read())\"", "python -c \"open('projets/x/sortie/r.json', 'w')\""),
-    ("python .sddm/moteur/projet.py statut x > statut.json", "python .sddm/moteur/projet.py statut x > .sddm/moteur/x.json"),
+    ("python .sddm/moteur/projet.py statut x > statut.json", "python .sddm/moteur/projet.py statut x > projets/x/sortie/x.json"),
     ("python -m json.tool projets/x/versions/0001.json", "python -m json.tool faux.json projets/x/versions/0005.json"),
     ("cp projets/x/modele/mcd.json copie.json", "cp faux.json projets/x/modele/appr*.json"),
     ("cp projets/x/modele/*.json sauvegarde/", "cp faux.json projets/x/modele/a*.json"),
@@ -221,8 +218,8 @@ def test_outils_de_lecture(garde):
 
 
 def test_lecture_et_ecriture_ne_se_confondent_pas():
-    """read_file sur .sddm/, .sys/ ou sortie/ est permis ; write_file, avec les deux noms de chemin, reste refusé."""
-    for f in (".sddm/entrypoint.md", "projets/x/.sys/db-context.json", "projets/x/sortie/schema.sql"):
+    """read_file sur .sys/ ou sortie/ est permis ; write_file, avec les deux noms de chemin, reste refusé."""
+    for f in ("projets/x/.sys/db-context.json", "projets/x/sortie/schema.sql"):
         for cle in ("file_path", "absolute_path"):
             e = {cle: str(RACINE / f), "content": "x"}
             assert hook(json.dumps({"tool_name": "read_file", "tool_input": e})) == 0
@@ -234,10 +231,6 @@ def test_reglages_couvrent_lecture_et_recherche():
     assert {"Read", "Grep"} <= set(claude["hooks"]["PreToolUse"][0]["matcher"].split("|"))
     assert claude["permissions"]["deny"] == ["Read(./connexions.local.env)", "Read(~/.sddm/**)"]
     assert {"read_file", "read_many_files", "search_file_content"} <= set(gemini["hooks"]["BeforeTool"][0]["matcher"].split("|"))
-
-
-def test_hook_mode_developpement():
-    assert hook({"file_path": ".sddm/x"}, SDDM_DEV="1") == 0
 
 
 def test_relecteur_et_schema_ont_les_memes_natures():
