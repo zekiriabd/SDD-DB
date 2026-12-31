@@ -12,6 +12,8 @@ from moteur import lectures, mld
 SANS_COPIE = ("binaire", "json")
 PROFONDEUR_MAX = 2      # niveaux d'imbrication
 NUMEROS = ("int_auto", "bigint_auto", "mixte")
+COMPOSABLES = ("date", "entier", "grand_entier", "uuid")        # ni « / », ni majuscule ou accent qui changerait la clé
+SIGNES = {"date": 10, "entier": 11, "grand_entier": 20, "uuid": 36}        # longueur de chaque valeur une fois écrite dans une clé
 NATIFS = ("mongodb", "firestore")       # bases qui créent elles-mêmes un identifiant
 FORMES = {"imbriquer": "imbriquer", "referencer": "référencer", "collection": "collection à part"}
 
@@ -241,10 +243,43 @@ class Plan:
                 self.pb.append(f"{ici} : {numero}")
             elif s == "natif" and moteur not in NATIFS:
                 self.pb.append(f"{ici} : {natif}")
+            elif s == "composee" and (dit := self._compose(i, moteur)):
+                self.pb.append(f"{ici} : {dit}")
             elif s == "metier" and (ident["nature"] != "metier" or len(ident["attributs"]) != 1):
                 self.pb.append(f"{ici} : un seul champ peut servir de clé, et cet identifiant n'est pas une donnée unique du métier")
             elif s == "metier" and (self.dico[ident["attributs"][0]]["type"] in SANS_COPIE or self.dico[ident["attributs"][0]]["calculee"]):
                 self.pb.append(f"{ici} : une donnée calculée, un fichier ou un contenu JSON ne sert pas de clé")
+
+    def _compose(self, i: str, moteur: str | None) -> str | None:
+        """Pourquoi l'identifiant de cet élément ne peut pas former la clé du document, ou None."""
+        ident = self.ents[i]["identifiant"]
+        if moteur != "firestore":
+            return "une clé composée ne sert qu'avec Firestore, qui n'a pas d'unicité ; choisis « uuid »"
+        if ident["nature"] != "relatif" or not ident["attributs"]:
+            return "une clé composée demande un identifiant relatif à un autre élément ; choisis « uuid »"
+        if autres := [self.dico[a]["nom"] for a in ident["attributs"] if self.dico[a]["type"] not in COMPOSABLES or self.dico[a]["calculee"]]:
+            return f"{', '.join(autres)} ne s'écrit pas sans risque dans une clé ; choisis « uuid »"
+        if (n := self.longueur_composee(i)) and n * 4 > 1500:
+            return f"une clé de {n} caractères peut dépasser les 1 500 octets que Firestore accepte ; choisis « uuid »"
+        return None
+
+    def longueur_composee(self, i: str) -> int | None:
+        """Caractères d'une clé composée : ses parties et un « _ » entre elles. None si l'une n'a pas de longueur décidée."""
+        ident = self.ents[i]["identifiant"]
+        n = [*map(self._longueur_cle, ident["relatif_a"]), *(SIGNES.get(self.dico[a]["type"]) for a in ident["attributs"])]
+        return None if None in n else sum(n) + len(n) - 1
+
+    def _longueur_cle(self, i: str) -> int | None:
+        cles, ident = self.dec["cle_primaire"], self.ents[i]["identifiant"]
+        nature = cles["exceptions"].get(i, cles["strategie"])
+        if nature == "composee":
+            return self.longueur_composee(i)
+        a = self.dico[ident["attributs"][0]] if nature == "metier" and ident["attributs"] else {"type": nature}
+        return a.get("longueur") if a["type"] == "texte" else SIGNES.get(a["type"])
+
+    def composables(self, moteur: str | None) -> list[str]:
+        """Éléments dont l'identifiant fait une bonne clé de document : deux ne peuvent alors pas exister ensemble."""
+        return [i for i, e in self.ents.items() if i not in self.contenus and e["identifiant"]["nature"] == "relatif" and self._compose(i, moteur) is None]
 
     def _reste(self) -> None:
         """Suppressions, champs techniques, et ce qui n'a pas de sens sans tables."""

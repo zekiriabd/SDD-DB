@@ -35,7 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from moteur import (alertes, authenticite, bases, coherence, controles, conversion, dependances, dessin, dialectes, documents, dossier,  # noqa: E402
-                    ecrans, evolution, generation, generation_documents, hypotheses, lectures, legacy, lot, migration, modification,
+                    ecrans, evolution, fiche_documents, generation, generation_documents, hypotheses, lectures, legacy, lot, migration, modification,
                     neutre, notation, preparation, questionnaire, remise, resume, validation, versions)
 from moteur.commun import (DOCUMENTS, RACINE, ErreurProjet, a_approuver, charger, console_utf8, dossier_projet, famille,  # noqa: E402
                            methode, parcours)
@@ -133,18 +133,28 @@ def _relecture_due(projet: Path) -> bool:
 def _presenter(projet: Path) -> dict:
     """Une seule étape de validation : les dessins, ce qui a changé, les avertissements, la question et son repère."""
     r = validation.presenter(projet)
-    fichiers = {"modele": dessiner(projet, methode(projet))["fichier"]}
+    fichiers, notions = {}, dessiner(projet, methode(projet))["fichier"]
     mpd, dico = neutre.schema(projet) if parcours(projet) == 2 else None, charger(projet, "dictionnaire")
+    if not mpd or mpd["type"] == "relationnel":
+        fichiers["modele"] = notions
     if mpd and mpd["type"] == "relationnel":
         f = projet / "sortie" / "mpd.svg"
         f.write_text(dessin.physique(projet.name, mpd, charger(projet, "decisions"), {"moteur": "autre", "verdict": "neutre"}, r["repere"]), encoding="utf-8", newline="\n")
         fichiers["schema"] = f"projets/{projet.name}/sortie/mpd.svg"
     if mpd and mpd["type"] != "relationnel":        # l'utilisateur valide aussi la forme des documents, et ce que la base ne tiendra pas
-        (projet / "sortie" / "documents.md").write_text(f"# Plan des documents : {projet.name}\n\n```\n{neutre.texte(mpd)}\n```\n", encoding="utf-8", newline="\n")
-        fichiers["documents"] = f"projets/{projet.name}/sortie/documents.md"
+        ex, ici = charger(projet, "exemples") or neutre.EXEMPLES, f"projets/{projet.name}/sortie"
+        for nom, contenu in (("documents.svg", fiche_documents.dessiner(projet.name, mpd, ex, r["repere"])),
+                             ("documents.md", fiche_documents.fiche(projet.name, mpd, ex, Path(notions).name))):
+            (projet / "sortie" / nom).write_text(contenu, encoding="utf-8", newline="\n")
+        # Le dessin des documents d'abord : c'est la forme de la base. Celui des notions ne sert qu'à s'accorder sur les mots.
+        fichiers |= {"modele_de_documents": f"{ici}/documents.svg", "fiche_du_developpeur": f"{ici}/documents.md", "annexe_notions_du_metier": notions}
+        r["lectures"] = fiche_documents.lectures(mpd, ex)
+        if copies := [f"{x['nom']}.{c} : copie de {y['copie']['collection']}.{y['copie']['champ']}" for x in mpd["collections"]
+                      for c, y in documents.parcourir(x["champs"]) if y["nature"] == "copie"]:
+            r["copies"] = copies
         r["collections"] = [x["nom"] + (f" (contient {', '.join(dedans)})" if (dedans := [c for c, y in documents.parcourir(x["champs"]) if y["nature"] == "objets"]) else "")
                             for x in mpd["collections"]]
-        r["laisse_a_l_application"] = f"{len(mpd['hors_base'])} points, à la fin de documents.md : cite ceux qui comptent pour le métier"
+        r["laisse_a_l_application"] = f"{len(mpd['hors_base'])} points, partie 5 de documents.md : cite ceux qui comptent pour le métier"
     if dico.get("dependances"):
         (projet / "sortie" / "dependances.md").write_text(dependances.matrice(dico), encoding="utf-8", newline="\n")
         fichiers["dependances"] = f"projets/{projet.name}/sortie/dependances.md"

@@ -136,7 +136,8 @@
                 "enum": [
                   "uuid",
                   "natif",
-                  "metier"
+                  "metier",
+                  "composee"
                 ]
               },
               "origines": {
@@ -154,6 +155,15 @@
               "type": {
                 "description": "Type de la donnée qui sert de clé.",
                 "$ref": "#/$defs/type"
+              },
+              "parties": {
+                "description": "Clé composée : champs du document qui la forment, dans l'ordre.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 2
               }
             }
           },

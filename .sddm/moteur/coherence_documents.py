@@ -152,7 +152,21 @@ class Relecture:
         c = collection["cle"]
         if c["nature"] == "metier" and c["origines"]:
             return self.type_de(self.dico[c["origines"][0]])
+        if c["nature"] == "composee":
+            return {"base": "texte", "longueur": self._longueur_composee(collection["origine"]), "precision": None, "echelle": None}
         return {"base": c["nature"], "longueur": None, "precision": None, "echelle": None}
+
+    def _longueur_composee(self, origine: str) -> int | None:
+        """Recalculée ici depuis le modèle : la clé de chaque parent, chaque donnée, et un signe entre deux."""
+        ecrits = {"date": 10, "entier": 11, "grand_entier": 20, "uuid": 36}
+        ident, total = next(e["identifiant"] for e in self.mcd["entites"] if e["id"] == origine), -1
+        parents = [self.type_cle(c) for i in ident["relatif_a"] for c in self.mpd["collections"] if c["origine"] == i]
+        for t in parents + [self.type_de(self.dico[a]) for a in ident["attributs"]]:
+            n = t["longueur"] if t["base"] == "texte" else ecrits.get(t["base"])
+            if n is None:
+                return None
+            total += int(n) + 1
+        return total
 
     @staticmethod
     def type_de(a: dict) -> dict:
@@ -274,6 +288,12 @@ class Relecture:
             ident = next((e["identifiant"] for e in self.mcd["entites"] if e["id"] == c["origine"]), {"attributs": []})
             if c["cle"]["nature"] != voulue or c["cle"]["origines"] != (ident["attributs"] if voulue == "metier" else []):
                 self.dire(c["origine"], f"clé « {c['cle']['nature']} », « {voulue} » décidée")
+            elif voulue == "composee":
+                ident = next(e["identifiant"] for e in self.mcd["entites"] if e["id"] == c["origine"])
+                siennes = {self.chemins[a][1] for a in ident["attributs"]} | {f.chemin for (rel, n), f in self.porteuses.items() if f.element == c["origine"]
+                                                                            and self.rels[rel]["pattes"][n]["entite"] in ident["relatif_a"]}
+                if set(c["cle"].get("parties", [])) != siennes or not any(set(u["champs"]) == siennes and "si" not in u for u in c["uniques"]):
+                    self.dire(c["origine"], "la clé composée ne réunit pas l'identifiant")
             elif {k: v for k, v in c["cle"].items() if k in ("nom", "type")} != (
                     {"nom": self.dico[ident["attributs"][0]]["nom"], "type": self.type_de(self.dico[ident["attributs"][0]])} if voulue == "metier" else {}):
                 self.dire(c["origine"], "nom ou type de la clé : écart avec le dictionnaire")

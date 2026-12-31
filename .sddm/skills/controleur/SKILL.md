@@ -30,7 +30,7 @@ Un silence n'est pas un accord.
 ## Étape `valider`
 
 1. Donne les liens de `montrer`, le dessin du modèle en premier.
-2. Résume en dix lignes au plus : entités, liens importants, règles garanties par la base, ce qui reste à l'application, et `avertissements`. En NoSQL, montre `collections` et le lien `documents` : l'utilisateur valide aussi cette forme. Si `change_depuis` est présent, montre d'abord ce qui a changé.
+2. Résume en dix lignes au plus : entités, liens importants, règles garanties par la base, ce qui reste à l'application, et `avertissements`. En NoSQL, il valide `modele_de_documents`, montré en premier : donne `collections`, le coût des `lectures` et les `copies` ; le MCD n'est qu'une annexe. Si `change_depuis` est présent, montre d'abord ce qui a changé.
 3. Pose `question` par AskUserQuestion, **mot pour mot, repère compris**, avec les `choix` rendus. Sans cet outil, écris-la et attends.
 4. « Oui » : lance `si_oui`, tel quel, seul. Le garde-fou vérifie que ce « Oui » existe.
 5. « Non », ou une remarque : demande quoi corriger en **une** question, sans menus à la suite, puis corrige seulement ce qui est demandé, montre la différence, présente de nouveau. Rien d'autre ne se refait.

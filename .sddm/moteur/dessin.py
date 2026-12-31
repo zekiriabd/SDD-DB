@@ -1,4 +1,4 @@
-"""Dessins SVG autonomes : modèle conceptuel (Merise ou UML) et schéma physique (MPD). Déterministes, sans IA."""
+"""Dessins SVG autonomes : modèle conceptuel (Merise ou UML), schéma physique (MPD) et modèle de documents. Déterministes, sans IA."""
 from __future__ import annotations
 
 import textwrap
@@ -354,3 +354,90 @@ def physique(projet: str, mpd: dict, dec: dict, r: dict, repere: str) -> str:
                                      f"{len(boites)} tables  |  repère {repere}"],
                  ["PK clé primaire, FK clé étrangère, U unique.  Gras : obligatoire, gris : facultatif.",
                   "Fourche : plusieurs lignes, barre : une seule, rond et pointillé : lien facultatif."], lignes + formes, boites)
+
+
+# --- modèle de documents ------------------------------------------------------------
+PASTILLES = {"CLÉ": ("#fff1d6", "#8a5300", 28), "RÉF": ("#e8edfd", "#3457d5", 26), "COPIE": ("#f3e8fd", "#7a3fc0", 39)}
+
+
+def _rangees(champs: list[dict], type_, marge: int = 0, devant: str = "") -> list[dict]:
+    """Une rangée par champ ; ce qui est rangé dans le document est décalé, sous son titre."""
+    out = []
+    for x in champs:
+        genre = x["nature"]
+        bornes = f" [{x['min']}..{x['max']}]" if genre == "objets" and x["multiple"] else f" [au plus {x['max']}]" if x.get("multiple") else ""
+        dit = type_(x) + (f" = {x['copie']['collection']}.{x['copie']['champ']}" if genre == "copie" else "")
+        out.append({"chemin": devant + x["nom"], "nom": x["nom"] + bornes, "type": dit, "obligatoire": x["obligatoire"], "marge": marge, "boite": genre == "objets",
+                    "badge": {"reference": "RÉF", "copie": "COPIE"}.get(genre)})
+        if genre == "objets":
+            out += _rangees(x["champs"], type_, marge + 1, f"{devant}{x['nom']}.")
+    return out
+
+
+def modele_documents(projet: str, mpd: dict, base: str, type_, type_cle, phrases: dict[str, str], repere: str) -> str:
+    """Une boîte par collection : sa clé, ce qu'elle contient, ce qu'elle recopie, vers quoi elle renvoie, et les lectures qu'elle sert."""
+    boites: dict[str, dict] = {}
+    for n, c in enumerate(mpd["collections"]):
+        rangs = [{"chemin": "id", "nom": "_id" if base == "MongoDB" else "id", "type": type_cle(c), "obligatoire": True, "marge": 0, "boite": False, "badge": "CLÉ"},
+                 *_rangees(c["champs"], type_)]
+        sert = [l["id"] for l in mpd["lectures"] if l["collection"] == c["nom"]]
+        bas = [f"Unique : {' + '.join(u['champs'])}" + (f", si {u['si']['chemin']} " + (f"= {' ou '.join(map(str, u['si']['valeurs']))}" if "valeurs" in u["si"] else
+                                                        "est vide" if u["si"]["vide"] else "est rempli") if "si" in u else "") for u in c["uniques"] if u["champs"] != ["id"]]
+        bas += [f"Index : {', '.join(f['chemin'] + (' ↓' if f['sens'] != 'croissant' else '') for f in i['champs'])}" for i in c["index"]]
+        bas += [f"Sert {i} : {phrases.get(i, '')}" for i in sert]
+        l = max(270, _larg(c["nom"], 15) + 40, *(30 + 18 * r["marge"] + (PASTILLES[r["badge"]][2] + 5 if r["badge"] else 0) + _larg(r["nom"], 13) * 1.06 + len(r["type"]) * 6.7 + 24
+                                                for r in rangs))
+        bas = [y for x in bas for y in textwrap.wrap(x, int((l - 24) / 6.4), subsequent_indent="   ")]
+        boites[c["nom"]] = {"nom": c["nom"], "dit": c["commentaire"], "rangs": rangs, "bas": bas, "l": l, "couleur": COULEURS[n % len(COULEURS)],
+                            "h": TITRE + RANG * len(rangs) + (12 + 16 * len(bas) if bas else 4)}
+    liens = [(x["reference"]["collection"], c["nom"], p, x["obligatoire"]) for c in mpd["collections"] for p, x in _references(c["champs"])]
+    _placer(boites, [(a, b) for a, b, *_ in liens])
+    lignes, formes, pris = [], [], {}
+    for de, vers, chemin, obligatoire in liens:       # de la collection désignée vers le champ qui la désigne
+        a, b = boites[de], boites[vers]
+        y1 = a["y"] + TITRE + RANG / 2
+        y2 = b["y"] + TITRE + RANG * ([r["chemin"] for r in b["rangs"]].index(chemin) + .5)
+        s, _, c2, _, _ = _chemin(boites, a, y1, b, y2, pris)
+        x1, x2 = a["x"] + a["l"], b["x"] + (b["l"] if c2 > 0 else 0)
+        style = f'fill="none" stroke="{a["couleur"]}" stroke-width="1.7"' + ("" if obligatoire else ' stroke-dasharray="6 5"')
+        lignes.append(f'<g data-lien="{escape(f"{vers}.{chemin}")}"><title>{escape(f"{vers}.{chemin} renvoie à {de}")}</title><path d="{s}M{x2:.1f} {y2:.1f}h{14 * c2}" {style}/>'
+                      f'<path d="M{x1 + 2:.1f} {y1:.1f}l12 -6v12Z" fill="{a["couleur"]}"/></g>')
+    for b in boites.values():
+        x, y, l, h, c = b["x"], b["y"], b["l"], b["h"], b["couleur"]
+        formes += [f'<g data-collection="{escape(b["nom"])}"><title>{escape(b["dit"])}</title>',
+                   f'<rect x="{x:.1f}" y="{y:.1f}" width="{l:.1f}" height="{h:.1f}" rx="8" fill="#fff" stroke="{c}" stroke-width="1.5"/>',
+                   f'<path d="M{x:.1f} {y + TITRE:.1f}V{y + 8:.1f}q0 -8 8 -8H{x + l - 8:.1f}q8 0 8 8V{y + TITRE:.1f}Z" fill="{c}"/>',
+                   _t(x + 12, y + 22, b["nom"], 15, "#fff", font_weight=700)]
+        for i, r in enumerate(b["rangs"]):
+            cy = y + TITRE + RANG * i
+            if r["boite"] or r["marge"]:        # tout ce qui est rangé dans le document se voit d'un coup d'œil
+                gauche = 8 + 18 * (r["marge"] - (0 if r["boite"] else 1))
+                formes.append(f'<rect x="{x + gauche:.1f}" y="{cy:.1f}" width="{l - gauche - 8:.1f}" height="{RANG}" fill="{"#dff3ea" if r["boite"] else "#f1faf6"}"/>')
+            bx = x + 12 + 18 * r["marge"]
+            if r["badge"]:
+                fond, encre, w = PASTILLES[r["badge"]]
+                formes += [f'<rect x="{bx:.1f}" y="{cy + 4.5:.1f}" width="{w}" height="14" rx="3" fill="{fond}"/>',
+                           _t(bx + w / 2, cy + 15, r["badge"], 10, encre, font_weight=700, text_anchor="middle")]
+                bx += w + 5
+            formes += [_t(bx, cy + 16, r["nom"], 13, TEXTE if r["obligatoire"] else DOUX, **({"font_weight": 650} if r["obligatoire"] else {})),
+                       _t(x + l - 12, cy + 15.5, r["type"], 11.5, DOUX, text_anchor="end", font_family=MONO)]
+        if b["bas"]:
+            by = y + TITRE + RANG * len(b["rangs"])
+            formes.append(f'<path d="M{x:.1f} {by + 2:.1f}h{l:.1f}" stroke="{TRAIT}"/>')
+            formes += [f'<text x="{x + 12:.1f}" y="{by + 17 + 16 * i:.1f}" font-size="11.5" fill="{DOUX}" xml:space="preserve">{escape(p)}</text>' for i, p in enumerate(b["bas"])]
+        formes.append("</g>")
+    return _page(f"Modèle de documents : {projet}", [f"{base}  |  {len(boites)} collections  |  repère {repere}"],
+                 ["Une boîte : une collection.  Fond vert : rangé dans le document, lu et supprimé avec lui ; [min..max] : une liste.",
+                  "CLÉ : identifiant du document.  RÉF : identifiant d'un document d'une autre collection, en suivant le trait (pointillé : facultatif).",
+                  "COPIE : donnée recopiée, à mettre à jour quand l'original change.  Gras : obligatoire, gris : facultatif, donc absent quand il est vide."],
+                 lignes + formes, boites)
+
+
+def _references(champs: list[dict], devant: str = "") -> list[tuple[str, dict]]:
+    out = []
+    for x in champs:
+        if x["nature"] == "reference":
+            out.append((devant + x["nom"], x))
+        elif x["nature"] == "objets":
+            out += _references(x["champs"], f"{devant}{x['nom']}.")
+    return out

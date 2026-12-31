@@ -563,6 +563,75 @@
           }
         }
       }
+    },
+    "ecritures": {
+      "description": "NoSQL seulement : ce que l'application écrit. `sur` : l'élément créé, modifié ou supprimé ; `avec` : ce qui s'écrit dans la même opération ; `donnees` : pour une modification, ce qui change.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phrase",
+          "type",
+          "sur"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "ecran"
+            ]
+          },
+          {
+            "required": [
+              "source"
+            ]
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ECT-[0-9]{3,}$"
+          },
+          "phrase": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ecran": {
+            "type": "string",
+            "pattern": "^ECR-[0-9]{3,}$"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(SRC|RG|Q)-[0-9]{3,}$"
+          },
+          "type": {
+            "enum": [
+              "creer",
+              "modifier",
+              "supprimer"
+            ]
+          },
+          "sur": {
+            "type": "string",
+            "pattern": "^(ENT|REL)-[0-9]{3,}$"
+          },
+          "avec": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(ENT|REL)-[0-9]{3,}$"
+            }
+          },
+          "donnees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^ATT-[0-9]{3,}$"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

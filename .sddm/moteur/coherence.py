@@ -577,7 +577,7 @@ def parties(v: Any, cle: str = "contenu") -> dict[str, list]:
     """Ce qui n'a pas d'identifiant, par nom de champ, comme `preparation` : `changements` ne le voit pas."""
     out: dict[str, list] = {}
     if isinstance(v, dict):
-        if isinstance(v.get("id"), str) or "colonnes" in v and "cle_primaire" in v:
+        if isinstance(v.get("id"), str) or "colonnes" in v and "cle_primaire" in v or "champs" in v and isinstance(v.get("cle"), dict):
             return {}
         for k, x in v.items():
             for n, y in parties(x, k).items():

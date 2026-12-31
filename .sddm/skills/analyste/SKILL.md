@@ -24,10 +24,11 @@ Une règle est une exigence ; un document montre des données, parfois figées ;
 
 ## Ce que les sources ne disent pas
 
-Ne devine pas en silence, et ne t'arrête pas. **Choisis** la réponse la plus probable, applique-la dans le modèle, et écris-la dans `questions` : `question` avec les mots du métier, deux à quatre `choix`, `reponse` **toujours remplie** : un des choix, mot pour mot, `raison` en une phrase, `sujet`, et `change` si la réponse change le modèle (`structure`, `identifiant`, `cardinalite`, `historique`, `regle`). L'élément qui en découle cite `"Q-00n"` dans ses `sources`.
+Ne t'arrête pas. **Choisis** la réponse la plus probable, applique-la dans le modèle, et écris-la dans `questions` : `question` avec les mots du métier, deux à quatre `choix`, `reponse` **toujours remplie** : un des choix, mot pour mot, `raison` en une phrase, `sujet`, et `change` si la réponse change le modèle (`structure`, `identifiant`, `cardinalite`, `historique`, `regle`). L'élément qui en découle cite `"Q-00n"` dans ses `sources`.
 
-- Le moteur garde les huit plus importantes à poser et met le reste dans un tableau. Un détail sans conséquence n'est pas une question.
+- Le moteur garde les huit plus importantes à poser et met le reste dans un tableau. Un détail n'est pas une question.
 - Deux sources qui se contredisent : sujet `contradiction`, `bloquante: true`, les deux passages dans `sources`, et en `reponse` ce que le modèle applique en attendant. Toujours posée.
 - Une source répond déjà : pas de question, cite-la.
+- Sans `change`, la question passe après les autres.
 
 `problemes` : corrige-les tous dans un seul lot, avec seulement ce qui change.

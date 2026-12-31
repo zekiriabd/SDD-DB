@@ -383,6 +383,38 @@ def proposer(c: "Constructeur") -> tuple[list[dict], list[dict]]:
     return list(copies.values()), list(index.values()) if c.moteur == "firestore" else _utiles(c, list(index.values()))
 
 
+def copies_utiles(c: "Constructeur") -> dict[str, dict]:
+    """{élément qui recevrait les copies: lectures qui y gagnent, copies à écrire}. Seulement quand une copie évite vraiment d'ouvrir d'autres documents :
+    un de plus par élément d'une liste, ou plusieurs pour une seule fiche. Un document de plus pour une fiche ne vaut pas une copie à tenir à jour."""
+    out: dict[str, dict] = {}
+    for l in sorted(c.lectures, key=lambda l: l["id"]):
+        lue = Lecture(c, l)
+        possibles: dict[tuple, dict] = {}
+        for att, s in lue.copiables:
+            _copie(c, possibles, l["id"], att, s)
+        evitables = []
+        for d in lue.docs.values():
+            if not d.saut or d.saut.inverse or d.filtre or any(x.saut and x is not d and lue._parent(x) is d for x in lue.docs.values()):
+                continue
+            porteur = next(f.porteur for f in c.plan.refs if (f.rel, f.patte) == (d.saut.rel, d.saut.patte))
+            if lue._parent(d) is lue.docs[()] and all((a, porteur, d.saut.rel) in possibles for a in d.pour):
+                evitables.append((porteur, d))
+        une_fiche = "id" in lue.surs or any(set(u["champs"]) <= lue.surs for u in lue.collection["uniques"] if "si" not in u)
+        if une_fiche and (len(evitables) < 2 or c.moteur == "mongodb"):
+            continue
+        for porteur, d in evitables:
+            x = out.setdefault(porteur, {"lectures": {}, "copies": []})
+            x["lectures"].setdefault(l["id"], {"une_fiche": une_fiche, "collections": []})["collections"].append(d.collection["nom"])
+            x["copies"] += [y for a in d.pour if (y := {"donnee": a, "dans": porteur, "par": d.saut.rel}) not in x["copies"]]
+    return out
+
+
+def copies_inutiles(c: "Constructeur") -> list[str]:
+    """Copies décidées qu'aucune lecture n'emploie : elles ne feraient que des écritures de plus."""
+    servies = {x for l in c.lectures for x in Lecture(c, l).copies}
+    return [f"{p.lieu.collection['nom']}.{p.chemin}" for p in c.copies.values() if f"{p.lieu.collection['nom']}.{p.chemin}" not in servies]
+
+
 def _copie(c: "Constructeur", copies: dict, lec: str, att: str, s: Saut) -> None:
     a, f = c.dico[att], next(f for f in c.plan.refs if (f.rel, f.patte) == (s.rel, s.patte))
     if f.multiple or a["calculee"] or a["type"] in ("binaire", "json") or \

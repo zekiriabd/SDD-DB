@@ -96,6 +96,16 @@ Chaque procédure, fonction, vue ou trigger donne une user story, dont chaque cr
 
 Pilotes à installer pour cette commande : `pyodbc` pour SQL Server, `psycopg2-binary` pour PostgreSQL, `oracledb` pour Oracle, `cryptography` pour MySQL 8. Oracle n'a pas encore été essayé sur une vraie base.
 
+### Quand toutes les bases choisies sont NoSQL
+
+Vous validez alors un **modèle de documents**, pas des tables :
+
+- un diagramme des collections : ce qui est imbriqué, ce qui est relié, ce qui est recopié ;
+- une fiche du développeur : le coût de chaque écran en requêtes, ce que chaque écriture doit mettre à jour, les champs avec les types de votre base, un exemple JSON par collection, les index, et les règles laissées à l'application ;
+- le modèle du métier (Merise ou UML), en annexe seulement.
+
+Une donnée n'est recopiée dans un autre document que si un écran en a besoin, et après une question à vous. Pour l'instant, le dessin ne couvre ni les sous-collections, ni les droits d'accès de chaque utilisateur.
+
 ## Bases proposées
 
 | Famille | Bases |

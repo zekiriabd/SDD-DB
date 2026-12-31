@@ -311,7 +311,8 @@ class Traducteur:
         for x in champs:
             p, v, la = devant + x["nom"], f"d[{_texte(x['nom'])}]", self.rempli(x["nom"])
             if x.get("multiple"):
-                cs = [f"{v} is list", f"{v}.size() >= 1", f"{v}.size() <= {int(x['max'])}"]     # une liste vide s'écrit absente
+                mini = x["min"] if "min" in x else int(x["obligatoire"])        # une liste facultative peut être vide ou absente
+                cs = [f"{v} is list", *([f"{v}.size() >= {mini}"] if mini else []), f"{v}.size() <= {int(x['max'])}"]
             else:
                 cs = [f"{v} is map"] if x["nature"] == "objets" else self._cle(v, x["type"]) if x["nature"] == "reference" else self._type(v, x["type"])
             f = self._poser(b, f"champ:{p}", self.nom("champ", n, p), "d", [la, *cs] if x["obligatoire"] else [f"(!({la}) || ({' && '.join(cs)}))"])

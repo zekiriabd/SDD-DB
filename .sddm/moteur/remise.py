@@ -206,7 +206,8 @@ def rapport(projet: Path) -> Path:
     if dites := hypotheses.sans_porteur(projet):
         L += ["", "## Décidé, mais tenu par aucun élément de la base", "", *(f"- {x}" for x in dites)]
     L += ["", "Détails : [dossier de conception](dossier.md)" + (", [matrice des dépendances](dependances.md)" if (projet / "sortie" / "dependances.md").is_file() else "")
-          + (", [schéma physique](mpd.svg)" if famille(projet) not in DOCUMENTS else "") + "."]
+          + (", [schéma physique](mpd.svg)" if famille(projet) not in DOCUMENTS else ", [fiche du développeur](documents.md), [modèle de documents](documents.svg)"
+             if (projet / "sortie" / "documents.svg").is_file() else "") + "."]
     f = projet / "sortie" / "rapport.md"
     f.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     return f

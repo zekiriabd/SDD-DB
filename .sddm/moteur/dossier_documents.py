@@ -70,10 +70,11 @@ def index(p: "Projet") -> list[str]:
 
 def lectures(p: "Projet") -> list[str]:
     """Comment le plan des documents sert chaque lecture."""
+    from moteur.fiche_documents import cout
     if p.mpd is None or not p.mpd["lectures"]:
         return []
-    return ["### Comment elles sont servies", ""] + tableau(("Lecture", "Collection", "Accès", "Requêtes", "Remarque"), [
-        (p.ref(l["id"]), l["collection"], acces(l), l["requetes"], l["remarque"] or "—")
+    return ["### Comment elles sont servies", ""] + tableau(("Lecture", "Collection", "Accès", "Coût", "Remarque"), [
+        (p.ref(l["id"]), l["collection"], acces(l), cout(p.mpd, l)[0], l["remarque"] or "—")
         for l in p.mpd["lectures"]])
 
 

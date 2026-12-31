@@ -5,7 +5,7 @@
 
 ## Les lectures décident
 
-Écris dans `exemples` une `lecture` par écran, liste, état ou export demandé. Sans elles, le moteur ne sait pas ce qui se lit ensemble.
+Écris dans `exemples` une `lecture` par écran, liste, état ou export demandé, et une `ecriture` par action qui crée, modifie ou supprime. Sans elles, le moteur ne sait ni ce qui se lit ensemble, ni ce que coûte une copie.
 
 ```json
 {"exemples": {"lectures": [{"id": "LEC-001", "phrase": "Les commandes en attente d'un client, de la plus récente à la plus ancienne", "source": "SRC-001",
@@ -16,6 +16,11 @@
 - `ecran` (`ECR-nnn`) ou `source` : ce qui la demande. `depuis` : l'élément listé.
 - « Aucune association ne relie… » : un lien manque dans le modèle.
 - « Plusieurs chemins possibles » (le lien direct est pris d'office) : ajoute `chemin` à la donnée : `{"donnee": "ATT-002", "chemin": [{"association": "REL-004", "vers": "payeur"}]}`.
+
+```json
+{"exemples": {"ecritures": [{"id": "ECT-001", "phrase": "Passer une commande", "source": "SRC-001", "type": "creer", "sur": "ENT-002", "avec": ["ENT-004"]},
+  {"id": "ECT-002", "phrase": "Changer le nom d'un client", "source": "SRC-001", "type": "modifier", "sur": "ENT-001", "donnees": ["ATT-002"]}]}}
+```
 
 ## Les formes
 
@@ -32,7 +37,9 @@ Le moteur en choisit une par association, et crée les index que les lectures de
   "copies": [{"donnee": "ATT-002", "dans": "ENT-002", "par": "REL-001", "mise_a_jour": "differee", "justification": "LEC-001 affiche le nom du client avec la commande"}]}}}
 ```
 
-`cle_primaire.exceptions` : `{"ENT-003": "metier"}` fait d'un code stable la clé du document ; il ne pourra plus changer.
+**Une copie se mérite.** Le moteur signale `COPIE:ENT-nnn` quand une lecture ouvre un document de plus par résultat, ou plusieurs pour une fiche. Pose alors la question ; n'en recopie jamais une de toi-même. Garde seulement ce qui s'affiche, et `immediate` pour la santé, la sécurité, l'argent. Une donnée qui change souvent, ou secrète, ne se recopie pas. Une copie qu'aucune lecture n'emploie est refusée.
+
+`cle_primaire.exceptions` : `{"ENT-003": "metier"}` fait d'un code stable la clé du document ; il ne pourra plus changer. Avec Firestore, le moteur forme seul la clé d'un élément `relatif` (contrat + date) : deux ne peuvent pas coexister. `"uuid"` pour l'éviter.
 
 Un `max` et un retard accepté sont des hypothèses à écrire dans `questions`, sujet `imbrication`.
 

@@ -99,6 +99,8 @@ def _decidees(d: dict) -> dict:
     if conseils.get("liens") and d.get("documents"):
         d["documents"] = {**d["documents"], "liens": [x for x in d["documents"].get("liens", []) if x not in conseils["liens"]]}
     d["index"] = [x for x in d["index"] if x not in conseils.get("index", [])]
+    if conseils.get("cles"):
+        d["cle_primaire"] = {**d["cle_primaire"], "exceptions": {k: v for k, v in d["cle_primaire"]["exceptions"].items() if k not in conseils["cles"]}}
     return d
 
 
@@ -119,7 +121,7 @@ def construire(projet: Path, base: str | None = None) -> tuple[dict, dict]:
     dec = decisions(projet, base)
     if famille(projet) in DOCUMENTS:
         connues = {**connues, "contraintes": connues["contraintes"] + _jamais_negatifs(dico, connues)}
-        dec = _index(projet, dico, regles, connues, ex, _formes(projet, dico, regles, connues, ex, dec))
+        dec = _index(projet, dico, regles, connues, ex, _cles_composees(dico, connues, _formes(projet, dico, regles, connues, ex, dec)))
         genre = _famille(projet, dec)
         mpd = documents.construire(dico, regles, connues, ex, dec, genre, designation)
         pb = coherence.fidelite_documents(connues, dico, mpd, dec, ex, genre, dialectes.garanties(dec["moteur"]["nom"]), regles)
@@ -169,6 +171,43 @@ def _formes(projet: Path, dico: dict, regles: dict, mcd: dict, ex: dict, dec: di
     liens = (dec.get("documents") or {}).get("liens", [])
     neufs = [en_decision(conseils[i], rels[i]["pattes"]) for i in plan.sans_forme if i in conseils]
     return {**dec, "documents": {**(dec.get("documents") or {}), "liens": liens + neufs}, "conseils": {"liens": neufs}}
+
+
+def _cles_composees(dico: dict, mcd: dict, dec: dict) -> dict:
+    """Firestore n'a pas d'unicité : « un rapport par contrat et par jour » se tient par la clé du document, sans rien réserver ailleurs."""
+    from moteur.plan_documents import Plan
+    exceptions = dec["cle_primaire"]["exceptions"]
+    neuves = [i for i in Plan(dico, mcd, dec).composables(dec["moteur"]["nom"]) if i not in exceptions]
+    if not neuves:
+        return dec
+    return {**dec, "cle_primaire": {**dec["cle_primaire"], "exceptions": {**exceptions, **dict.fromkeys(neuves, "composee")}}, "conseils": {**dec.get("conseils", {}), "cles": neuves}}
+
+
+def _copies(projet: Path, dec: dict) -> list[str]:
+    """Recopier une donnée évite des lectures et ajoute des écritures : l'outil dit où cela sert, l'utilisateur tranche, et rien n'est copié sans raison."""
+    from moteur import acces_documents
+    dico, regles, mcd, ex = _entrees(projet)
+    connues = {**mcd, "contraintes": [c for c in mcd["contraintes"] if c["type"] not in NEUVES]}
+    c = documents.Constructeur(dico, regles, connues, ex, dec, _famille(projet, dec), designation)
+    c.construire()
+    noms = {x["id"]: x["nom"] for x in mcd["entites"] + mcd["associations"]}
+    if inutiles := acces_documents.copies_inutiles(c):
+        return [f"{', '.join(inutiles)} : copie qu'aucune lecture n'emploie ; retire-la de `decisions.documents.copies`"]
+    fermees = {q.get("alerte") for q in (charger(projet, "questions") or {"questions": []})["questions"]}
+    pb, personnelles = [], {a["id"] for a in dico["donnees"] if a["donnee_personnelle"]}
+    for i, x in acces_documents.copies_utiles(c).items():
+        if f"COPIE:{i}" in fermees:
+            continue
+        gains = " ; ".join(f"{l} ouvre " + (f"{len(y['collections'])} documents de plus ({', '.join(y['collections'])})" if y["une_fiche"] else
+                                            f"{', '.join(dict.fromkeys(y['collections']))} pour chaque {noms[i]}") for l, y in x["lectures"].items())
+        pb.append(f"COPIE:{i} : {gains}. Recopier ces données dans {noms[i]} l'évite, mais chaque changement de l'original devra suivre dans toutes les copies"
+                  + (", et une donnée personnelle sera à effacer partout" if any(y["donnee"] in personnelles for y in x["copies"]) else "")
+                  + f". Écris la question, sujet `imbrication`, `alerte` COPIE:{i} : recopier (avec le retard accepté) ou relire. Si tu retiens la copie, garde seulement ce qui s'affiche, "
+                  f"dans `decisions.documents.copies`, `mise_a_jour` « immediate » pour ce qui touche à la santé, à la sécurité ou à l'argent : {json.dumps(x['copies'], ensure_ascii=False)}")
+    for i in dict.fromkeys(y["dans"] for y in (dec.get("documents") or {}).get("copies", [])):
+        if f"COPIE:{i}" not in fermees and not any(x.startswith(f"COPIE:{i} ") for x in pb):
+            pb.append(f"COPIE:{i} : {noms[i]} garde des données recopiées, et personne n'a dit quel retard est accepté. Écris la question, sujet `imbrication`, `alerte` COPIE:{i}")
+    return pb
 
 
 def _index(projet: Path, dico: dict, regles: dict, mcd: dict, ex: dict, dec: dict) -> dict:
@@ -322,7 +361,7 @@ def calculer(projet: Path) -> list[str]:
     voulu, autre = ("mpd-documents", "mpd-relationnel") if famille(projet) in DOCUMENTS else ("mpd-relationnel", "mpd-documents")
     if pb := controles.schema(voulu, mpd) + controles.schema("decisions", dec):
         raise ErreurProjet(f"schéma neutre invalide : {pb[0]}")
-    if pb := traduction.refus(projet, mpd):
+    if pb := traduction.refus(projet, mpd) + (_copies(projet, dec) if mpd["type"] == "documents" else []):
         return pb
     (projet / "modele" / f"{autre}.json").unlink(missing_ok=True)
     for nom, neuf in ((voulu, mpd), ("decisions", dec)):

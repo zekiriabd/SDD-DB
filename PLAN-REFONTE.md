@@ -268,6 +268,7 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 22 | Prix, coût, tarif et caution ne sont jamais négatifs ; un montant peut l'être | un avoir est un montant négatif |
 | 23 | Les traducteurs sont rebranchés : le moteur écrit les tables en SQL Server, PostgreSQL, MySQL et Oracle, et tout le script en MongoDB, Firestore et DynamoDB quand le projet n'a pas de base SQL | demande de l'utilisateur, le 31 décembre 2026 ; un script écrit par l'IA peut porter des fautes de logique que la lecture ne voit pas |
 | 24 | Le moteur essaie un script sur une base jetable, avec Docker ou les programmes déjà installés ; sans eux, il le dit | « conforme » ne prouve pas que le script s'exécute |
+| 25 | Quand toutes les bases sont NoSQL, l'utilisateur valide un diagramme de documents ; le modèle Merise ou UML devient une annexe. Une copie se demande toujours | demande de l'utilisateur, le 31 décembre 2026 ; un modèle conceptuel ne dit ni ce qui est imbriqué, ni ce que coûte un écran |
 
 ## 12. Avancement
 
@@ -285,6 +286,7 @@ Les essais se font sur des copies jetables. Aucun projet n'est cité ici.
 | 7 | fait | essais réels, puis deux relectures par des agents neufs ; leurs défauts vérifiés sont corrigés |
 | 8 | **en partie** | un parcours complet mesuré d'une traite sur trois prévus : le budget d'essai (36 $) est atteint |
 | 9 | fait | audit général, fautes corrigées en SQL et en NoSQL, traducteurs et essais réels rebranchés ; résultats dans le README |
+| 10 | **en partie** | diagramme de documents, fiche du développeur, écritures, copies soumises à question, clés composées ; restent les sous-collections, les droits d'accès par utilisateur, le tableau des clés DynamoDB et Cassandra |
 
 ### Mesures du parcours complet (lot 8, un seul essai)
 

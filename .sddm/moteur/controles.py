@@ -579,6 +579,22 @@ class _Neutre:
     litteral = staticmethod(lambda v, base: repr(v))
 
 
+def _ecritures(x: dict, m: dict, dico: dict, ecrans_: set[str], sources: set[str]) -> list[str]:
+    """Une copie, une unicité ou une liste coûte à l'écriture : sans les écritures, le plan ne montre que la moitié du travail."""
+    ecritures = x.get("ecritures", [])
+    if not ecritures:
+        return ["aucune écriture : en NoSQL, une écriture touche parfois plusieurs documents ; écris dans `ecritures` ce que l'application crée, modifie ou supprime"]
+    elements, donnees = {e["id"] for e in m["entites"] + m["associations"]}, {a["id"] for a in dico["donnees"]}
+    pb = _doublons("ecritures", ecritures)
+    for e in ecritures:
+        pb += [f"{e['id']} : élément inconnu {i}" for i in [e["sur"], *e.get("avec", [])] if i not in elements]
+        pb += [f"{e['id']} : donnée inconnue {a}" for a in e.get("donnees", []) if a not in donnees]
+        pb += [f"{e['id']} : `donnees` dit ce qu'une modification change, retire-le"] if e.get("donnees") and e["type"] != "modifier" else []
+        pb += [f"{e['id']} : écran inconnu {e['ecran']}"] if e.get("ecran") and e["ecran"] not in ecrans_ else []
+        pb += [f"{e['id']} : source inconnue {e['source']}"] if e.get("source") and e["source"] not in sources else []
+    return pb
+
+
 def _exemples(projet: Path, m: dict) -> list[str]:
     """Contraintes et cas concrets : ils se traduisent, et chaque règle vérifiable a son cas refusé."""
     regles = charger(projet, "regles")
@@ -594,6 +610,8 @@ def _exemples(projet: Path, m: dict) -> list[str]:
         return pb
     if famille(projet) in DOCUMENTS and not x.get("lectures"):
         pb.append("aucune lecture : en NoSQL, ce sont elles qui décident de la forme des documents ; écris dans `lectures` ce que l'application doit relire")
+    if famille(projet) in DOCUMENTS and neuf:
+        pb += _ecritures(x, m, charger(projet, "dictionnaire"), {e["id"] for e in ecrans.tous(projet)}, connus | {s["id"] for s in charger(projet, "cadrage")["sources"]})
     if famille(projet) in DOCUMENTS:
         pb += [f"{l['id']} : la comparaison de deux données n'est pas prise en charge en NoSQL ; retire ce filtre, et laisse-le à l'application"
                for l in x.get("lectures", []) if any("autre" in f for f in l.get("filtre", []))]

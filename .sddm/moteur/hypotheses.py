@@ -2,7 +2,8 @@
 
 L'agent choisit toujours une réponse et l'écrit : une `hypothese` sans auteur est proposée par l'outil, et attend l'accord de l'utilisateur.
 Le moteur classe ces hypothèses. Les huit premières au plus se posent, en deux lots de quatre ; le reste va dans un seul tableau, que
-l'utilisateur accepte ou corrige. Une hypothèse qu'une source prouve déjà ne se demande pas. Un détail (longueur, format, nom) non plus.
+l'utilisateur accepte ou corrige. Un détail (longueur, format, nom) ne se demande pas, ni une alerte à laquelle une source répond. Une autre
+hypothèse qui cite une source se demande quand même : la source l'appuie, elle ne la dit pas, sinon il n'y aurait pas de question.
 Rien ne devient une réponse sans avoir été posé ou montré : `sceaux.json` garde ce qui l'a été.
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ RANGS = {"structure": 1, "identifiant": 1, "cardinalite": 2, "historique": 3, "r
 # Sans `change`, le sujet dit ce que la réponse change. Tout autre sujet est un détail.
 SUJETS = {"sous_types": 1, "valeurs_multiples": 1, "perimetre": 1, "identification": 1, "reprise_existant": 1, "imbrication": 1, "cardinalite": 2,
           "historisation": 3, "cycle_de_vie": 4, "suppression": 4, "calcul": 4}
+DECOUPES = ("COMPOSE:", "LISTE:")       # alertes tirées d'un seul nom de donnée : faut-il la découper ?
 # L'utilisateur parle de son métier, pas de l'outil.
 OUTIL = re.compile(r"\b(sdd-?db|le moteur (de contrôle|python)|lot\.json|\w+\.json|projet\.py|schéma neutre|casquette|skill)\b", re.I)
 
@@ -87,8 +89,13 @@ def rang(q: dict) -> int:
 
 
 def tranchee(q: dict) -> bool:
-    """Un document ou une règle le dit déjà : cela se montre, et ne se demande pas. Jamais vrai d'une contradiction, ni d'une question `bloquante`."""
-    return rang(q) != CONTRADICTION and not q["bloquante"] and any(s["type"] in ("source", "regle") for s in q.get("sources") or [])
+    """Une alerte à laquelle un document ou une règle répond : elle se montre, et ne se demande pas. Seule une alerte oblige à écrire une
+    question dont on a déjà la réponse. Jamais vrai d'une contradiction, d'une question `bloquante`, ni de ce que l'agent dit `change`r le modèle."""
+    return bool(q.get("alerte")) and rang(q) != CONTRADICTION and not q["bloquante"] and not q.get("change") and appuyee(q)
+
+
+def appuyee(q: dict) -> bool:
+    return any(s["type"] in ("source", "regle") for s in q.get("sources") or [])
 
 
 def sans_porteur(projet: Path) -> list[str]:
@@ -99,7 +106,10 @@ def sans_porteur(projet: Path) -> list[str]:
 
 
 def _ordre(q: dict) -> tuple:
-    return rang(q), not q["bloquante"], q["id"]
+    """Contradictions, puis ce que l'agent dit changer le modèle, puis ce que seul le sujet ou une alerte laisse penser. À rang égal : ce que rien
+    n'appuie d'abord, et une donnée à découper en dernier."""
+    groupe = 0 if rang(q) == CONTRADICTION else 1 if q["bloquante"] or q.get("change") else 2
+    return groupe, rang(q), (q.get("alerte") or "").startswith(DECOUPES), appuyee(q), not q["bloquante"], q["id"]
 
 
 def a_poser(c: Contexte) -> list[dict]:

@@ -28,7 +28,7 @@ DESTINATIONS = {"cardinalite": "par les liens du modèle", "not_null": "donnée 
                 "trigger": "contrôle automatique de la base", "application": "dans l'application, pas dans la base"}
 CLES = {"int_auto": "numéro automatique (INT)", "bigint_auto": "grand numéro automatique (BIGINT)",
         "uuid": "identifiant universel (UUID)", "mixte": "grand numéro automatique, et un UUID visible à l'extérieur",
-        "natif": "identifiant créé par la base", "metier": "l'identifiant du métier, qui ne change jamais"}
+        "natif": "identifiant créé par la base", "metier": "l'identifiant du métier, qui ne change jamais", "composee": "formée de ce qui l'identifie : deux éléments identiques ne peuvent pas coexister"}
 NOMS = {"snake_case": "ligne_commande", "PascalCase": "LigneCommande", "camelCase": "ligneCommande"}
 CLASSEMENTS = {"sensible": "seulement s'ils sont identiques", "insensible_casse": "majuscules et minuscules confondues",
                "insensible_casse_accents": "majuscules, minuscules et accents confondus"}

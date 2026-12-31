@@ -44,7 +44,8 @@
               "uuid",
               "mixte",
               "natif",
-              "metier"
+              "metier",
+              "composee"
             ]
           }
         }
@@ -756,6 +757,14 @@
                 "minLength": 1
               }
             }
+          }
+        },
+        "cles": {
+          "description": "Clés composées conseillées.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ENT-[0-9]{3,}$"
           }
         }
       }

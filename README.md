@@ -98,6 +98,16 @@ Each procedure, function, view or trigger gives one user story, and each of its 
 
 Drivers to install for this command: `pyodbc` for SQL Server, `psycopg2-binary` for PostgreSQL, `oracledb` for Oracle, `cryptography` for MySQL 8. Oracle has not yet been tried on a real database.
 
+### When every chosen database is NoSQL
+
+What you approve is then a **document model**, not tables:
+
+- a diagram of the collections: what is embedded, what is referenced, what is copied;
+- a developer sheet: the cost of each screen in requests, what each write must update, the fields with the types of your database, one JSON example per collection, the indexes, and the rules left to the application;
+- the conceptual model (Merise or UML), only as an appendix.
+
+Data is copied into another document only if a screen needs it, and only after a question to you. For now, the drawing covers neither subcollections nor the access rights of each user.
+
 ## Supported databases
 
 | Family | Databases |

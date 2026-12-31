@@ -208,11 +208,11 @@ class Constructeur:
             x = self.ents.get(i) or self.rels[i]
             nature = cles["exceptions"].get(i, cles["strategie"])
             origines = x["identifiant"]["attributs"] if nature == "metier" else []
-            type_ = _type(self.dico[origines[0]]) if origines else _simple(nature)
+            type_ = _type(self.dico[origines[0]]) if origines else _simple("texte", self.plan.longueur_composee(i)) if nature == "composee" else _simple(nature)
             self.types_cles[i] = type_
             self.collections[i] = {"nom": self.nom(x["nom"]), "origine": i, "commentaire": x.get("definition") or f"Association {x['nom']}",
                                    "cle": {"champ": "id", "nature": nature, "origines": list(origines), **(
-                                       {"nom": self.dico[origines[0]]["nom"], "type": type_} if origines else {})},
+                                       {"nom": self.dico[origines[0]]["nom"], "type": type_} if origines else {"type": type_} if nature == "composee" else {})},
                                    "champs": [], "uniques": [], "index": [], "regles": []}
             if origines:
                 self.cle_metier(self.collections[i]["nom"], self.dico[origines[0]])
@@ -304,7 +304,12 @@ class Constructeur:
             "commentaire": f"Association {r['nom']}"})
         for c in (c for c, g in self.plan.copies if g == f):
             a = self.dico[c["donnee"]]
-            champ = self.nom("_".join(m for m in mld.mots(a["nom"]) if not self.designation or m.lower() not in mld.ARTICLES) or a["nom"])
+            champ = self.nom(a["nom"])
+            if self.designation:        # `parent_employeur_1_nom` : on voit de qui vient la copie
+                element = self.ents[patte["entite"]]["nom"]
+                mots = min((mld.sans_element(a["nom"], x) for x in (element, mld.mots(element)[0])), key=len)
+                reste = [m for m in mots if m.lower() not in mld.ARTICLES]
+                champ = self.nom(nom.removesuffix("_id"), "_".join(reste) or a["nom"])
             if any(x["nom"].lower() == champ.lower() for x in l.champs):
                 champ = self.nom(nom.removesuffix("_id") if nom.endswith("_id") else nom, a["nom"])
             # Le chemin de l'original se complète une fois toutes les collections remplies.
@@ -582,6 +587,9 @@ class Constructeur:
                 places.insert(0, self.place(rels[0]))
             if places:
                 self.unique(e["id"], l, places, [e["id"]])
+            if l.objet is None and l.collection["cle"]["nature"] == "composee" and l.collection["origine"] == e["id"]:
+                l.collection["cle"]["parties"] = [p.chemin for p in places]
+                self.avert.append(f"{l.collection['nom']} : la clé réunit {' et '.join(p.chemin for p in places)} : ces valeurs ne pourront plus changer")
             if l.objet and l.objet["multiple"]:
                 l.objet["cle"] = [p.champ["nom"] for p in places if not p.dedans]
         for r in self.mcd["associations"]:
@@ -831,6 +839,11 @@ class Constructeur:
             self.hors.append(f"À contrôler par l'application avant d'écrire : {', '.join(sans)}")
         for c in self.collections.values():
             for u in c["uniques"]:
+                if u["garantie"] not in TENUS and u["champs"] == c["cle"].get("parties"):
+                    self.hors.append(f"{u['nom']} ({', '.join(u['justifie_par'])}) : {unicite_en_clair(c, u)}. À programmer : donner au document la clé "
+                                     f"« {'_'.join('{' + p + '}' for p in u['champs'])} », dates écrites AAAA-MM-JJ, et exiger à la création qu'il n'existe pas ; deux documents "
+                                     "ne peuvent pas avoir la même clé, donc rien à réserver ailleurs")
+                    continue
                 if u["garantie"] not in TENUS:
                     self.hors.append(f"{u['nom']} ({', '.join(u['justifie_par'])}) : {unicite_en_clair(c, u)}. À programmer : {self.conseil('unique')}"
                                      + (f" ({pourquoi})" if self.moteur == "mongodb" and (pourquoi := UNICITES.get(self.cle_unicite(c, u["champs"], u.get("si")))) else ""))
@@ -847,7 +860,8 @@ class Constructeur:
                     self.hors.append(f"{c['nom']}.{chemin} : la valeur par défaut {v} est posée par l'application, la base ne la remplit pas")
                 if x["nature"] == "copie":
                     y = x["copie"]
-                    quand = "dans la même opération" if y["mise_a_jour"] == "immediate" else "un retard est accepté"
+                    quand = "un retard est accepté" if y["mise_a_jour"] != "immediate" else "dans la même opération" + (
+                        ", depuis un programme serveur : une transaction web ou mobile ne sait pas chercher les documents à corriger" if self.moteur == "firestore" else "")
                     self.hors.append(f"{c['nom']}.{chemin} recopie {y['collection']}.{y['champ']} : à mettre à jour quand l'original change ; {quand}")
         self._dire_reponses()
 
@@ -1039,7 +1053,7 @@ def arbre(c: dict) -> list[str]:
             elif x.get("calcul"):
                 suite = ", calculée par l'application"
             yield f"{marge}{x['nom']}{etoile} ({t['base'].replace('_', ' ')}{taille}{suite})"
-    cle = {"uuid": "UUID", "natif": "créé par la base", "metier": c["cle"].get("nom")}[c["cle"]["nature"]]
+    cle = {"uuid": "UUID", "natif": "créé par la base", "metier": c["cle"].get("nom"), "composee": " + ".join(c["cle"].get("parties", []))}[c["cle"]["nature"]]
     return [c["nom"], f"  id * ({cle})", *lignes(c["champs"], "  ")]
 
 
