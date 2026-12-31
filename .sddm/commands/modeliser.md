@@ -1,6 +1,7 @@
 ---
 description: Conçoit une base de données, du premier document au script, ou reprend un projet
 argument-hint: <nom-du-projet>
+effort: medium
 ---
 # /modeliser
 

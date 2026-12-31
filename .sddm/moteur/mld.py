@@ -330,10 +330,14 @@ class Constructeur:
             for a in e["attributs"]:
                 self.attribut(t, a)
 
+    def designation(self, patte: dict, cible: dict) -> tuple[str, ...]:
+        """Ce qui nomme une clé étrangère : le rôle, ou la table visée."""
+        return (patte.get("role") or cible["nom"],)
+
     def cle_etrangere(self, t: dict, rel: dict, patte: dict, nullable: bool) -> list[str]:
         cible = self.tables[patte["entite"]]
         cle = self.cles[patte["entite"]]
-        nom = self.nom(patte.get("role") or cible["nom"], cle["nom"])
+        nom = self.nom(*self.designation(patte, cible), cle["nom"])
         if any(c["nom"].lower() == nom.lower() for c in t["colonnes"]):
             raise ValueError(f"{rel['nom']} : la colonne {nom} existe déjà dans {t['nom']} ; donne un rôle à la patte "
                              f"{self.ents[patte['entite']]['nom']}, ou renomme la donnée du même nom")

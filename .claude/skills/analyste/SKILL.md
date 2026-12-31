@@ -19,7 +19,7 @@ Lis chaque fichier de `a_lire` une fois, tous dans le même tour. Dans ce même 
 4. **Dépendances**, avant de penser aux entités. Pour chaque donnée : « que faut-il connaître pour la connaître, elle et elle seule ? » Le `determinant` est l'identifiant métier (`["ATT-001"]`) ; l'élément lui-même (`["CPT-004"]`) quand rien de métier ne l'identifie ; plusieurs quand il faut les connaître ensemble : la quantité dépend de `["CPT-002", "CPT-003"]`, commande et produit. Une ligne par déterminant. Un libellé dépend de son code, pas de l'élément qui le cite : c'est le signe d'une entité à part.
 5. **Ignorés** : ce qui n'apporte rien à la base, avec la raison.
 
-`source` : une citation **exacte**, copiée du fichier lu. Une phrase courte suffit, un script vérifie qu'elle y est. Un document converti se lit et se cite dans `markdown/`. Image ou page scannée : `"SRC-002 (page 3, en bas): texte lu"`. Barré (`~~…~~`) : ce n'est plus une règle.
+Écris en français **avec ses accents** : l'utilisateur lira ces textes. `source` : une citation **exacte**, courte ; un script vérifie qu'elle y est. Un document converti se lit et se cite dans `markdown/`. Image ou page scannée : `"SRC-002 (page 3, en bas): texte lu"`. Barré (`~~…~~`) : ce n'est plus une règle.
 
 Ce que vaut une source : une règle est une exigence ; un document montre des données, parfois figées ; un écran cible montre le besoin ; un écran ou une base d'avant montre l'ancien fonctionnement, à garder seulement s'il sert encore. Sur un écran : liste déroulante = liste de valeurs ou référence ; tableau = un-à-plusieurs ; choix multiple = plusieurs-à-plusieurs ; bouton d'action = cycle de vie. Chaque écran va aussi dans `ecrans`.
 

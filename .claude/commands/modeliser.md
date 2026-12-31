@@ -1,6 +1,7 @@
 ---
 description: "Conçoit une base de données, du premier document au script, ou reprend un projet"
 argument-hint: "<nom-du-projet>"
+effort: "medium"
 ---
 <!-- GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer -->
 # /modeliser

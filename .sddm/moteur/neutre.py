@@ -41,6 +41,11 @@ class Neutre(mld.Constructeur):
                 return court
         return f"{self._assembler([m[:4] for m in utiles])[:LONGUEUR - 5].rstrip('_')}_{hashlib.sha256(n.encode()).hexdigest()[:4]}"
 
+    def designation(self, patte: dict, cible: dict) -> tuple[str, ...]:
+        """La table visée, puis le rôle : `agent_retour_id`. Le rôle seul ferait croire à une autre table, `contrat_id` pour un agent."""
+        role, table = patte.get("role"), {m.lower() for m in mld.mots(cible["nom"])}
+        return (cible["nom"],) if not role else (role,) if table <= {m.lower() for m in mld.mots(role)} else (cible["nom"], role)
+
     def _assembler(self, liste: list[str]) -> str:
         return "_".join(m.lower() for m in liste) if self.dec["nommage"] == "snake_case" else "".join(
             m[:1].upper() + (m[1:].lower() if m.isupper() else m[1:]) for m in liste)

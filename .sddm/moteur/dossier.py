@@ -249,6 +249,10 @@ class Projet:
                                 for x in c.get("interdit_si", []))
             return (f"{nom(c['attribut'])} : commence à {liste(c['initiales'])}, puis "
                     + (", ".join(f"« {a} » → « {b} »" for a, b in c["transitions"]) or "ne change plus") + interdits)
+        if t == "exclut":
+            return f"{nom(c['attribut'])} : ne contient jamais {liste(c['textes'])}"
+        if t == "meme_lien":
+            return f"{nom(c['lien'])} : toujours le même élément qu'en passant par {', puis '.join(map(nom, c['via']))}"
         sauf = f", sauf {', '.join(map(nom, c['sauf']))}" if c.get("sauf") else ""
         return f"{nom(c['cible'])} n'est plus modifiable quand {situe(c['attribut'])} vaut {liste(c['valeurs'])}{sauf}"
 

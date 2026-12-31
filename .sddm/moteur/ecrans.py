@@ -63,13 +63,13 @@ def inventaire(projet: Path, textes: dict[str, str | None], normal, lieu_accepte
         if e is next(f for f in liste if f["source"] == e["source"]):
             if oublis := sorted(attendus - cites):
                 pb.append(f"{e['id']} : dans {e['source']} mais pas dans l'inventaire : {', '.join(f'« {x} »' for x in oublis)}")
-        texte, legacy = textes[e["source"]], s["nature"] == "ecran-legacy"
+        texte, legacy = textes[e["source"]] and normal(textes[e["source"]]), s["nature"] == "ecran-legacy"
         for c in e["champs"]:
             ici, d = f"{e['id']}, champ « {c['libelle']} »", c["destination"]
             nu = normal(c["libelle"]).rstrip(" :*").strip()
             present = any(nu in v for v in vus) if vus is not None else texte is None or normal(c["libelle"]) in texte
             if not present and not lieu_accepte(c.get("lieu"), e["source"]):
-                pb.append(f"{ici} : libellé introuvable dans {e['source']}")
+                pb.append(f"{ici} : libellé introuvable dans {e['source']} ; remplace-le, et retire celui-ci en lui donnant null")
             if texte is None and not c.get("lieu"):
                 pb.append(f"{ici} : précise le lieu sur l'image")
             if d["type"] == "donnee" and d["ref"] not in donnees:

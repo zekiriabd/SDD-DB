@@ -261,6 +261,9 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 15 | En NoSQL, le nombre maximum d'éléments d'une liste est demandé au modélisateur, qui l'écrit en hypothèse | un nombre inventé en silence finirait dans le script |
 | 16 | Les lots 1 à 6 sont dans un seul commit | le parcours, la validation et la conversion s'appellent entre eux : séparés, aucun ne marcherait seul |
 | 17 | Tout le format du premier lot s'obtient en une commande, `format tout` | l'essai réel a montré des allers-retours inutiles |
+| 18 | ORM et IDEF1X ne sont pas ajoutés | ORM demande un autre modèle (faits élémentaires, sans attribut) et reste peu utilisé ; IDEF1X est une vue du schéma physique, déjà dessiné en patte d'oie. À revoir si un client l'exige |
+| 19 | Une clé étrangère se nomme par la table visée, puis le rôle (`agent_retour_id`) | le rôle seul faisait croire à une autre table |
+| 20 | `/modeliser` tourne en effort moyen | l'essai réel a dépensé l'essentiel de son budget à réfléchir avant d'écrire |
 
 ## 12. Avancement
 

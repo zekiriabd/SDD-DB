@@ -58,9 +58,14 @@ def enregistrer(projet: Path) -> dict:
         else:
             for cle, elements in listes.items():
                 pb += _reporter(nom, cle, elements, neuf, bilan)
+        controles.retablir_accents(projet, neuf)
         if nom == "dictionnaire":
             _sources_des_dependances(neuf)
         elif nom == "mcd":
+            places = {a for x in neuf["entites"] + neuf["associations"] for a in x.get("attributs", [])}
+            for x in neuf["entites"]:       # l'identifiant fait partie des attributs : l'oublier là ne vaut pas un aller-retour
+                if isinstance(i := x.get("identifiant"), dict):
+                    x["attributs"] = [a for a in i.get("attributs", []) if a not in places] + x.get("attributs", [])
             for x in neuf["associations"]:      # la preuve de l'association vaut pour ses nombres, sauf preuve propre à une patte
                 if x.get("pattes") and all(p.get("verbe") for p in x["pattes"]):
                     x.pop("phrases", None)      # le moteur les tire des verbes

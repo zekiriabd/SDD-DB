@@ -157,6 +157,41 @@ def _sources(projet: Path, elements: list[dict], connus: dict[str, set[str]],
     return pb
 
 
+def _plie(texte: str) -> tuple[str, list[int]]:
+    """Le texte sans ses accents, et la place d'origine de chaque caractère."""
+    paires = [(d, i) for i, c in enumerate(texte) for d in unicodedata.normalize("NFKD", c) if not unicodedata.combining(d)]
+    return "".join(d for d, _ in paires), [i for _, i in paires]
+
+
+def sans_accents(texte: str) -> str:
+    return _plie(_normal(texte))[0]
+
+
+def retablir_accents(projet: Path, x: Any, textes: dict | None = None) -> None:
+    """Une citation recopiée sans ses accents reprend ceux du document : le passage est le même, et rien n'est à réécrire."""
+    textes = {} if textes is None else textes
+    if isinstance(x, list):
+        for y in x:
+            retablir_accents(projet, y, textes)
+    if not isinstance(x, dict):
+        return
+    if x.get("type") == "source" and isinstance(x.get("citation"), str):
+        ref, cite = x.get("ref"), re.sub(r"\s+", " ", x["citation"]).strip()
+        if ref not in textes:
+            chemin = next((s["chemin"] for s in charger(projet, "cadrage")["sources"] if s["id"] == ref), None)
+            textes[ref] = (texte_source(projet, chemin) if chemin else None) or ""
+        t = textes[ref]
+        if t and _normal(cite) not in t:
+            nu, places = _plie(t)
+            voulu = sans_accents(cite)
+            if voulu and (n := nu.find(voulu)) >= 0:
+                trouve = t[places[n]:places[n + len(voulu) - 1] + 1]
+                x["citation"] = "".join(c.upper() if len(trouve) == len(cite) and cite[i].isupper() else c for i, c in enumerate(trouve))
+        return
+    for y in x.values():
+        retablir_accents(projet, y, textes)
+
+
 def _references(projet: Path) -> tuple[dict[str, set[str]], dict[str, str | None]]:
     c = charger(projet, "cadrage")
     connus = {"source": {s["id"] for s in c["sources"]},
@@ -185,7 +220,7 @@ def extraction(projet: Path) -> list[str]:
                    + [x for x in q if x.get("sources")], connus, textes)
     # Parcours unique : les liens s'écrivent une seule fois, dans le modèle.
     pb += (liens.inventaire(d, q) if "liens" in d or parcours(projet) == 1 else []) + ecrans.inventaire(
-        projet, textes, _normal, lambda lieu, ref: _lieu_accepte(lieu, textes[ref], conversion.pages_scannees(
+        projet, textes, sans_accents, lambda lieu, ref: _lieu_accepte(lieu, textes[ref], conversion.pages_scannees(
             projet, next(s["chemin"] for s in charger(projet, "cadrage")["sources"] if s["id"] == ref))))
     pb += _dependances(q)
     concepts = {c["id"] for c in d["concepts"]}

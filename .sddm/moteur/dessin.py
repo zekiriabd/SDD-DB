@@ -131,7 +131,12 @@ def boites_conceptuelles(mcd: dict, dico: dict, methode: str) -> tuple[dict[str,
             continue
         boites[n["id"]] = {**n, "l": l + (26 if ovale else 0), "h": TITRE + stereo + len(n["lignes"]) * RANG + (10 if n["lignes"] else 0) + (6 if ovale else 0)}
     traits = g["traits"]
-    _placer(boites, [(t["de"], t["vers"]) for t in traits])
+    arcs = [(t["de"], t["vers"]) for t in traits]
+    niveau = _niveaux(list(boites), arcs)
+    for i, x in boites.items():      # une boîte assez haute pour que les nombres de ses liens ne se chevauchent pas
+        gauche = sum(b == i and niveau[a] < niveau[b] for a, b in arcs)
+        x["h"] = max(x["h"], 18 * (max(gauche, sum(i in arc for arc in arcs) - gauche) + 1))
+    _placer(boites, arcs)
     # Chaque trait a son point d'accroche, dans l'ordre vertical de ce qu'il rejoint.
     bouts: dict[str, list[tuple[float, int, str]]] = {i: [] for i in boites}
     for k, t in enumerate(traits):
