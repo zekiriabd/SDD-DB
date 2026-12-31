@@ -156,7 +156,7 @@ Toutes suivent le même chemin : aucune n'est privilégiée. En NoSQL, le schém
 
 - Chaque base a une fiche courte (types, limites, pièges), lue seulement si elle est choisie. Pour « Autre », l'agent se sert de ses connaissances, consulte la documentation si besoin, et le dit.
 
-- La comparaison lit le script avec `sqlglot` s'il est présent et connaît la base. Sinon, elle cherche chaque nom du schéma dans le texte, et le rapport précise que ce contrôle est plus faible.
+- Pour une base SQL, un lecteur maison compare le script au schéma, élément par élément. En NoSQL, le moteur cherche chaque nom dans le texte, et le rapport précise que ce contrôle est plus faible.
 
 - Chaque script liste **ce que la base ne garantit pas**. Exemple : BigQuery accepte les clés étrangères mais ne les fait pas respecter.
 
@@ -186,7 +186,7 @@ Chaque lot se termine par sa vérification et un commit local. **Pas de réperto
 
 | Lot | Contenu | Terminé quand |
 |---|---|---|
-| **0. Départ propre** | branche `refonte-agent-unique` ; pilotes Oracle restaurés (décision 6) ; suppression de `tests/` et des README corrigés, déjà faits, à enregistrer | l'état de départ est dans un commit |
+| **0. Départ propre** | branche `refonte-agent-unique` ; suppression de `tests/` et des README corrigés, déjà faits, à enregistrer | l'état de départ est dans un commit |
 | **1. Agent unique et parcours** | nouvelles étapes dans `projet.py` ; quatre casquettes ; `entrypoint.md` réduit ; `bootstrap.py` ; retrait de `relecteur`, `testeur`, `phrases.py`, des boucles de `relectures.py`, de `/analyser` et `/generer` | une copie d'un vrai projet va de `preparer` à `valider` avec des fichiers préparés |
 | **2. Validation dans le chat** | `validation.py`, `presenter`, `valider`, garde-fou ; `approuver.py` supprimé | une vraie conversation d'essai valide par « Oui » ; un « Non », un silence et un modèle modifié après présentation sont refusés ; plus aucun terminal ; les anciennes validations se lisent encore |
 | **3. Questions** | classement, plafond de 8, tableau unique ; `hypotheses.py` et `controles.py` simplifiés | une neuvième question est refusée |
@@ -249,7 +249,7 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 3 | Une relecture isolée seulement avec `exigence: forte` | conforme à « un seul agent », sans l'interdire aux projets sensibles |
 | 4 | Une contradiction en trop peut être acceptée dans le tableau | sinon le plafond de 8 ne tient pas |
 | 5 | `/reverse-base` passe aussi à l'agent unique ; ses contrôles ne changent pas | demande de l'utilisateur : « un seul agent général, avec des skills, pour la modélisation, la reverse, tout » |
-| 6 | Restaurer les six pilotes Oracle depuis git au lot 0 | `/reverse-base` s'en sert pour lire une base Oracle existante ; la conception n'en a pas besoin |
+| 6 | Le pilote Oracle s'installe par `pip`, comme les autres | ses fichiers compilés ne sont pas dans git et ne valent que pour une version de Python ; seule `/reverse-base` s'en sert |
 | 7 | Aucun essai sur un serveur : le script est comparé au schéma validé, par lecture | rapide, gratuit, pareil pour toutes les bases |
 | 8 | Valider le schéma neutre, pas le script | changer ou ajouter une base ne redemande aucune validation |
 | 9 | Garder la signature des validations | c'est une garantie que le chat n'a pas |
@@ -264,6 +264,8 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 18 | ORM et IDEF1X ne sont pas ajoutés | ORM demande un autre modèle (faits élémentaires, sans attribut) et reste peu utilisé ; IDEF1X est une vue du schéma physique, déjà dessiné en patte d'oie. À revoir si un client l'exige |
 | 19 | Une clé étrangère se nomme par la table visée, puis le rôle (`agent_retour_id`) | le rôle seul faisait croire à une autre table |
 | 20 | `/modeliser` tourne en effort moyen | l'essai réel a dépensé l'essentiel de son budget à réfléchir avant d'écrire |
+| 21 | Un nom de table ou de colonne perd ses articles (`nom`, `prix_par_jour`, `point_location_id`) | « nom de l'accessoire » donnait `nom_de_l` |
+| 22 | Prix, coût, tarif et caution ne sont jamais négatifs ; un montant peut l'être | un avoir est un montant négatif |
 
 ## 12. Avancement
 
@@ -273,10 +275,43 @@ Les essais se font sur des copies jetables. Aucun projet n'est cité ici.
 |---|---|---|
 | 0 | fait | garde-fou sans `SDDM_DEV` ; huit fichiers du moteur ne se lisaient qu'avec Python 3.12 ou plus, alors que le README promet 3.10 : corrigés ; `tests/` retiré |
 | 1 | fait | six casquettes, chacune sous 4 Ko, reverse compris ; un ancien projet se lit encore |
-| 2 | à prouver en réel | 21 conversations d'essai sur 21 bien jugées par le garde-fou ; reste une vraie conversation |
+| 2 | fait | un vrai « Oui », donné dans la fenêtre de questions, accepté dans deux essais ; depuis, seule une réponse entière à la question qui montre le repère compte |
 | 3 | fait | deux lots de quatre, puis un tableau ; une neuvième question n'est jamais posée ; une réponse à une question jamais montrée est refusée |
 | 4 | fait | obligatoires pour un nouveau projet, matrice, donnée mal rangée signalée |
-| 5 | fait | les défauts de la section 6 sont traités ; à revoir en essai réel |
-| 6 | fait | scripts SQL Server, BigQuery et DuckDB (« Autre ») déclarés conformes, script abîmé refusé ; plan de documents calculé pour MongoDB, script à voir en essai réel ; comparaison d'évolution vérifiée, son accord dans le chat non essayé |
+| 5 | fait | les défauts de la section 6 sont traités |
+| 6 | fait | scripts SQL Server, BigQuery et DuckDB (« Autre ») déclarés conformes, script abîmé refusé ; scripts PostgreSQL et MongoDB écrits et déclarés conformes en essai réel, jamais exécutés ; comparaison d'évolution vérifiée, son accord dans le chat non essayé |
+| 7 | fait | essais réels, puis deux relectures par des agents neufs ; leurs défauts vérifiés sont corrigés |
+| 8 | **en partie** | un parcours complet mesuré d'une traite sur trois prévus : le budget d'essai (36 $) est atteint |
+
+### Mesures du parcours complet (lot 8, un seul essai)
+
+Projet fictif de quatorze tables, deux bases, utilisateur simulé, avant les corrections de la seconde relecture.
+
+| Mesure | Cible | Obtenu | |
+|---|---|---|---|
+| Modèle prêt à valider | 15 min au plus | environ 14 min | tenu |
+| Documents aux deux scripts | non fixée | 20 min 40 | |
+| Questions | 8 au plus, et un tableau | 11 en tout : 3 au départ, 2 contradictions, le tableau, 2 fois la validation, 3 dues à une erreur de l'utilisateur simulé | tenu pour les questions de modélisation |
+| Validations | 1 | 1 | tenu |
+| Sous-agents | 0 | 0 | tenu |
+| Coût | 6 $ au plus | 6,42 $ | **manqué de peu** |
+| Contexte maximal | 120 000 jetons | environ 164 000 | **manqué** |
+
+Trois autres essais se sont arrêtés avant la fin : budget, défaut du moteur, modification du moteur pendant l'essai. Les deux contradictions placées dans les documents ont été trouvées à chaque essai complet.
+
+### Ce que la seconde relecture a corrigé
+
+- Un contrôle SQL se compare par son sens, essayé sur des valeurs : `<= 0` au lieu de `>= 0`, une valeur en trop ou un `NOT IN` ne passent plus. Types, valeurs par défaut, numéros automatiques, index partiels et triggers aussi.
+- Le rapport montre toutes les lignes `NON GARANTI`, et les références que MongoDB ne vérifie pas.
+- Un accord ne compte que s'il est entier et répond à la question qui montre le repère ; le tableau d'hypothèses a le sien.
+- L'évolution garde le même repère d'un lancement à l'autre, et voit une patte retirée, une précision réduite ou une formule changée.
+- Une contradiction tranchée ne laisse plus deux règles contraires dans le dossier.
+- Une mise à jour de l'outil ne défait plus une validation.
+
+### Limites connues
+
+- Pour MongoDB et les autres bases NoSQL, le contrôle cherche surtout des noms.
+- La logique d'un trigger n'est pas vérifiée.
+- Une entité identifiée par rapport à un parent auquel elle est reliée deux fois est refusée, sans remède proposé.
 
 Non-régression : les anciens tests, relancés dans une copie jetable sur le nouveau moteur. Reverse : 507 réussites, 13 échecs qui cherchent les anciens noms d'agents. Le reste échoue surtout sur le nom des étapes et des fonctions remplacées ; les échecs hors de ce cas ont été lus par groupes, et trois vrais défauts en ont été corrigés.

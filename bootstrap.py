@@ -18,7 +18,7 @@ RACINE = Path(__file__).resolve().parent
 SOURCE = RACINE / ".sddm"
 HARNESS = ("claude", "codex", "gemini")
 MARQUE = "GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer"
-PAQUETS = {"jsonschema": "jsonschema", "lxml": "lxml", "docx": "python-docx", "pyodbc": "pyodbc",
+PAQUETS = {"jsonschema": "jsonschema", "lxml": "lxml", "docx": "python-docx",
            "openpyxl": "openpyxl", "pdfplumber": "pdfplumber"}
 # Une consigne trop longue coûte à chaque tour et se suit mal : la génération refuse un dépassement. En octets.
 LIMITES = {"entrypoint.md": 5120, "skills/*/SKILL.md": 4096, "commands/*.md": 4096, "skills/dba/base-*.md": 2560, "skills/*/*.md": 12288}

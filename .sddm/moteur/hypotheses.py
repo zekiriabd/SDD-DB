@@ -32,6 +32,7 @@ class Contexte:
         self.questions = questions if questions is not None else (lire(projet, "questions") or {"questions": []})["questions"]
         self.par_id = {q["id"]: q for q in self.questions}
         self.fichiers = {n: lire(projet, n) or {} for n in ("dictionnaire", "regles", "mcd")}
+        self.decisions = lire(projet, "decisions") or {}
         self.concepts = self.fichiers["dictionnaire"].get("concepts", [])
         self.sceaux = lire(projet, "sceaux") or {}
         self.presentees = self.sceaux.get("hypotheses", {})
@@ -43,6 +44,15 @@ class Contexte:
         cite = f'"{i}"'
         listes = [x for f in self.fichiers.values() for l in f.values() if isinstance(l, list) for x in l]
         return [x for x in listes if isinstance(x, dict) and cite in json.dumps(x)]
+
+    def touche(self, q: dict) -> str:
+        return _touche(q, self.citent(q["id"]), self.decisions)
+
+
+def _touche(q: dict, touches: list[dict], decisions: dict) -> str:
+    """Ce que la réponse a produit. En NoSQL, une taille de liste ou une imbrication ne vit que dans les décisions, qui ne citent rien."""
+    formes = decisions.get("documents") if not touches or q["sujet"] == "imbrication" else None
+    return empreinte([touches, formes] if formes else touches)
 
 
 def proposee(q: dict) -> bool:
@@ -120,7 +130,7 @@ def refus(questions: list[dict]) -> list[str]:
 # --- présentation et accord --------------------------------------------------------------------------
 def _vue(q: dict, c: Contexte) -> dict:
     return {"question": q["question"], "reponse": q.get("reponse"), "raison": q.get("raison"), "sources": q.get("sources"),
-            "touche": empreinte(c.citent(q["id"]))}
+            "touche": c.touche(q)}
 
 
 def _garder(projet: Path, **champs) -> None:
@@ -146,10 +156,11 @@ def etape(projet: Path) -> dict | None:
         _garder(projet, posees={q["id"]: c.cycle for q in lot}, hypotheses={q["id"]: _vue(q, c) for q in lot})
         return {"a_poser": [_montrer(q) for q in lot], "posees": len(c.posees.keys() | {q["id"] for q in lot}), "au_plus": MAX}
     if reste := au_tableau(c):
-        _garder(projet, hypotheses={q["id"]: _vue(q, c) for q in reste})
-        return {"tableau": [{"id": q["id"], **({"a_trancher": True} if rang(q) == CONTRADICTION else {}), "point": q["question"],
+        repere = empreinte([_vue(q, c) for q in reste])[:8]
+        _garder(projet, hypotheses={q["id"]: _vue(q, c) for q in reste}, tableau={"repere": repere})
+        return {"question": f"Ces choix vous conviennent-ils (repère {repere}) ?", "choix": ["Tout est bon", "Je corrige des lignes"], "tableau": [{"id": q["id"], **({"a_trancher": True} if rang(q) == CONTRADICTION else {}), "point": q["question"],
                              "hypothese": q.get("reponse"), "raison": q.get("raison"), "source": source_lisible(q)} for q in reste],
-                "accord": f"python .sddm/moteur/projet.py accepter {projet.name}"}
+                "accord": f"python .sddm/moteur/projet.py accepter {projet.name} {repere}"}
     return None
 
 
@@ -180,9 +191,11 @@ def non_montrees(projet: Path, neuves: list[dict]) -> list[str]:
     return pb
 
 
-def accepter(projet: Path, auteur: str) -> dict:
+def accepter(projet: Path, auteur: str, repere: str | None = None) -> dict:
     """L'utilisateur a dit « ok » : toutes les lignes montrées, et inchangées depuis, deviennent ses réponses."""
     from moteur.versions import deposer
+    if repere is not None and repere != ((charger(projet, "sceaux") or {}).get("tableau") or {}).get("repere"):
+        raise ErreurProjet("ce repère n'est pas celui du dernier tableau : relance statut, montre-le, puis repose la question")
     contenu = charger(projet, "questions") or {"questions": []}
     c = Contexte(projet, contenu["questions"])
     attente = [q for q in contenu["questions"] if en_attente(q)]
@@ -202,9 +215,23 @@ def non_reportees(projet: Path) -> list[str]:
     for q in c.questions:
         if q["statut"] == "repondue" and not q.get("sans_effet") and (avant := corrigee(q, c)) is not None:
             touches = c.citent(q["id"])
-            if c.presentees[q["id"]].get("touche") == empreinte(touches):
+            if c.presentees[q["id"]].get("touche") == c.touche(q):
                 ou = ", ".join(x.get("id", "?") for x in touches) or "aucun élément ne la cite encore"
                 pb.append(f"{q['id']} : l'utilisateur répond « {q['reponse']} » au lieu de « {avant} » ; corrige {ou}, ou dis pourquoi rien ne change dans `sans_effet`")
+    return pb + _regles_perdantes(c)
+
+
+def _regles_perdantes(c: Contexte) -> list[str]:
+    """Une contradiction tranchée ne laisse pas les deux règles contraires côte à côte : le dossier dirait tout et son contraire."""
+    pb = []
+    for q in c.questions:
+        if q["statut"] != "repondue" or rang(q) != CONTRADICTION:
+            continue
+        passages = {(s["ref"], s["citation"]) for s in q.get("sources") or [] if s.get("citation")}
+        dites = [r for r in c.fichiers["regles"].get("regles", []) if passages & {(s["ref"], s.get("citation")) for s in r["sources"]}]
+        if len(dites) > 1 and not any(s["ref"] == q["id"] for r in dites for s in r["sources"]):
+            pb.append(f"{q['id']} est tranchée (« {q['reponse']} »), mais {' et '.join(r['id'] for r in dites)} disent encore le contraire l'une de l'autre : "
+                      f"supprime celle qui a perdu, ou corrige-la, et ajoute \"{q['id']}\" aux `sources` de celle qui reste")
     return pb
 
 

@@ -14,5 +14,5 @@
 - `UNIQUE` sur une colonne permet plusieurs vides. Sur plusieurs colonnes ou avec `si` : `CREATE UNIQUE INDEX nom ON t (CASE WHEN … THEN c END);`.
 - Calculée : `GENERATED ALWAYS AS (expression) VIRTUAL`.
 - Trigger : `RAISE_APPLICATION_ERROR(-20001, 'nom : message');`, bloc terminé par `/`. Un trigger par ligne ne peut pas relire sa table : `COMPOUND TRIGGER`, avec le contrôle en `AFTER STATEMENT`.
-- Une clé étrangère sans index bloque la table parent : écris les index du schéma.
+- Clé étrangère sans index : supprimer un parent verrouille toute la table enfant. Écris les index du schéma.
 - Chaque `CREATE` se valide tout seul et ne s'annule pas : dis-le en tête.

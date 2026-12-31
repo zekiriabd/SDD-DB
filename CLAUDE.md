@@ -29,7 +29,7 @@ Le moteur rend **une** étape. Fais-la, relance si la suite n'est pas déjà ren
 |---|---|
 | `skill` | charge la casquette `nom`, si ce n'est pas déjà fait dans cette conversation |
 | `script` | lance la commande de `message` |
-| `utilisateur` | montre, pose la question, attends |
+| `utilisateur` | prends la casquette `nom` s'il y en a une, montre, pose la question, attends |
 | `agent` | confie la consigne à un agent neuf |
 | `fin` | donne le lien du rapport et résume en cinq lignes |
 
@@ -39,7 +39,7 @@ Le moteur rend **une** étape. Fais-la, relance si la suite n'est pas déjà ren
 
 Chaque appel relit toute la conversation. Donc :
 
-- Écris tout dans un seul `projets/<projet>/modele/lot.json`, puis `projet.py enregistrer <projet>` : il contrôle et rend la suite. N'ouvre et n'écris jamais les autres fichiers de `modele/`.
+- Écris tout dans un seul `projets/<projet>/modele/lot.json`, puis `projet.py enregistrer <projet>` : il contrôle et rend la suite. N'ouvre et n'écris jamais les autres fichiers de `modele/`, sauf si une casquette le demande.
 - Groupe les lectures et les écritures indépendantes dans le même tour. Ne relis pas ce que tu as déjà lu.
 - Ne vérifie pas à la main ce que le moteur vérifie. Pas de commentaire entre deux étapes.
 

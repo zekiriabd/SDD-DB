@@ -4,54 +4,48 @@
 
 ![Licence](https://img.shields.io/badge/licence-Apache%202.0-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Bases](https://img.shields.io/badge/bases-SQL%20Server%20%7C%20PostgreSQL%20%7C%20MySQL%20%7C%20Oracle%20%7C%20MongoDB%20%7C%20Firestore%20%7C%20DynamoDB-informational)
 
-**De vos règles métier à un script de base de données testé, en validant chaque étape.**
+**De vos règles métier à un script pour chaque base choisie, en validant le modèle une seule fois.**
 
-SDD-DB est un concepteur de bases de données agentique. Donnez-lui vos règles, documents et écrans : il pose les questions qui manquent, propose un modèle Merise ou UML, puis génère le script de la base et le teste sur une base jetable. Il sait aussi lire une base existante et en tirer des user stories.
+SDD-DB est un concepteur de bases de données agentique. Donnez-lui vos règles, documents et écrans : il lit tout, propose un modèle Merise ou UML, pose au plus huit questions, puis écrit le script de chaque base voulue. Il sait aussi lire une base existante et en tirer des user stories.
 
 > **L'IA propose, des scripts vérifient, vous décidez.**
-> L'IA n'écrit jamais le SQL. Un moteur Python le produit à partir du modèle que vous avez validé.
+> Un seul agent change de casquette selon l'étape : analyste, modélisateur, contrôleur, DBA. Un moteur Python calcule le schéma, puis compare chaque script à ce que vous avez validé.
 
 ## Présentation en vidéo
 
 [![Voir la présentation vidéo de SDD-DB](https://img.youtube.com/vi/Mc8gRIg_M1Y/hqdefault.jpg)](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
 
-▶ [Voir la présentation vidéo sur YouTube](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19)
+▶ [Voir la présentation vidéo sur YouTube](https://www.youtube.com/watch?v=Mc8gRIg_M1Y&list=PLRBNX51aep04&index=19). Elle montre une version précédente : le parcours est plus court aujourd'hui.
 
 ## Pourquoi SDD-DB
 
 - **Aucune supposition silencieuse.** Ce que vos sources ne disent pas devient une question, ou une hypothèse écrite que vous acceptez ou corrigez.
-- **Une contradiction arrête le parcours.** C'est vous qui tranchez, jamais l'IA.
+- **Une contradiction ne se cache pas.** C'est vous qui tranchez, jamais l'IA.
 - **Tout est traçable.** Chaque entité, attribut et règle cite sa source : un extrait de document, une règle ou une de vos réponses.
-- **Vous signez trois fois.** Le dictionnaire, le modèle et le schéma physique sont validés par vous, dans votre propre terminal.
-- **Le script est testé, pas seulement écrit.** Il est joué sur une base jetable, avec des cas autorisés et des cas interdits.
-- **Merise ou UML, relationnel ou NoSQL.** Même parcours, mêmes contrôles ; seuls changent les mots et le dessin.
+- **Une seule validation, dans la conversation.** Vous regardez le dessin et vous répondez « Oui ». Rien à taper dans un terminal.
+- **Le script est comparé au schéma validé.** Une colonne oubliée, une clé changée ou un contrôle absent est refusé. Ce que la base ne sait pas garantir est écrit dans le rapport.
+- **Toutes les bases, plusieurs à la fois.** Le même schéma validé sert pour chacune.
 
 ## Comment ça marche
 
 ```mermaid
 flowchart LR
-    A[Règles, documents,<br/>écrans] --> B[Questions<br/>et hypothèses]
-    B --> C{{Vous validez<br/>le dictionnaire}}
-    C --> D[Modèle Merise<br/>ou UML]
-    D --> E{{Vous validez<br/>le modèle}}
-    E --> F[Script généré<br/>et testé]
-    F --> G{{Vous validez le<br/>schéma physique}}
+    A[Règles, documents,<br/>écrans] --> B[Brouillon complet :<br/>dictionnaire et modèle]
+    B --> C[Huit questions au plus,<br/>puis un tableau]
+    C --> D{{Vous validez<br/>le modèle}}
+    D --> E[Un script<br/>par base choisie]
+    E --> F[Comparaison<br/>au schéma validé]
 ```
-
-Un exemple complet est fourni dans [projets/gestion-stock](projets/gestion-stock) : documents sources, modèle, script SQL Server, tests et rapport. Toutes ses données sont fictives.
 
 ## Démarrage rapide
 
 Il faut Python 3.10 ou plus, et Claude Code. Codex et Gemini CLI sont pris en charge à titre expérimental.
 
 ```
-python -m pip install jsonschema lxml python-docx pyodbc openpyxl pdfplumber
+python -m pip install jsonschema lxml python-docx openpyxl pdfplumber
 python bootstrap.py
 ```
-
-Pour tester les scripts PostgreSQL, ajoutez `psycopg2-binary`. Les pilotes MySQL et Oracle sont fournis.
 
 Ouvrez ensuite Claude Code dans ce dossier et tapez `/demarrer`.
 
@@ -60,18 +54,18 @@ Ouvrez ensuite Claude Code dans ce dossier et tapez `/demarrer`.
 | Commande | Rôle |
 |---|---|
 | `/demarrer` | **pour commencer** : demande ce que vous voulez faire, puis lance le bon parcours |
-| `/modeliser <projet>` | tout le parcours, du besoin au script |
-| `/analyser <projet>` | s'arrête quand le dictionnaire est validé |
-| `/generer <projet>` | reprend, du modèle au script |
+| `/modeliser <projet>` | tout le parcours, du besoin au script, ou la suite d'un projet commencé |
+| `/modifier <projet>` | change un modèle déjà validé, sans toucher au reste |
 | `/statut <projet>` | montre où en est le projet |
 | `/reverse-base <connexion>` | lit une base existante et écrit ses user stories |
 
 ## Concevoir une nouvelle base
 
-1. Déposez vos fichiers dans `projets/<projet>/entrees/`, ou répondez simplement aux questions.
-2. Répondez aux questions, par lots de quatre au plus, puis acceptez ou corrigez le tableau des hypothèses.
-3. Validez trois fois, dans votre terminal : le dictionnaire, le modèle, puis le schéma physique. L'outil vous donne la commande à lancer. En mode rapide, conseillé sous 10 entités, le dictionnaire et le modèle se valident ensemble.
-4. Récupérez le résultat dans `projets/<projet>/sortie/`. Commencez par `rapport.md`.
+1. Déposez vos fichiers dans `projets/<projet>/entrees/`, ou décrivez simplement votre besoin.
+2. Choisissez Merise ou UML, et une ou plusieurs bases.
+3. Répondez aux questions, huit au plus, puis acceptez ou corrigez le tableau des hypothèses.
+4. Regardez les dessins et répondez « Oui » pour valider le modèle.
+5. Récupérez le résultat dans `projets/<projet>/sortie/`. Commencez par `rapport.md`.
 
 | Dossier de `entrees/` | Contenu |
 |---|---|
@@ -83,12 +77,9 @@ Ouvrez ensuite Claude Code dans ce dossier et tapez `/demarrer`.
 
 Formats lus : Word (`.docx`), Excel (`.xlsx`), PDF, CSV, texte, Markdown, HTML et images. N'y mettez **aucune donnée réelle de client**.
 
-Chaque validation est signée sur votre poste, dans `~/.sddm/`. Un projet validé avec une ancienne version, ou sur un autre poste, n'est donc pas reconnu : relisez son historique, puis adoptez-le une fois, vous-même :
+Chaque validation est signée sur votre poste, dans `~/.sddm/`. Un projet validé sur un autre poste n'est donc pas reconnu : l'outil vous montre son historique et vous demande si ce sont bien vos validations.
 
-```
-python .sddm/moteur/projet.py versions <projet>
-python .sddm/moteur/approuver.py <projet> --adopter
-```
+**Votre base existe déjà ?** Après un changement validé, l'outil liste ce qui change et ce que cela coûte : données perdues, valeurs à fournir, lignes à vérifier, protections retirées. Il écrit ensuite un script d'évolution, que vous essayez sur une copie.
 
 ## Comprendre une base existante
 
@@ -103,58 +94,54 @@ Chaque procédure, fonction, vue ou trigger donne une user story, dont chaque cr
 - Une base qui n'a que des tables ne donne aucune user story : ses règles sont dans l'application.
 - Relancée plus tard, la commande ne refait que les objets modifiés.
 
-Pilotes : `pyodbc` pour SQL Server, `psycopg2-binary` pour PostgreSQL ; MySQL et Oracle sont fournis. Oracle n'a pas encore été essayé sur une vraie base.
+Pilotes à installer pour cette commande seulement : `pyodbc` pour SQL Server, `psycopg2-binary` pour PostgreSQL, `oracledb` pour Oracle, `cryptography` pour MySQL 8. Oracle n'a pas encore été essayé sur une vraie base.
 
 ## Bases proposées
 
-La base se choisit à la fin. Toutes restent dans la liste, même si elles ne sont pas installées sur votre poste.
+| Famille | Bases |
+|---|---|
+| SQL, contraintes appliquées par la base | SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite |
+| SQL analytique | BigQuery, Snowflake, Redshift, Databricks |
+| NoSQL | MongoDB, Firestore, DynamoDB, Cassandra |
+| Autre | toute autre base, SQL ou NoSQL : dites son nom |
 
-| Base | Ce qui est livré | Pour tester le script |
-|---|---|---|
-| SQL Server | script SQL | LocalDB |
-| PostgreSQL | script SQL | Docker, image `postgres:18-alpine` |
-| MySQL | script SQL | Docker, image `mysql:8.4` |
-| Oracle | script SQL | Docker, image `container-registry.oracle.com/database/free:latest-lite` |
-| MongoDB | plan des documents, script `schema.mongodb.js` | Docker, image `mongo:8.0`, et `pymongo` |
-| Firestore | plan des documents, règles et index | outils d'essai à installer, indiqués dans le rapport |
-| DynamoDB | plan des documents, tables et lectures | outils d'essai à installer, indiqués dans le rapport |
-| Elasticsearch, graphe, séries temporelles… | étude et modèle validé | pas encore possible |
-| Autre base relationnelle | schéma neutre, sans script | pas encore possible |
+Les bases analytiques déclarent souvent les clés sans les appliquer. Le rapport dit alors, élément par élément, ce qui reste à contrôler au chargement.
 
-Si une base de la liste n'est pas installée, ses fichiers sont quand même écrits. Le rapport indique alors **« Non testé »** et la raison. Essayez-les sur une vraie base avant de les utiliser.
+Pour concevoir, l'outil ne se connecte à aucune base et n'en installe aucune. Seul `/reverse-base` lit une de vos bases, à votre demande.
 
-Pour ses essais, l'outil ne se connecte jamais à vos bases : il crée une base jetable, puis la supprime. Seul `/reverse-base` lit une de vos bases, à votre demande.
+## Ce que « conforme » veut dire
 
-## Ce que « testé » veut dire
+Le moteur a lu le texte du script : tables, colonnes, types, clés, contraintes et index sont ceux du schéma validé. Pour un trigger, il vérifie sa présence et les valeurs qu'il cite, **pas sa logique**. Pour une base NoSQL, il vérifie seulement que chaque nom est présent.
 
-Le script a été joué sur une base jetable, sa structure a été relue, et les cas autorisés et interdits ont donné le résultat attendu. Cela prouve que la base suit **le modèle validé**. Une règle oubliée dans le modèle reste oubliée : faites relire le résultat par un DBA avant la production.
+**Le script n'a pas été exécuté.** Essayez-le sur une base vide, et faites-le relire par un DBA avant la production. Une règle oubliée dans le modèle reste oubliée.
 
 ## Ce qui n'est pas encore prouvé
 
-Nous préférons vous le dire. État au 29 décembre 2026.
+Le parcours complet, des documents aux scripts, n'a été mesuré qu'**une fois** d'une seule traite, sur un petit projet fictif (quatorze tables, PostgreSQL et MongoDB, utilisateur simulé) : environ 20 minutes, 6,40 $, onze questions, une validation. Un seul essai ne prouve pas une moyenne, et des corrections ont été faites depuis sans être mesurées.
 
-- **La qualité du travail de l'IA** : pas encore mesurée. Quatre parcours ont été lancés, aucun n'est allé jusqu'au modèle.
-- **Oracle** : script écrit, jamais essayé sur une vraie base.
-- **MongoDB, DynamoDB et Firestore** : nos modèles d'essai passent sur MongoDB 8.0 et sur les émulateurs officiels de DynamoDB et de Firestore, pas sur les services en ligne. L'émulateur de Firestore ne vérifie pas les index.
-- **`/demarrer`** : jamais joué avec une vraie IA.
-- **Droits « chacun ses lignes »** : pas prouvés quand la colonne fait moins de 29 caractères, car le nom du compte d'essai n'y tient pas. Le rapport le dit.
+Restent à prouver :
+
+- l'exécution des scripts sur une vraie base ;
+- l'évolution d'une base du début à la fin, avec votre accord dans le chat ;
+- un projet uniquement NoSQL ;
+- `/reverse-base` avec une vraie IA depuis le passage à un seul agent ;
+- Codex et Gemini CLI.
 
 ## Développer SDD-DB
 
 | Dossier | Contenu |
 |---|---|
-| `.sddm/` | la source : moteur, consignes, agents, formats |
+| `.sddm/` | la source : moteur, casquettes, commandes, formats |
 | `.claude/`, `.agents/`, `.gemini/`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` | générés par `bootstrap.py`, à ne pas modifier |
 | `projets/` | vos projets |
 
-L'IA peut modifier l'application quand vous le lui demandez. Un garde-fou protège toujours vos mots de passe, vos validations et les fichiers calculés par le moteur dans `projets/`.
+L'IA peut modifier l'application quand vous le lui demandez. Un garde-fou protège toujours vos mots de passe, vos validations et les fichiers calculés par le moteur dans `projets/`. Il vérifie votre « Oui » dans Claude Code ; **sous Codex et Gemini CLI, ce contrôle n'existe pas**.
 
 ```
 python bootstrap.py          # après chaque changement dans .sddm/
 ```
 
-
-Pour dépenser moins, l'outil propose de temps en temps une **session neuve** : tapez `/clear`, puis `/modeliser <projet>`. Rien n'est perdu, tout est enregistré dans le projet. Vous pouvez aussi répondre « continue ».
+`bootstrap.py` refuse une consigne trop longue : une casquette tient en 4 Ko.
 
 ## Licence
 

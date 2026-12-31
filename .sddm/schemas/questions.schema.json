@@ -205,7 +205,7 @@
             }
           },
           "change": {
-            "description": "Ce que la réponse change dans le modèle : la question se pose alors à l'utilisateur, jamais en hypothèse.",
+            "description": "Ce que la réponse change dans le modèle. L'hypothèse, avec sa réponse, est alors posée à l'utilisateur au lieu d'aller seulement dans le tableau.",
             "enum": [
               "structure",
               "identifiant",

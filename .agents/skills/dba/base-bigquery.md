@@ -5,7 +5,7 @@
 |---|---|
 | texte(n) ; texte | `STRING(n)` ; `STRING` |
 | entier ; grand_entier ; AUTO | `INT64` ; `INT64` ; `INT64`, sans numérotation |
-| decimal(p,e) ; flottant ; booleen | `NUMERIC(p,e)` (e ≤ 9), sinon `BIGNUMERIC(p,e)` ; `FLOAT64` ; `BOOL` |
+| decimal(p,e) ; flottant ; booleen | `NUMERIC(p,e)` (e ≤ 9 et p ≤ e + 29), sinon `BIGNUMERIC(p,e)` ; `FLOAT64` ; `BOOL` |
 | date ; heure ; date_heure ; date_heure_fuseau | `DATE` ; `TIME` ; `DATETIME` ; `TIMESTAMP` |
 | uuid ; binaire ; json | `STRING(36)` ; `BYTES` ; `JSON` |
 

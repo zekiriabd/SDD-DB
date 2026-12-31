@@ -1,7 +1,7 @@
 <!-- GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer -->
 # Cas difficiles de modélisation
 
-Choisis, écris ton choix en hypothèse avec `change`, et le moteur le fera confirmer.
+Choisis, écris ton choix en hypothèse avec `change`, et le moteur le fera confirmer. « Demande », plus bas, veut dire : écris cette hypothèse, sans t'arrêter.
 
 ## Lire une règle
 
@@ -80,7 +80,7 @@ Demande aussi si un élément peut avoir deux types à la fois (`exclusif: false
 
 Une donnée `calculee` ne se place pas dans le modèle, sauf si la base doit la calculer elle-même.
 
-- **La base la calcule** : dans le dictionnaire, par le lot, donne-lui un type et un `calcul`, puis place-la dans la même entité que ses données. Le script crée une colonne calculée, que personne ne peut écrire, et prouve sa valeur.
+- **La base la calcule** : dans le dictionnaire, par le lot, donne-lui un type et un `calcul`, puis place-la dans la même entité que ses données. Le schéma porte alors une colonne calculée, que personne ne peut écrire.
 
 ```json
 {"calculee": true, "type": "decimal", "precision": 14, "echelle": 2, "formule": "quantité × prix, moins 5 %",
@@ -104,13 +104,13 @@ Un prix, un taux ou une adresse change, et il faut retrouver l'ancienne valeur. 
 {"id": "CTR-002", "type": "unique", "attributs": ["REL-002"], "si": {"attribut": "ATT-012", "vide": true}, "justifie_par": ["RG-004"]}
 ```
 
-Le script crée la table, ses contrôles et leurs preuves comme pour toute entité. La base ne garantit pas que deux périodes closes ne se chevauchent pas, ni qu'il n'y a pas de trou : crée la règle `application` correspondante. Changer de prix : remplir `fin` de l'ancien, puis ajouter le nouveau, dans la même transaction.
+Le moteur calcule la table et ses contrôles comme pour toute entité. La base ne garantit pas que deux périodes closes ne se chevauchent pas, ni qu'il n'y a pas de trou : crée la règle `application` correspondante. Changer de prix : remplir `fin` de l'ancien, puis ajouter le nouveau, dans la même transaction.
 
 Si seule compte la valeur au moment d'une opération, comme le prix d'une ligne de commande, une donnée `figee` suffit.
 
 ## Erreurs courantes et correctifs
 
-Le code est celui de l'alerte rendue dans `problemes`. Corrige si les sources le montrent. Sinon, garde le modèle et écris une hypothèse avec ce code dans `alerte` : elle ferme l'alerte et sera montrée à l'utilisateur.
+Le code est celui de l'alerte rendue dans `problemes`. Corrige si les sources le montrent. Sinon, garde le modèle et écris une hypothèse avec ce code entier dans `alerte` (`HISTORIQUE:REL-003`) : elle ferme l'alerte et sera montrée à l'utilisateur.
 
 | Code | Signe | Correctif, si c'est bien une erreur |
 |---|---|---|

@@ -14,7 +14,7 @@ from moteur.commun import ErreurProjet, a_approuver, charger, empreinte
 
 GENRES = {"uniques": "unicité", "cles_etrangeres": "clé étrangère", "checks": "contrôle", "index": "index", "transitions": "cycle de vie", "verrous": "verrou",
           "maximums": "maximum"}
-PLUS_LARGE = {("entier", "grand_entier"), ("entier", "decimal"), ("date", "date_heure")}
+PLUS_LARGE = {("entier", "grand_entier"), ("date", "date_heure")}
 
 
 def _avant(projet: Path, n: int | None) -> tuple[int, dict]:
@@ -27,8 +27,34 @@ def _avant(projet: Path, n: int | None) -> tuple[int, dict]:
     raise ErreurProjet(f"aucun schéma validé à la version {n}" if n else "aucun schéma validé avant l'actuel : le script complet suffit")
 
 
-def _cle(t: dict, c: dict) -> str:
-    return c["origine"] or f"{t['origine']}/{c['nom']}"
+def _liens(t: dict, origines: dict[str, str]) -> dict[str, tuple[str, str, str]]:
+    """Colonne d'un lien -> (association, entité visée, patte) : une table d'association a plusieurs colonnes de même origine."""
+    return {f["colonnes"][0]: (f["origine"], origines.get(f["table"], f["table"]), f.get("patte") or "") for f in t["cles_etrangeres"] if len(f["colonnes"]) == 1}
+
+
+def _colonnes(t: dict, ici: dict, autre: dict) -> dict[tuple, dict]:
+    """Les colonnes par ce qui les identifie. Un rôle renommé reste la même colonne ; un lien qui vise une autre entité en est une nouvelle."""
+    out, rang, connues = {}, {}, set(autre.values())
+    for c in t["colonnes"]:
+        k = (c["origine"] or f"{t['origine']}/{c['nom']}",)
+        if c["nom"] in ici:
+            k = ici[c["nom"]]
+            if k not in connues or not k[2]:        # patte sans équivalent en face : on la reconnaît à sa place parmi celles qui restent
+                rang[k[:2]] = rang.get(k[:2], 0) + 1
+                k = (*k[:2], rang[k[:2]])
+        out[k] = c
+    return out
+
+
+def _tient(a: dict, b: dict) -> bool:
+    """Toute valeur du type a entre-t-elle dans le type b ?"""
+    entiers = [x["precision"] - (x["echelle"] or 0) if x.get("precision") else None for x in (a, b)]
+    if (a["base"], b["base"]) == ("entier", "decimal"):
+        return entiers[1] is None or entiers[1] >= 10
+    if a["base"] != b["base"]:
+        return (a["base"], b["base"]) in PLUS_LARGE
+    return all((y if y is not None else 10**9) >= (x if x is not None else 10**9) for x, y in (
+        (a.get("longueur"), b.get("longueur")), (a.get("echelle"), b.get("echelle")), tuple(entiers)))
 
 
 def _sans_nom(o: dict) -> str:
@@ -39,6 +65,7 @@ def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
     """(changements, alertes) du schéma a vers le schéma b."""
     faits, alertes = [], []
     ta, tb = ({t["origine"]: t for t in m["tables"]} for m in (a, b))
+    na, nb = ({t["nom"]: t["origine"] for t in m["tables"]} for m in (a, b))
     for o, t in ta.items():
         if o not in tb:
             faits.append(f"supprimer la table {t['nom']}")
@@ -50,7 +77,8 @@ def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
         x = ta[o]
         if x["nom"] != t["nom"]:
             faits.append(f"renommer la table {x['nom']} en {t['nom']}")
-        ca, cb = ({_cle(y, c): c for c in y["colonnes"]} for y in (x, t))
+        la, lb = _liens(x, na), _liens(t, nb)
+        ca, cb = _colonnes(x, la, lb), _colonnes(t, lb, la)
         for k, c in ca.items():
             if k not in cb:
                 faits.append(f"{t['nom']} : supprimer la colonne {c['nom']}")
@@ -67,22 +95,24 @@ def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
                 faits.append(f"{t['nom']} : renommer {y['nom']} en {c['nom']}")
             if y["type"] != c["type"]:
                 faits.append(f"{ici} : passer de {neutre._type(y['type'])} à {neutre._type(c['type'])}")
-                rien = (y["type"]["base"], c["type"]["base"]) in PLUS_LARGE or y["type"]["base"] == c["type"]["base"] and all(
-                    (c["type"].get(z) or 10**9) >= (y["type"].get(z) or 0) for z in ("longueur", "precision", "echelle"))
-                if not rien:
+                if not _tient(y["type"], c["type"]):
                     alertes.append(f"PERTE : {ici} change de type, des valeurs peuvent ne plus tenir")
             if y["nullable"] != c["nullable"]:
                 faits.append(f"{ici} : devient {'facultative' if c['nullable'] else 'obligatoire'}")
                 alertes.append(f"GARANTIE : {ici} n'est plus obligatoire" if c["nullable"] else f"REMPLIR : {ici} devient obligatoire, les lignes vides sont à compléter")
+            if y.get("calcul") != c.get("calcul"):
+                faits.append(f"{ici} : {'la formule change' if y.get('calcul') and c.get('calcul') else 'est maintenant calculée' if c.get('calcul') else 'ne se calcule plus'}")
+                if c.get("calcul"):
+                    alertes.append(f"PERTE : les valeurs de {ici} sont remplacées par le nouveau calcul")
             if y["defaut"] != c["defaut"]:
                 faits.append(f"{ici} : la valeur par défaut change")
         for cle, genre in GENRES.items():
             avant, apres = ({_sans_nom(z): z for z in y.get(cle, [])} for y in (x, t))
-            for k in avant.keys() - apres.keys():
+            for k in (z for z in avant if z not in apres):       # jamais un ensemble : son ordre change à chaque lancement, et l'accord avec lui
                 faits.append(f"{t['nom']} : retirer {genre} {avant[k]['nom']}")
                 if cle != "index":
                     alertes.append(f"GARANTIE : {t['nom']} perd {genre} {avant[k]['nom']}, sauf si elle est remplacée ci-dessous")
-            for k in apres.keys() - avant.keys():
+            for k in (z for z in apres if z not in avant):
                 faits.append(f"{t['nom']} : ajouter {genre} {apres[k]['nom']}")
                 if cle in ("uniques", "cles_etrangeres", "checks"):
                     alertes.append(f"CONTROLE : {t['nom']}, des lignes présentes peuvent enfreindre {genre} {apres[k]['nom']}")
@@ -90,7 +120,7 @@ def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
             faits.append(f"{t['nom']} : la clé primaire change")
             alertes.append(f"CONTROLE : {t['nom']}, la nouvelle clé primaire doit être unique et remplie")
     va, vb = ({v["nom"]: v for v in m.get("vues", [])} for m in (a, b))
-    faits += [f"retirer la vue {n}" for n in va.keys() - vb.keys()] + [f"créer ou remplacer la vue {n}" for n, v in vb.items() if va.get(n) != v]
+    faits += [f"retirer la vue {n}" for n in va if n not in vb] + [f"créer ou remplacer la vue {n}" for n, v in vb.items() if va.get(n) != v]
     ra, rb = ({r["id"]: r for r in m.get("regles", [])} for m in (a, b))
     alertes += [f"GARANTIE : la règle {i} n'est plus tenue par la base" for i in sorted(ra.keys() - rb.keys())]
     faits += [f"tenir la règle {i} : {r['enonce']}" for i, r in rb.items() if ra.get(i) != r]

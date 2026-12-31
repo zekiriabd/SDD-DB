@@ -19,7 +19,10 @@ from moteur.dialectes.reserves import bases_reservant
 LONGUEUR = 30           # la plus stricte des bases encore en service
 NEUVES = ("exclut", "meme_lien")        # contraintes que `mld` ne connaît pas
 COMPTEUR = re.compile(r"(^|_)(nb|nbre|nombre|quantite|qte|compteur|effectif|stock|tentatives|occurrences)(_|$)")
-VIDES = {"de", "du", "des", "la", "le", "les", "et", "a", "au", "aux", "en", "par", "pour", "sur", "un", "une"}
+# Un prix ou un coût négatif n'existe pas ; un montant, si : un avoir.
+PRIX = re.compile(r"(^|_)(prix|cout|tarif|caution)(_|$)")
+ARTICLES = {"de", "du", "des", "d", "l", "la", "le", "les"}       # « nom de l'accessoire » : jamais utiles dans un nom de table ou de colonne
+VIDES = ARTICLES | {"et", "a", "au", "aux", "en", "par", "pour", "sur", "un", "une"}
 DECISIONS = {"cle_primaire": {"strategie": "bigint_auto", "exceptions": {}}, "nommage": "snake_case", "moteur": {"nom": "autre", "saisi": "schéma neutre", "version": None},
              "exports": [], "suppressions": [], "index": [],
              "choix_par_defaut": ["clé technique : numéro automatique", "noms en minuscules, séparés par « _ »",
@@ -27,12 +30,19 @@ DECISIONS = {"cle_primaire": {"strategie": "bigint_auto", "exceptions": {}}, "no
 EXEMPLES = {"preparation": [], "cas": []}
 
 
+def designation(patte: dict, cible: dict) -> tuple[str, ...]:
+    """La table visée, puis le rôle : `agent_retour_id`. Le rôle seul ferait croire à une autre table, `contrat_id` pour un agent."""
+    role, table = patte.get("role"), {m.lower() for m in mld.mots(cible["nom"])}
+    return (cible["nom"],) if not role else (role,) if table <= {m.lower() for m in mld.mots(role)} else (cible["nom"], role)
+
+
 class Neutre(mld.Constructeur):
     longueur_max = LONGUEUR
 
     def nom(self, *parties: str) -> str:
         """30 caractères au plus : d'abord les petits mots, puis des mots plus courts, puis une empreinte."""
-        n = self._assembler(liste := mld.mots("_".join(parties)))
+        entiers = mld.mots("_".join(parties))
+        n = self._assembler(liste := [m for i, m in enumerate(entiers, 1) if m.lower() not in ARTICLES or i == len(entiers)])      # le dernier mot compte : « valable du »
         if len(n) <= LONGUEUR:
             return n
         utiles = [m for i, m in enumerate(liste) if not i or m.lower() not in VIDES]
@@ -42,9 +52,7 @@ class Neutre(mld.Constructeur):
         return f"{self._assembler([m[:4] for m in utiles])[:LONGUEUR - 5].rstrip('_')}_{hashlib.sha256(n.encode()).hexdigest()[:4]}"
 
     def designation(self, patte: dict, cible: dict) -> tuple[str, ...]:
-        """La table visée, puis le rôle : `agent_retour_id`. Le rôle seul ferait croire à une autre table, `contrat_id` pour un agent."""
-        role, table = patte.get("role"), {m.lower() for m in mld.mots(cible["nom"])}
-        return (cible["nom"],) if not role else (role,) if table <= {m.lower() for m in mld.mots(role)} else (cible["nom"], role)
+        return designation(patte, cible)
 
     def _assembler(self, liste: list[str]) -> str:
         return "_".join(m.lower() for m in liste) if self.dec["nommage"] == "snake_case" else "".join(
@@ -99,7 +107,7 @@ def construire(projet: Path) -> tuple[dict, dict]:
     dec = decisions(projet)
     if famille(projet) in DOCUMENTS:
         dec = _formes(projet, dico, regles, connues, ex, dec)
-        mpd = documents.construire(dico, regles, connues, ex, dec, famille(projet))
+        mpd = documents.construire(dico, regles, connues, ex, dec, famille(projet), designation)
         pb = coherence.fidelite_documents(connues, dico, mpd, dec, ex, famille(projet), dialectes.garanties(dec["moteur"]["nom"]), regles)
         mpd["regles"] = _regles_en_clair(regles, mcd, sans_table=True)
         mpd["avertissements"] = [x for x in mpd["avertissements"] if not x.startswith("Aucun traducteur")]
@@ -150,7 +158,7 @@ def _completer(mpd: dict, c: Neutre, dico: dict, regles: dict, mcd: dict) -> Non
             if a.get("secret") and col["type"]["base"] == "texte":
                 col["type"]["classement"] = "sensible"
             if col["type"]["base"] in ("entier", "grand_entier", "decimal") and a and not a.get("calcul") and col["nom"] not in bornees \
-                    and COMPTEUR.search(mld.simple(a["nom"])):
+                    and (COMPTEUR.search(mld.simple(a["nom"])) or col["type"]["base"] == "decimal" and PRIX.search(mld.simple(a["nom"]))):
                 t["checks"].append({"nom": nommer("ck", t["nom"], col["nom"]), "justifie_par": [a["id"]],
                                     "expression": {"type": "intervalle", "colonne": col["nom"], "min": 0, "max": None, "min_exclu": False, "max_exclu": False}})
     for x in mcd["contraintes"]:
@@ -161,7 +169,7 @@ def _completer(mpd: dict, c: Neutre, dico: dict, regles: dict, mcd: dict) -> Non
         elif x["type"] == "meme_lien":
             _meme_lien(c, tables, x, nommer)
     mpd["vues"] = _vues(dico, mcd, tables, c, nommer)
-    mpd["regles"] = _regles_en_clair(regles, mcd)
+    mpd["regles"] = _regles_en_clair(regles, mcd, tenues={j for t in mpd["tables"] for k in ("uniques", "checks") for x in t[k] for j in x["justifie_par"]})
     mpd["avertissements"] = [x for x in mpd["avertissements"] if "clé technique" not in x]
 
 
@@ -202,12 +210,17 @@ def _vues(dico: dict, mcd: dict, tables: dict, c: Neutre, nommer) -> list[dict]:
              "colonnes": [{"nom": c.nom(a["nom"]), "origine": a["id"], "formule": a.get("formule") or a["definition"]} for a in l]} for e, l in par.items()]
 
 
-def _regles_en_clair(regles: dict, mcd: dict, sans_table: bool = False) -> list[dict]:
+def _regles_en_clair(regles: dict, mcd: dict, sans_table: bool = False, tenues: set[str] = frozenset()) -> list[dict]:
     """Règles que la base doit tenir et qu'aucune contrainte ne porte : l'agent choisit trigger, contrainte ou vue."""
-    portees = {j for x in mcd["contraintes"] if not (sans_table and x["type"] in NEUVES) for j in x["justifie_par"]}
-    citees = {s["ref"] for x in mcd["entites"] + mcd["associations"] for y in (x, *x.get("pattes", [])) for s in y.get("sources") or []}
+    portees = set(tenues) | {j for x in mcd["contraintes"] if not (sans_table and x["type"] in NEUVES) for j in x["justifie_par"]}
+    cles = {s["ref"] for e in mcd["entites"] if e["identifiant"]["attributs"] for s in e.get("sources") or []}
+
+    def a_tenir(r: dict) -> bool:
+        """Être citée par une entité ne suffit pas : pour un contrôle, il faut une contrainte ; pour une unicité, un identifiant."""
+        voulu = set(r["destination"] or [])
+        return bool(voulu & {"trigger", "check"}) or "unique" in voulu and r["id"] not in cles
     return [{"id": r["id"], "enonce": r["enonce"], **({"precision": r["explication"]} if r.get("explication") else {})} for r in regles["regles"]
-            if r["id"] not in portees and ("trigger" in (r["destination"] or []) or "check" in (r["destination"] or []) and r["id"] not in citees)]
+            if r["id"] not in portees and a_tenir(r)]
 
 
 def calculer(projet: Path) -> list[str]:

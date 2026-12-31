@@ -22,8 +22,9 @@ Règles pour tout script SQL :
 - `UNIQUE … plusieurs vides permis`, ou `si` : un index unique filtré quand la base l'exige.
 - `CYCLE`, `VERROU`, `MAXIMUM` : un vrai trigger, sur **toutes** les lignes touchées et pas une seule, qui refuse avec un message clair portant son nom. Le premier état se contrôle à l'insertion. Si l'autre table peut casser la règle, elle a son trigger aussi.
 - `RÈGLE RG-nnn` : garantis-la par contrainte, trigger ou vue, avec son numéro en commentaire juste au-dessus.
+- Un contrôle s'écrit au plus simple. Une table créée ne reçoit ensuite que contraintes et index.
 - `VUE` : toutes les colonnes de la table, plus les calculs de la formule.
-- Une base qui ne sait pas tenir un élément : écris-le dans le script, `-- NON GARANTI : <nom> : <raison>`. Jamais en silence, et jamais par facilité : ces lignes vont dans le rapport.
+- Une base qui ne sait pas tenir un élément : écris-le dans le script, `-- NON GARANTI : <nom> : <raison>` (plusieurs noms : des virgules). Jamais en silence, et jamais par facilité : ces lignes vont dans le rapport.
 - En tête, un commentaire : base visée, version minimale, « à lancer sur une base vide ». Pas de `DROP`, pas de données, pas de droits non demandés.
 
 Bases NoSQL : la fiche dit quel fichier écrire. Depuis un schéma de tables, imbrique ce qui n'existe pas sans son parent et référence le reste ; garde les noms. Ce que la base ne contrôle pas va en `NON GARANTI`.
@@ -39,7 +40,7 @@ Après la validation du nouveau modèle, et `livrer` pour le script complet :
 3. Écris `scripts/<base>.evolution.sql`. Il vérifie d'abord les données et s'arrête sans rien changer si une ligne gêne ; il remplit avant de rendre obligatoire ; il renomme au lieu de recréer ; il annule tout en cas d'erreur quand la base le permet. Dis en commentaire ce qui bloque lectures ou écritures. Une perte de données reste en commentaire : l'utilisateur la retire lui-même.
 4. Pose la question de `accord`, puis lance `livrer-evolution` après son « Oui ». Sans alerte : `projet.py livrer-evolution <projet>`.
 
-Conseille une sauvegarde et un essai sur une copie. Ne promets jamais une durée.
+Conseille une sauvegarde et un essai sur une copie.
 
 ## Projets d'avant (étape rendue avec `propositions`, ou script `generer`)
 

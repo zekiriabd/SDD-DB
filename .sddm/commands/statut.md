@@ -4,4 +4,6 @@ argument-hint: <nom-du-projet>
 ---
 # /statut
 
-Lance `python .sddm/moteur/projet.py statut $ARGUMENTS` et résume en trois phrases : l'étape, ce qui bloque, ce que l'utilisateur a à faire. Sans nom, donne la liste des projets. N'exécute pas l'étape.
+1. Lance `python .sddm/moteur/projet.py statut`, sans nom : il rend la liste des projets. Sans nom demandé, donne-la et arrête-toi.
+2. Le nom demandé n'y est pas : dis-le et arrête-toi. Le demander au moteur créerait le projet.
+3. Sinon, lance `python .sddm/moteur/projet.py statut $ARGUMENTS` et résume en trois phrases : l'étape, ce qui bloque, ce que l'utilisateur a à faire. N'exécute pas l'étape.

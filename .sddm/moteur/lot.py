@@ -59,18 +59,10 @@ def enregistrer(projet: Path) -> dict:
             for cle, elements in listes.items():
                 pb += _reporter(nom, cle, elements, neuf, bilan)
         controles.retablir_accents(projet, neuf)
-        if nom == "dictionnaire":
-            _sources_des_dependances(neuf)
-        elif nom == "mcd":
-            places = {a for x in neuf["entites"] + neuf["associations"] for a in x.get("attributs", [])}
-            for x in neuf["entites"]:       # l'identifiant fait partie des attributs : l'oublier là ne vaut pas un aller-retour
-                if isinstance(i := x.get("identifiant"), dict):
-                    x["attributs"] = [a for a in i.get("attributs", []) if a not in places] + x.get("attributs", [])
-            for x in neuf["associations"]:      # la preuve de l'association vaut pour ses nombres, sauf preuve propre à une patte
-                if x.get("pattes") and all(p.get("verbe") for p in x["pattes"]):
-                    x.pop("phrases", None)      # le moteur les tire des verbes
-                for p in x.get("pattes") or []:
-                    p.setdefault("sources", x.get("sources", []))
+        try:
+            _completer(nom, neuf)
+        except (TypeError, AttributeError, KeyError, ValueError):       # une forme inattendue : le schéma, juste après, dit laquelle
+            pb += [] if controles.schema(nom, neuf) else [f"{nom} : forme inattendue ; relis `projet.py format {nom}`"]
         if actuel is None:
             bilan.setdefault("crees", []).append(f"{nom}.json")
         pb += controles.schema(nom, neuf)
@@ -83,6 +75,22 @@ def enregistrer(projet: Path) -> dict:
         versions.deposer(projet / "modele" / f"{nom}.json", neuf)
     (projet / "modele" / "lot.json").unlink()       # en dernier : coupé avant, le lot se rejoue sans dommage
     return {k: v if len(v) <= COURT else len(v) for k, v in bilan.items()}
+
+
+def _completer(nom: str, neuf: dict) -> None:
+    """Ce que l'agent n'a pas à écrire, et que le reste de son lot dit déjà."""
+    if nom == "dictionnaire":
+        _sources_des_dependances(neuf)
+    elif nom == "mcd":
+        places = {a for x in neuf["entites"] + neuf["associations"] for a in x.get("attributs", [])}
+        for x in neuf["entites"]:       # l'identifiant fait partie des attributs : l'oublier là ne vaut pas un aller-retour
+            if isinstance(i := x.get("identifiant"), dict):
+                x["attributs"] = [a for a in i.get("attributs", []) if a not in places] + x.get("attributs", [])
+        for x in neuf["associations"]:      # la preuve de l'association vaut pour ses nombres, sauf preuve propre à une patte
+            if x.get("pattes") and all(p.get("verbe") for p in x["pattes"]):
+                x.pop("phrases", None)      # le moteur les tire des verbes
+            for p in x.get("pattes") or []:
+                p.setdefault("sources", x.get("sources", []))
 
 
 def _decider(champs: dict, neuf: dict, bilan: dict) -> list[str]:
@@ -134,6 +142,8 @@ def _reporter(nom: str, cle: str, elements: Any, neuf: dict, bilan: dict) -> lis
             else:
                 bilan.setdefault("modifies", []).append(k[0])
             neuves = {x: v for x, v in e.items() if x != "retirer"}
+            if cle == "regles" and "enonce" in neuves and "compris" not in neuves and connus[k].get("compris") == connus[k].get("enonce"):
+                neuves["compris"] = neuves["enonce"]
             _citer(neuves, connus[k])
             connus[k].update(neuves)
             for x in retirer:

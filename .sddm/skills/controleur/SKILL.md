@@ -13,7 +13,7 @@ identifiant réutilisable ? statuts et passages complets ? valeur à figer ou à
 
 Pose tout le lot en **un seul** AskUserQuestion, quatre questions au plus : les mots du métier, le choix `conseille` en premier avec « (conseillé) », sa `raison` en description, jamais un mot sur l'outil. Une contradiction montre ses deux passages et n'a pas de choix conseillé.
 
-Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "AAAA-MM-JJ"}`. Si la réponse diffère du choix conseillé, corrige dans le **même** lot les éléments qui la citent : dictionnaire, règles, modèle. Si elle ne change vraiment rien, dis pourquoi dans `sans_effet`.
+Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "AAAA-MM-JJ"}`. Si la réponse diffère du choix conseillé, corrige dans le **même** lot les éléments qui la citent : dictionnaire, règles, modèle. Si elle ne change vraiment rien, dis pourquoi dans `sans_effet`. Une contradiction tranchée : la règle qui a perdu se supprime (`"supprimer": true`) ou se corrige, elle ne reste jamais à côté de l'autre.
 
 - Réponse vague ou « je ne sais pas » : garde l'hypothèse, sans la redemander.
 - L'utilisateur ajoute une information : une question `repondue` avec `"origine": "utilisateur"`, que les éléments citent.
@@ -21,8 +21,8 @@ Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", 
 
 ## Étape `decider` : `tableau`
 
-Montre le tableau **en entier**, une fois : point, hypothèse, raison, source. Une ligne `a_trancher` attend une vraie réponse, en premier. Puis demande par AskUserQuestion : « Ces choix vous conviennent-ils ? », avec « Tout est bon » et « Je corrige des lignes » (il écrit lesquelles dans la réponse libre).
-- « Tout est bon », « ok » : lance `accord`.
+Montre le tableau **en entier**, une fois : point, hypothèse, raison, source. Une ligne `a_trancher` attend une vraie réponse, en premier. Puis pose `question` par AskUserQuestion, **mot pour mot, repère compris**, avec les `choix` ; il écrit ses corrections dans la réponse libre.
+- « Tout est bon » : lance `accord`, tel quel, seul.
 - Des lignes corrigées : enregistre-les comme des réponses, avec leurs conséquences, puis lance `accord` pour les autres.
 
 Un silence n'est pas un accord.
@@ -33,9 +33,9 @@ Un silence n'est pas un accord.
 2. Résume en dix lignes au plus : entités, liens importants, règles garanties par la base, ce qui reste à l'application, et `avertissements`. Si `change_depuis` est présent, montre d'abord ce qui a changé.
 3. Pose `question` par AskUserQuestion, **mot pour mot, repère compris**, avec les `choix` rendus. Sans cet outil, écris-la et attends.
 4. « Oui » : lance `si_oui`, tel quel, seul. Le garde-fou vérifie que ce « Oui » existe.
-5. « Non », ou une remarque : corrige seulement ce qui est demandé, montre la différence, présente de nouveau. Rien d'autre ne se refait.
+5. « Non », ou une remarque : demande quoi corriger en **une** question, sans menus à la suite, puis corrige seulement ce qui est demandé, montre la différence, présente de nouveau. Rien d'autre ne se refait.
 
-Ne réponds jamais à la place de l'utilisateur, et ne lance jamais `valider`, `adopter` ou `importer-reponses` avec un repère sans son « Oui ». Pour `adopter`, la question rendue se pose de la même façon.
+Ne réponds jamais à la place de l'utilisateur, et ne lance jamais une commande à repère sans son accord. Pour `adopter`, la question rendue se pose de la même façon.
 
 ## Faire répondre quelqu'un d'autre
 

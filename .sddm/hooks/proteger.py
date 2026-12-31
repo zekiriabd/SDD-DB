@@ -225,9 +225,13 @@ def refus_ecriture(chemin: str) -> str | None:
 
 
 # --- l'accord de l'utilisateur, relu dans la conversation -------------------------------------------
-ACCORDS = r"valider|adopter|importer-reponses|livrer-evolution"
+ACCORDS = r"valider|adopter|importer-reponses|livrer-evolution|accepter"
 AVEC_REPERE = re.compile(rf"(?:python3?|py)(?:\.exe)?\s+\S*\.sddm/moteur/projet\.py\s+(?:{ACCORDS})\s+[\w.-]+\s+([0-9a-f]{{8}})(?:\s+\d+)?")
-OUI = re.compile(r"\s*(oui|ok|yes|d'accord|je valide|j'accepte|je confirme|c'est bon)\b(?!.*\b(mais|sauf|non|pas)\b)", re.I | re.S)
+# Toute la réponse est un accord : « oui, corrige d'abord le nom » ou « ok, montre-moi le dessin » n'en sont pas un.
+_DIT = r"oui|ok|okay|yes|d'accord|je valide|validé|j'accepte|je confirme|(?:c'est|tout est) (?:bon|parfait|ok)|parfait|très bien"
+_AVEC = r"merci|pas de (?:souci|problème)|bien sûr|vas-y|allez-y|tu peux (?:valider|continuer|y aller)|continue|conseillé|recommandé|(?:ce|le) modèle|ces (?:choix|conséquences)|tout|repère|[0-9a-f]{8}"
+OUI = re.compile(rf"\W*(?:(?:{_AVEC})\b\W*)*(?:{_DIT})(?!\w)\W*(?:(?:{_DIT}|{_AVEC})(?!\w)\W*)*", re.I)
+NON = re.compile(r"\W*(non|no|stop|attends|annule)\b", re.I)
 
 
 def _texte(contenu: object) -> str:
@@ -236,17 +240,23 @@ def _texte(contenu: object) -> str:
     return contenu if isinstance(contenu, str) else ""
 
 
-def accord(conversation: Path, repere: str) -> bool:
-    """La dernière réponse de l'utilisateur depuis que ce repère a été montré est-elle un « Oui » ?
+def _accepte(texte: str, corrige: bool) -> bool:
+    """`corrige` : devant le tableau, corriger des lignes vaut réponse, et les autres sont acceptées ; un refus, non."""
+    x = texte.replace("’", "'").strip()
+    return bool(x) and not NON.match(x) and not re.fullmatch(r"je corrige( des lignes)?\W*", x, re.I) if corrige else OUI.fullmatch(x) is not None
 
-    Compte : la réponse choisie dans AskUserQuestion à une question qui cite le repère, ou un message écrit par une personne. Ce que l'agent, un
-    sous-agent ou le harness écrit ne compte jamais.
+
+def accord(conversation: Path, repere: str, corrige: bool = False) -> bool:
+    """La dernière réponse de l'utilisateur est-elle un « Oui » à la question qui montre ce repère ?
+
+    Compte : la réponse choisie dans AskUserQuestion à une question qui cite le repère, ou un message écrit par une personne juste après un texte de
+    l'agent qui le cite. Le repère vu dans une sortie de commande ne compte pas : l'utilisateur ne la voit pas. Ce que l'agent, un sous-agent ou le
+    harness écrit ne compte jamais.
     """
     vu, oui, questions = False, False, set()
     with open(conversation, encoding="utf-8", errors="replace") as lignes:
         for ligne in lignes:
-            montre = repere in ligne
-            if not montre and not vu:
+            if repere not in ligne and not (vu or oui or questions):
                 continue
             try:
                 x = json.loads(ligne)
@@ -257,16 +267,16 @@ def accord(conversation: Path, repere: str) -> bool:
             if x.get("type") == "assistant":
                 questions |= {b.get("id") for b in blocs if b.get("type") == "tool_use" and b.get("name") == "AskUserQuestion"
                               and repere in json.dumps(b.get("input"), ensure_ascii=False)}
-                vu = vu or montre
+                vu = vu or not x.get("isSidechain") and repere in _texte(contenu)
             elif x.get("type") != "user":
                 continue
             elif resultats := [b for b in blocs if b.get("type") == "tool_result"]:
-                vu, r = vu or montre, x.get("toolUseResult")
+                r = x.get("toolUseResult")
                 if isinstance(r, dict) and any(b.get("tool_use_id") in questions and not b.get("is_error") for b in resultats):
                     dites = [str(v) for q, v in (r.get("answers") or {}).items() if repere in q]
-                    oui = bool(dites) and all(OUI.match(v) for v in dites)
-            elif vu and (x.get("origin") or {}).get("kind") == "human" and not x.get("isMeta") and not x.get("isCompactSummary"):
-                oui = bool(OUI.match(_texte(contenu)))
+                    oui = bool(dites) and all(_accepte(v, corrige) for v in dites)
+            elif (x.get("origin") or {}).get("kind") == "human" and not x.get("isMeta") and not x.get("isCompactSummary"):
+                oui, vu = vu and _accepte(_texte(contenu), corrige), False
     return oui
 
 
@@ -282,7 +292,7 @@ def refus_accord(cmd: str, conversation: str | None) -> str | None:
         return "cette commande se lance seule, telle que le moteur l'a rendue" if re.search(r"(?<![\w.])[0-9a-f]{8}(?![\w.])|[$%]\w", c) else None
     if conversation is None:        # harness qui ne donne pas la conversation : le README le dit
         return None
-    if not Path(conversation).is_file() or not accord(Path(conversation), m[1]):
+    if not Path(conversation).is_file() or not accord(Path(conversation), m[1], "accepter" in m[0]):
         return f"l'utilisateur n'a pas répondu « Oui » à la question qui porte le repère {m[1]} : pose-la, et attends sa réponse"
     return None
 

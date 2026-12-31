@@ -4,7 +4,7 @@
     projet.py preparer <projet> --methode merise|uml --bases sqlserver,bigquery --objectif "…" [--exigence forte] --anonymise
                                                  départ, ou documents ajoutés ou changés : inventaire et conversion en Markdown
     projet.py enregistrer <projet>               reporte modele/lot.json, tout ou rien, puis rend le statut
-    projet.py accepter <projet>                  l'utilisateur a dit oui au tableau d'hypothèses
+    projet.py accepter <projet> <repère>         l'utilisateur a répondu au tableau d'hypothèses : les lignes non corrigées sont acceptées
     projet.py presenter <projet>                 ce qui est à valider, avec ses dessins, la question à poser et son repère
     projet.py valider <projet> <repère>          après un « Oui » de l'utilisateur à cette question, et seulement après
     projet.py schema <projet>                    le schéma neutre en court, à convertir pour chaque base
@@ -100,6 +100,8 @@ def _modele(projet: Path, ancien: bool) -> list[str]:
     """Tout ce qui empêche de présenter le modèle, en une fois quand c'est possible."""
     if charger(projet, "mcd") is None:
         return ["mcd.json : à écrire"]
+    if not ancien and neutre.schema(projet) and not a_approuver(projet):
+        return []       # tout est validé et rien n'a changé : une mise à jour de l'outil ne défait pas une validation
     pb = controles.mcd(projet)
     if pb and (ancien or controles.schema("mcd", charger(projet, "mcd"))):
         return pb
@@ -283,7 +285,7 @@ def agir(projet: Path, a: argparse.Namespace) -> dict | str:
             r = rendre_statut(projet, lot.enregistrer(projet))
             return {**r, "corriger": CORRIGER} if r.get("problemes") else r
         case "accepter":
-            return {**hypotheses.accepter(projet, validation.getpass.getuser()), **rendre_statut(projet)}
+            return {**hypotheses.accepter(projet, validation.getpass.getuser(), _repere(a.option)), **rendre_statut(projet)}
         case "presenter":
             e = rendre_statut(projet)
             if e["etape"] != "valider":

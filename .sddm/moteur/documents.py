@@ -148,7 +148,8 @@ def _simple(base: str, longueur: int | None = None) -> dict:
 
 
 class Constructeur:
-    def __init__(self, dico: dict, regles: dict, mcd: dict, exemples: dict, decisions: dict, famille: str) -> None:
+    def __init__(self, dico: dict, regles: dict, mcd: dict, exemples: dict, decisions: dict, famille: str, designation=None) -> None:
+        self.designation = designation
         self.plan = Plan(dico, mcd, decisions)
         self.dico, self.mcd, self.dec, self.famille = self.plan.dico, mcd, decisions, famille
         self.brut, self.regles, self.lectures = dico, regles["regles"], exemples.get("lectures", [])
@@ -269,13 +270,17 @@ class Constructeur:
         self.places[att] = self.poser(l, {"nom": self.nom(a["nom"]), "nature": "donnee", "origine": att, "obligatoire": a["obligatoire"],
                                           "type": _type(a), "defaut": defaut, "commentaire": a["definition"]})
 
+    def designer(self, patte: dict, entite: dict) -> tuple[str, ...]:
+        """Ce qui nomme une référence. Un projet né avec le parcours unique dit l'élément visé puis son rôle : `agent_retour_id`."""
+        return self.designation(patte, entite) if self.designation else (patte.get("role") or entite["nom"],)
+
     def reference(self, l: Lieu, f) -> None:
         r = self.rels[f.rel]
         patte = r["pattes"][f.patte]
         cible = self.plan.identite(patte["entite"])
         vise = self.collections[cible]["nom"]
         # Un sous-type a l'adresse de son parent, mais garde son nom : « client_id », pas « personne_id ».
-        nom = self.nom(patte.get("role") or self.ents[patte["entite"]]["nom"], "id")
+        nom = self.nom(*self.designer(patte, self.ents[patte["entite"]]), "id")
         action = next((s["action"] for s in self.dec["suppressions"] if s["association"] == r["id"]
                        and (s.get("patte") is None or mld.designe(patte, s["patte"]))), "interdire")
         self.refs[(r["id"], f.patte)] = self.poser(l, {
@@ -1019,8 +1024,8 @@ def a_programmer(mpd: dict) -> int:
 
 
 # --- entrées du module -----------------------------------------------------------------
-def construire(dico: dict, regles: dict, mcd: dict, exemples: dict, decisions: dict, famille: str = "document") -> dict:
-    mpd = Constructeur(dico, regles, mcd, exemples, decisions, famille).construire()
+def construire(dico: dict, regles: dict, mcd: dict, exemples: dict, decisions: dict, famille: str = "document", designation=None) -> dict:
+    mpd = Constructeur(dico, regles, mcd, exemples, decisions, famille, designation).construire()
     return json.loads(json.dumps(mpd))      # aucune partie partagée avec le modèle
 
 
