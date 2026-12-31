@@ -185,7 +185,8 @@ def _chemins(mcd: dict, nom) -> dict[str, str]:
             for ici, face in (p, p[::-1]):
                 if ici["max"] == "1":
                     vers.setdefault(ici["entite"], []).append((face["entite"], r))
-    out, boucles = {}, set()
+    # Une boucle que le modèle déclare « toujours le même élément » a déjà sa réponse.
+    out, boucles = {}, {frozenset([c["lien"], *c["via"]]) for c in mcd.get("contraintes", []) if c["type"] == "meme_lien"}
     for depart in vers:
         trouves: dict[str, list[list[dict]]] = {}
 

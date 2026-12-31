@@ -259,7 +259,9 @@ def noms_attendus(mpd: dict) -> list[str]:
 
 def comparer_noms(mpd: dict, texte: str) -> list[str]:
     avoues = {m[1].lower() for m in NON_GARANTI.finditer(texte)}
-    pb = [f"nom absent du script : {x}" for x in dict.fromkeys(noms_attendus(mpd))
+    # Un élément rangé dans son parent n'a plus besoin de sa référence vers lui : le script le dit, et ne la garde pas pour rien.
+    avoues |= {m[1].lower() for m in re.finditer(r"IMBRIQU[ÉE]\s*:\s*(\w+)", texte)}
+    pb = [f"nom absent du script : {x}" + (f" ; si l'élément est rangé dans son parent, écris `IMBRIQUÉ : {x}` en commentaire" if x.lower().endswith("id") else "") for x in dict.fromkeys(noms_attendus(mpd))
           if not re.search(rf"(?<!\w){re.escape(x)}(?!\w)", texte, re.I) and x.lower() not in avoues]
     return pb + _regles(mpd, texte)
 

@@ -287,7 +287,7 @@ def format_court(noms: list[str]) -> str:
     possibles = ["tout"] + sorted(f.name.removesuffix(".schema.json") for f in SCHEMAS.glob("*.schema.json"))
     if not noms or any(n not in possibles for n in noms):
         raise ErreurProjet(f"précise le format : {', '.join(possibles)}")
-    ordinaires = "Facultatif, à ne pas écrire quand il vaut : " + " ; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in DEFAUTS.items()) + '. Une règle : `compris` vaut `enonce`.'
+    ordinaires = "Facultatif, à ne pas écrire quand il vaut : " + " ; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in DEFAUTS.items() if k != "regles") + '. Une règle : `compris` vaut `enonce`.'
     return "\n\n".join(['source = "SRC-001: citation exacte" | "SRC-001 (page 2): citation" | "RG-003" | "Q-002" ; `"sources": "idem"` reprend celles de l\'élément juste avant dans la liste', ordinaires, *map(_format, noms), *([ECRANS] if noms == TOUT else [])])
 
 
@@ -302,7 +302,7 @@ def _long(nom: str) -> str:
     s = json.loads((SCHEMAS / f"{nom}.schema.json").read_text(encoding="utf-8"), object_hook=lambda o: {k: v for k, v in o.items() if k not in TUS.get(nom, ())})
     for cle, l in s["properties"].items():      # ce qui a une valeur ordinaire est facultatif à l'écriture
         if "required" in (l.get("items") or {}):
-            l["items"]["required"] = [k for k in l["items"]["required"] if k not in DEFAUTS.get(cle, ()) and (cle, k) not in (("regles", "compris"), ("dependances", "sources"))]
+            l["items"]["required"] = [k for k in l["items"]["required"] if (cle == "regles" or k not in DEFAUTS.get(cle, ())) and (cle, k) not in (("regles", "compris"), ("dependances", "sources"))]
     defs = s.get("$defs", {})
     out = [f"{nom}.json = {_type(s, defs, '')}"] + [f"{k} = {_type(v, defs, '')}" for k, v in defs.items()]
     if any(k in json.dumps(s) for k in ('"if"', '"dependentRequired"')):

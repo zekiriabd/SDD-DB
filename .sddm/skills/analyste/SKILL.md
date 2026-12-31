@@ -10,7 +10,7 @@ Un seul écran de questions (AskUserQuestion), avec ce que l'utilisateur n'a pas
 
 ## Étape `brouillon` : lire, puis tout écrire en une fois
 
-Lis chaque fichier de `a_lire` une fois, tous dans le même tour. Dans ce même tour, prends la casquette `modelisateur` et lance `projet.py format tout`. Écris ensuite tout dans un seul `modele/lot.json` : `{"dictionnaire": {…}, "regles": {…}, "questions": {…}, "mcd": {…}, "ecrans": {…}}`, puis `projet.py enregistrer <projet>`. N'ouvre jamais les autres fichiers de `modele/`.
+Lis chaque fichier de `a_lire` une fois et, dans le même tour, prends la casquette `modelisateur` et lance `projet.py format tout`. Écris ensuite, **directement dans le fichier, sans brouillon dans ta réflexion**, un seul `modele/lot.json` : `{"dictionnaire": {…}, "regles": {…}, "questions": {…}, "mcd": {…}, "ecrans": {…}}`, puis `projet.py enregistrer <projet>`.
 
 1. **Règles** : une par exigence, énoncé fidèle. `compris` seulement si ton interprétation va plus loin que l'énoncé.
 2. **Concepts** : les objets du métier, un seul par objet, synonymes compris.
@@ -24,7 +24,7 @@ Ce que vaut une source : une règle est une exigence ; un document montre des do
 
 ## Ce que les sources ne disent pas
 
-Ne devine pas en silence, et ne t'arrête pas. **Choisis** la réponse la plus probable, applique-la dans le modèle, et écris-la dans `questions` : `question` avec les mots du métier, `reponse` **toujours remplie**, `raison` en une phrase, deux à quatre `choix`, `sujet`, et `change` si la réponse change le modèle (`structure`, `identifiant`, `cardinalite`, `historique`, `regle`). L'élément qui en découle cite `"Q-00n"` dans ses `sources`.
+Ne devine pas en silence, et ne t'arrête pas. **Choisis** la réponse la plus probable, applique-la dans le modèle, et écris-la dans `questions` : `question` avec les mots du métier, deux à quatre `choix`, `reponse` **toujours remplie** : un des choix, mot pour mot, `raison` en une phrase, `sujet`, et `change` si la réponse change le modèle (`structure`, `identifiant`, `cardinalite`, `historique`, `regle`). L'élément qui en découle cite `"Q-00n"` dans ses `sources`.
 
 - Le moteur garde les huit plus importantes à poser et met le reste dans un tableau. Un détail sans conséquence n'est pas une question.
 - Deux sources qui se contredisent : sujet `contradiction`, `bloquante: true`, les deux passages dans `sources`, et en `reponse` ce que le modèle applique en attendant. Toujours posée.

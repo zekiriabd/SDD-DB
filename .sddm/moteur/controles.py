@@ -400,7 +400,9 @@ def mcd(projet: Path) -> list[str]:
         if all(c in ids for c in cotes) and (deux := mld.porteur(r["pattes"])):
             # Deux clés étrangères de même nom dans la même table : le remède est un rôle, pas un renommage.
             ici, autre = deux
-            cle = (ici["entite"], mld.simple(autre.get("role") or noms[autre["entite"]]))
+            # Parcours unique : la colonne porte la table visée et le rôle, donc deux rôles pareils vers deux tables ne se gênent pas.
+            cible = noms[autre["entite"]]
+            cle = (ici["entite"], mld.simple(f"{cible} {autre.get('role') or ''}" if parcours(projet) == 2 else autre.get("role") or cible))
             if (deja := portees.setdefault(cle, r)) is not r:
                 pb.append(f"{deja['id']} et {r['id']} relient toutes deux {noms[ici['entite']]} à {noms[autre['entite']]} : "
                           f"donne un rôle à la patte {noms[autre['entite']]} de chacune")
@@ -410,7 +412,8 @@ def mcd(projet: Path) -> list[str]:
     pb += _types_des_contraintes(m["contraintes"], donnees) + _unicites_d_un_lien(m["contraintes"], rels)
     pb += [f"{e['id']} : entité isolée non justifiée" for e in ents
            if e["id"] not in relies and not e.get("isolement_justifie")]
-    pb += [f"{x['id']} : règle sans destination" for x in charger(projet, "regles")["regles"] if not x["destination"]]
+    if sans := [x["id"] for x in charger(projet, "regles")["regles"] if not x["destination"]]:
+        pb.append(f"règle sans destination : {', '.join(sans)}")
     return pb or _exemples(projet, m)
 
 
