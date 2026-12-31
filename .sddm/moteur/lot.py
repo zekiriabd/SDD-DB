@@ -286,19 +286,20 @@ def _type(s: Any, defs: dict, marge: str) -> str:
 
 
 # Champs que le format court tait : anciens, rares, ou remplis par le moteur. Le schéma complet les garde.
-TUS = {"mcd": {"phrases", "liens", "isolement_justifie"}, "dictionnaire": {"liens"},
+TUS = {"decisions": {"conseils"}, "mcd": {"phrases", "liens", "isolement_justifie"}, "dictionnaire": {"liens"},
        "questions": {"serie", "recommandation", "auteur", "date", "justification", "destinataire", "attend_de", "concerne", "concernait", "enjeu", "origine", "depend_de"}}
 TOUT = ["dictionnaire", "regles", "mcd", "questions"]
 
 
 def format_court(noms: list[str]) -> str:
     """Le format d'un fichier du modèle, tiré de son schéma : « ? » veut dire facultatif. Le schéma complet reste la référence."""
-    noms = TOUT if noms == ["tout"] else noms
+    entier = noms[:1] == ["tout"]
+    noms = [*TOUT, *(n for n in noms[1:] if n not in TOUT)] if entier else noms
     possibles = ["tout"] + sorted(f.name.removesuffix(".schema.json") for f in SCHEMAS.glob("*.schema.json"))
     if not noms or any(n not in possibles for n in noms):
         raise ErreurProjet(f"précise le format : {', '.join(possibles)}")
     ordinaires = "Facultatif, à ne pas écrire quand il vaut : " + " ; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in DEFAUTS.items() if k != "regles") + '. Une règle : `compris` vaut `enonce`.'
-    return "\n\n".join(['source = "SRC-001: citation exacte" | "SRC-001 (page 2): citation" | "RG-003" | "Q-002" ; `"sources": "idem"` reprend celles de l\'élément juste avant dans la liste', ordinaires, *map(_format, noms), *([ECRANS] if noms == TOUT else [])])
+    return "\n\n".join(['source = "SRC-001: citation exacte" | "SRC-001 (page 2): citation" | "RG-003" | "Q-002" ; `"sources": "idem"` reprend celles de l\'élément juste avant dans la liste', ordinaires, *map(_format, noms), *([ECRANS] if entier else [])])
 
 
 def _format(nom: str) -> str:

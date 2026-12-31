@@ -8,10 +8,11 @@
     projet.py presenter <projet>                 ce qui est à valider, avec ses dessins, la question à poser et son repère
     projet.py valider <projet> <repère>          après un « Oui » de l'utilisateur à cette question, et seulement après
     projet.py schema <projet>                    le schéma neutre en court, à convertir pour chaque base
-    projet.py livrer <projet> <base>             compare scripts/<base>.* au schéma validé, puis le copie dans sortie/
+    projet.py livrer <projet> <base>             tables écrites par le moteur quand il sait, plus scripts/<base>.* ; compare, puis copie dans sortie/
+    projet.py essayer <projet> [base]            joue les scripts livrés sur une base d'essai créée puis supprimée, si un serveur d'essai est là
     projet.py evolution <projet> [version]       du schéma validé avant à l'actuel : changements et alertes
     projet.py livrer-evolution <projet> [repère] [version]
-    projet.py format tout | <fichier>            format court : tout le premier lot, ou un fichier (questions, decisions, exemples…)
+    projet.py format tout [exemples] | <fichier> format court : tout le premier lot, avec `exemples` pour un projet NoSQL, ou un fichier
     projet.py dossier | questionnaire <projet>   écrit sortie/dossier.md, ou sortie/questionnaire.md et .csv, à faire remplir
     projet.py importer-reponses <projet> <fichier.csv> --auteur "Prénom Nom"    montre ce qui sera importé, avec un repère
     projet.py importer-reponses <projet> <repère>                               après un « Oui »
@@ -34,8 +35,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from moteur import (alertes, authenticite, bases, coherence, controles, conversion, dependances, dessin, dialectes, documents, dossier,  # noqa: E402
-                    ecrans, evolution, generation, generation_documents, hypotheses, lectures, legacy, livraison, lot, migration, modification,
-                    neutre, notation, preparation, questionnaire, resume, validation, versions)
+                    ecrans, evolution, generation, generation_documents, hypotheses, lectures, legacy, lot, migration, modification,
+                    neutre, notation, preparation, questionnaire, remise, resume, validation, versions)
 from moteur.commun import (DOCUMENTS, RACINE, ErreurProjet, a_approuver, charger, console_utf8, dossier_projet, famille,  # noqa: E402
                            methode, parcours)
 
@@ -46,7 +47,7 @@ CORRIGER = ("le lot est enregistré et effacé : le prochain ne contient que les
 # Actions sur l'historique : leurs options sont des numéros de version.
 VERSIONS = ("versions", "comparer", "restaurer", "migration", "evolution")
 # Actions qui avancent d'après les validations, ou les montrent : aucune ne part d'une validation fausse.
-VERIFIEES = ("statut", "controler", "generer", "migration", "enregistrer", "dossier", "questionnaire", "accepter", "presenter", "valider", "schema", "livrer",
+VERIFIEES = ("statut", "controler", "generer", "migration", "enregistrer", "dossier", "questionnaire", "accepter", "presenter", "valider", "schema", "livrer", "essayer",
              "evolution", "livrer-evolution")
 ACTIONS = ("preparer", "inventaire", "convertir", "reprendre-base", "diagramme", "methode", "type-base", "format", "resume", "importer-reponses", "adopter",
            "verifier-modification", *dict.fromkeys(VERIFIEES + VERSIONS))
@@ -88,12 +89,13 @@ def statut(projet: Path) -> dict:
         return _suite_ancienne(projet)
     if a_approuver(projet):
         return _presenter(projet)
-    if reste := livraison.reste(projet):
-        return _etape("convertir", "skill", "dba", f"Script à écrire depuis le schéma validé : {', '.join(map(bases.nom, reste))}",
-                      bases=[{"base": b, "ecrire": f"projets/{projet.name}/scripts/{bases.fichier(b)}.{'sql' if bases.est_sql(b) else 'js'}, ou l'extension de cette base",
+    if reste := remise.livrer_seul(projet):
+        return _etape("convertir", "skill", "dba", f"Script à terminer depuis le schéma validé : {', '.join(map(bases.nom, reste))}",
+                      bases=[{"base": b, **remise.part_agent(projet, b), "ecrire": f"projets/{projet.name}/scripts/{bases.fichier(b)}.{'sql' if bases.est_sql(b) else 'js'}, ou l'extension de cette base",
                               "puis": f"{COMMANDE} livrer {projet.name} {b}"} for b in reste], schema=f"{COMMANDE} schema {projet.name}")
-    f = livraison.rapport(projet)
-    return _etape("fin", "fin", None, f"Terminé. {livraison.ANNONCE}", rapport=f.relative_to(projet.parents[1]).as_posix())
+    f = remise.rapport(projet)
+    return _etape("fin", "fin", None, f"Terminé. {remise.bilan(projet)}", **({"essayer": f"{COMMANDE} essayer {projet.name}"} if remise.a_essayer(projet) else {}),
+                  rapport=f.relative_to(projet.parents[1]).as_posix())
 
 
 def _modele(projet: Path, ancien: bool) -> list[str]:
@@ -113,7 +115,7 @@ def _modele(projet: Path, ancien: bool) -> list[str]:
 def _alertes(projet: Path) -> list[str]:
     m, d, q = (charger(projet, n) for n in ("mcd", "dictionnaire", "questions"))
     return (coherence.contradictions(m, d, charger(projet, "exemples") or neutre.EXEMPLES) + alertes.a_confirmer(m, d, q["questions"])
-            + hypotheses.non_reportees(projet))
+            + hypotheses.non_reportees(projet) + (legacy.tables_oubliees(projet) if parcours(projet) == 2 else []))
 
 
 def _sans_casser(controle, *args) -> list[str]:
@@ -137,10 +139,16 @@ def _presenter(projet: Path) -> dict:
         f = projet / "sortie" / "mpd.svg"
         f.write_text(dessin.physique(projet.name, mpd, charger(projet, "decisions"), {"moteur": "autre", "verdict": "neutre"}, r["repere"]), encoding="utf-8", newline="\n")
         fichiers["schema"] = f"projets/{projet.name}/sortie/mpd.svg"
+    if mpd and mpd["type"] != "relationnel":        # l'utilisateur valide aussi la forme des documents, et ce que la base ne tiendra pas
+        (projet / "sortie" / "documents.md").write_text(f"# Plan des documents : {projet.name}\n\n```\n{neutre.texte(mpd)}\n```\n", encoding="utf-8", newline="\n")
+        fichiers["documents"] = f"projets/{projet.name}/sortie/documents.md"
+        r["collections"] = [x["nom"] + (f" (contient {', '.join(dedans)})" if (dedans := [c for c, y in documents.parcourir(x["champs"]) if y["nature"] == "objets"]) else "")
+                            for x in mpd["collections"]]
+        r["laisse_a_l_application"] = f"{len(mpd['hors_base'])} points, à la fin de documents.md : cite ceux qui comptent pour le métier"
     if dico.get("dependances"):
         (projet / "sortie" / "dependances.md").write_text(dependances.matrice(dico), encoding="utf-8", newline="\n")
         fichiers["dependances"] = f"projets/{projet.name}/sortie/dependances.md"
-    a_voir = lectures.avertissements(projet) + controles.avertissements(projet) + (dependances.orphelines(dico) if parcours(projet) == 2 else [])
+    a_voir = lectures.avertissements(projet) + controles.avertissements(projet) + (dependances.orphelines(dico, charger(projet, "mcd")) if parcours(projet) == 2 else [])
     a_voir += hypotheses.alertes_ecartees((charger(projet, "questions") or {"questions": []})["questions"])
     if mpd:
         a_voir += mpd["avertissements"]
@@ -299,8 +307,14 @@ def agir(projet: Path, a: argparse.Namespace) -> dict | str:
             return neutre.texte(_schema_valide(projet))
         case "livrer":
             _schema_valide(projet)
-            r = livraison.livrer(projet, a.option or "")
+            r = remise.livrer(projet, a.option or "")
             return {**r, "suite": rendre_statut(projet)} if r["conforme"] else r
+        case "essayer":
+            if neutre.schema(projet) is None:
+                raise ErreurProjet("le modèle n'est pas encore écrit : rien à essayer")
+            if a.option and a.option not in charger(projet, "cadrage")["bases"]:
+                raise ErreurProjet(f"{a.option} n'est pas une base choisie pour ce projet")
+            return (remise.essayer_avant if a_approuver(projet) else remise.essayer)(projet, a.option)
         case "evolution":
             _schema_valide(projet)
             return evolution.preparer(projet, numero(a.option) if a.option else None)

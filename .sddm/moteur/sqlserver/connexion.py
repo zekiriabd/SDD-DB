@@ -1,6 +1,7 @@
 """Bases jetables sur l'instance LocalDB du projet, et exécution de scripts.
 
-L'instance est une constante : aucune fonction ne permet d'en choisir une autre.
+L'instance est une constante : aucune fonction ne permet d'en choisir une autre. Le moteur la crée
+au premier essai si LocalDB est installé ; il ne touche jamais aux autres serveurs de la machine.
 
     with base_jetable() as base:
         erreurs = executer_script(base, script)
@@ -9,10 +10,14 @@ L'instance est une constante : aucune fonction ne permet d'en choisir une autre.
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 import pyodbc
@@ -29,6 +34,27 @@ _PILOTES = ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
 pyodbc.pooling = False
 
 
+def _outil() -> str | None:
+    """L'outil de LocalDB, le plus récent."""
+    racine = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Microsoft SQL Server"
+    trouves = sorted(racine.glob("*/Tools/Binn/SqlLocalDB.exe"), key=lambda f: int(f.parts[-4]) if f.parts[-4].isdigit() else 0)
+    return str(trouves[-1]) if trouves else shutil.which("SqlLocalDB")
+
+
+def preparer() -> None:
+    """Crée l'instance si elle manque, et la démarre. Sans LocalDB, le dit tout de suite au lieu d'attendre une connexion."""
+    outil, nom = _outil(), INSTANCE.split("\\")[-1]
+    if outil is None:
+        raise RuntimeError("SQL Server LocalDB n'est pas installé")
+    for action in ("create", "start"):      # créer une instance qui existe ne la change pas
+        try:
+            r = subprocess.run([outil, action, nom], capture_output=True, text=True, errors="replace", timeout=90)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise RuntimeError(f"LocalDB ne répond pas ({type(exc).__name__})") from exc
+    if r.returncode:
+        raise RuntimeError(f"l'instance d'essai ne démarre pas : {' '.join((r.stdout + r.stderr).split())[:300]}")
+
+
 def _ouvrir(base: str) -> pyodbc.Connection:
     pilote = next((p for p in _PILOTES if p in pyodbc.drivers()), None)
     if pilote is None:
@@ -37,7 +63,7 @@ def _ouvrir(base: str) -> pyodbc.Connection:
         f"DRIVER={{{pilote}}};SERVER={INSTANCE};DATABASE={base};"
         "Trusted_Connection=yes;TrustServerCertificate=yes",
         autocommit=True,
-        timeout=60,  # LocalDB peut devoir démarrer
+        timeout=30,
     )
 
 
@@ -53,8 +79,9 @@ def connecter(base: str) -> pyodbc.Connection:
 def base_jetable() -> Iterator[str]:
     """Crée une base au nom unique, rend ce nom, et la supprime dans tous les cas."""
     base = PREFIXE + uuid.uuid4().hex
+    preparer()
+    _executer_sur_master(f"CREATE DATABASE [{base}]")
     try:
-        _executer_sur_master(f"CREATE DATABASE [{base}]")
         yield base
     finally:
         # SINGLE_USER coupe les connexions que l'appelant aurait laissées ouvertes.

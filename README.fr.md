@@ -24,7 +24,7 @@ SDD-DB est un concepteur de bases de données agentique. Donnez-lui vos règles,
 - **Une contradiction ne se cache pas.** C'est vous qui tranchez, jamais l'IA.
 - **Tout est traçable.** Chaque entité, attribut et règle cite sa source : un extrait de document, une règle ou une de vos réponses.
 - **Une seule validation, dans la conversation.** Vous regardez le dessin et vous répondez « Oui ». Rien à taper dans un terminal.
-- **Le script est comparé au schéma validé.** Une colonne oubliée, une clé changée ou un contrôle absent est refusé. Ce que la base ne sait pas garantir est écrit dans le rapport.
+- **Le script est comparé au schéma validé, puis essayé.** Une colonne oubliée, une clé changée ou un contrôle absent est refusé. Quand la machine le permet, le script est aussi exécuté sur une base jetable. Ce que la base ne sait pas garantir est écrit dans le rapport.
 - **Toutes les bases, plusieurs à la fois.** Le même schéma validé sert pour chacune.
 
 ## Comment ça marche
@@ -35,7 +35,7 @@ flowchart LR
     B --> C[Huit questions au plus,<br/>puis un tableau]
     C --> D{{Vous validez<br/>le modèle}}
     D --> E[Un script<br/>par base choisie]
-    E --> F[Comparaison<br/>au schéma validé]
+    E --> F[Comparaison au schéma,<br/>puis essai si possible]
 ```
 
 ## Démarrage rapide
@@ -94,7 +94,7 @@ Chaque procédure, fonction, vue ou trigger donne une user story, dont chaque cr
 - Une base qui n'a que des tables ne donne aucune user story : ses règles sont dans l'application.
 - Relancée plus tard, la commande ne refait que les objets modifiés.
 
-Pilotes à installer pour cette commande seulement : `pyodbc` pour SQL Server, `psycopg2-binary` pour PostgreSQL, `oracledb` pour Oracle, `cryptography` pour MySQL 8. Oracle n'a pas encore été essayé sur une vraie base.
+Pilotes à installer pour cette commande : `pyodbc` pour SQL Server, `psycopg2-binary` pour PostgreSQL, `oracledb` pour Oracle, `cryptography` pour MySQL 8. Oracle n'a pas encore été essayé sur une vraie base.
 
 ## Bases proposées
 
@@ -107,23 +107,58 @@ Pilotes à installer pour cette commande seulement : `pyodbc` pour SQL Server, `
 
 Les bases analytiques déclarent souvent les clés sans les appliquer. Le rapport dit alors, élément par élément, ce qui reste à contrôler au chargement.
 
-Pour concevoir, l'outil ne se connecte à aucune base et n'en installe aucune. Seul `/reverse-base` lit une de vos bases, à votre demande.
+Qui écrit le script ?
+
+| Base | Écriture | Essai réel |
+|---|---|---|
+| SQL Server, PostgreSQL, MySQL, Oracle | le moteur écrit tables, clés, contrôles, index, cycles de vie et verrous ; l'IA ajoute les vues et les règles particulières | possible |
+| MongoDB, DynamoDB, Firestore, dans un projet sans base SQL | le moteur écrit tout | possible |
+| Toutes les autres, et le NoSQL à côté d'une base SQL | l'IA écrit tout, le moteur compare | non |
+
+Pour concevoir, l'outil ne se connecte jamais à vos bases. Seul `/reverse-base` lit une de vos bases, à votre demande.
+
+### Essayer les scripts
+
+L'essai se fait sur un serveur temporaire, que l'outil lance sur votre machine puis arrête. Il se sert de Docker s'il est là, sinon des programmes déjà installés. Il n'installe rien et ne touche pas à votre serveur.
+
+| Base | Il faut |
+|---|---|
+| SQL Server | LocalDB (Windows) et `pyodbc` ; l'outil y crée sa propre instance, `SddModelisation`, qui reste en place |
+| PostgreSQL | PostgreSQL installé et `psycopg2-binary` |
+| MySQL | MySQL Server installé et `cryptography` |
+| MongoDB | MongoDB Server et `mongosh` installés, et `pymongo` |
+| DynamoDB | Java et l'émulateur officiel |
+| Firestore | Java et l'émulateur officiel, celui de `firebase-tools` |
+| Oracle | Docker et `oracledb` |
+
+Sans cela, le script est livré quand même, et le rapport dit « non exécuté ».
 
 ## Ce que « conforme » veut dire
 
-Le moteur a lu le texte du script : tables, colonnes, types, clés, contraintes et index sont ceux du schéma validé. Pour un trigger, il vérifie sa présence et les valeurs qu'il cite, **pas sa logique**. Pour une base NoSQL, il vérifie seulement que chaque nom est présent.
+**Conforme** : le moteur a lu le texte du script. En SQL, tables, colonnes, types, clés, contraintes et index sont ceux du schéma validé. Pour une vue ou un trigger écrit par l'IA, il vérifie les colonnes, les événements et les valeurs citées, **pas la logique**. Pour une base NoSQL dont l'IA a écrit le script, il cherche seulement les noms.
 
-**Le script n'a pas été exécuté.** Essayez-le sur une base vide, et faites-le relire par un DBA avant la production. Une règle oubliée dans le modèle reste oubliée.
+**Exécuté sans erreur** : le script a aussi tourné sur une base vide, et le moteur a relu la structure créée. Cela ne prouve ni la logique des règles écrites par l'IA, ni la vitesse avec vos données.
 
-## Ce qui n'est pas encore prouvé
+Le rapport dit, base par base, laquelle des deux phrases s'applique. Dans tous les cas, faites relire le script par un DBA avant la production. Une règle oubliée dans le modèle reste oubliée.
 
-Le parcours complet, des documents aux scripts, n'a été mesuré qu'**une fois** d'une seule traite, sur un petit projet fictif (quatorze tables, PostgreSQL et MongoDB, utilisateur simulé) : environ 20 minutes, 6,40 $, onze questions, une validation. Un seul essai ne prouve pas une moyenne, et des corrections ont été faites depuis sans être mesurées.
+## Ce qui est prouvé, et ce qui ne l'est pas
+
+Essais du 31 décembre 2026, sur un petit projet fictif de dix tables, une clinique vétérinaire :
+
+| Base | Essai | Résultat |
+|---|---|---|
+| SQL Server, PostgreSQL 18, MySQL 8.4 | script exécuté, puis 48 séries d'écritures, justes ou fausses | 48 sur 48 jugées comme prévu, sur chaque base |
+| MongoDB 8.0 | script exécuté, puis 19 cas | 17 tenus par la base, 2 laissés à l'application, comme annoncé |
+| Firestore, émulateur | règles chargées, puis 19 cas | 15 tenus par les règles, 4 laissés à l'application, comme annoncé |
+| DynamoDB, émulateur | tables créées, puis 19 cas | la base ne contrôle que la clé : 13 cas laissés à l'application, comme annoncé |
+
+Le parcours complet, des documents aux scripts, n'a été mesuré qu'**une fois** d'une seule traite, sur un autre projet fictif (quatorze tables, PostgreSQL et MongoDB, utilisateur simulé) : environ 20 minutes, 6,40 $, onze questions, une validation. L'outil a beaucoup changé depuis : ces chiffres sont à remesurer.
 
 Restent à prouver :
 
-- l'exécution des scripts sur une vraie base ;
+- l'exécution d'un script Oracle, MariaDB, SQLite, Cassandra ou d'une base analytique ;
+- un vrai gros projet : seules quarante tables fabriquées par répétition ont été créées, sur SQL Server, PostgreSQL et MySQL ;
 - l'évolution d'une base du début à la fin, avec votre accord dans le chat ;
-- un projet uniquement NoSQL ;
 - `/reverse-base` avec une vraie IA depuis le passage à un seul agent ;
 - Codex et Gemini CLI.
 

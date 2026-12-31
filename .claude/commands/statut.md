@@ -1,5 +1,5 @@
 ---
-description: "Montre où en est un projet, sans rien modifier"
+description: "Montre où en est un projet, sans changer le modèle"
 argument-hint: "<nom-du-projet>"
 ---
 <!-- GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer -->

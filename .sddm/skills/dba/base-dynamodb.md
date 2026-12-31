@@ -1,5 +1,7 @@
 # DynamoDB
 
+Projet entièrement NoSQL : le moteur écrit tout, cette fiche ne sert pas. Elle sert quand DynamoDB s'ajoute à une base SQL.
+
 - Fichiers : `scripts/dynamodb.json` (CloudFormation) et `scripts/dynamodb.md` (champs, lectures, ce qui n'est pas garanti).
 - Une table par collection, sauf demande contraire : `KeySchema`, `AttributeDefinitions` (clés et index **seulement**), `BillingMode: PAY_PER_REQUEST`.
 - Un index secondaire (`GlobalSecondaryIndexes`) par lecture qui ne part pas de la clé. Clé de tri pour un ordre ou une période.

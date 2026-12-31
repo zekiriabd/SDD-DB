@@ -134,10 +134,3 @@ class Dialect:
                 f"Dialect {self.id!r} declares unknown schema queries {sorted(unknown)}; "
                 f"expected a subset of {sorted(SCHEMA_QUERY_CONTRACTS)}"
             )
-
-    def schema_query(self, name: str) -> str:
-        """The SQL for one named structure query, or '' if the dialect has none."""
-        for key, sql in self.schema_queries:
-            if key == name:
-                return sql
-        return ""

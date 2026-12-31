@@ -35,8 +35,6 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 
-_PREFIXES = ("usp_", "sp_", "proc_", "prc_", "p_", "ufn_", "fn_", "tvf_", "udf_", "f_")
-
 # Canonical verb → normalised label (drives the US title later).
 #
 # Audit 2026-08-25: this vocabulary was English-only, which broke the core model
@@ -123,7 +121,7 @@ _NOISE = frozenset({
 # Routine-TYPE markers — a subset of the noise above, kept apart because of what
 # happens DOWNSTREAM. Position-independent on purpose: real databases put them at
 # the front (`SP_`, `STP_`), in the middle (`BI_SP_…`) or glued into a CamelCase
-# hump (`BriefPrcFidme`). The `_PREFIXES` list below only ever matched a LEADING
+# hump (`BriefPrcFidme`). A fixed prefix list only ever matched a LEADING
 # one, so `STP_` and an inner `Prc` leaked into the business object name
 # (audit 2026-08-25, real samples from the field).
 #
@@ -290,15 +288,6 @@ def learn_name_profile(names: list[str]) -> dict[str, Any]:
             "actions": sorted(actions),
         },
     }
-
-
-def _strip_known_prefix(name: str) -> str:
-    core = name.strip().strip("[]")
-    low = core.lower()
-    for pre in _PREFIXES:
-        if low.startswith(pre):
-            return core[len(pre):]
-    return core
 
 
 def _keep_case(token: str) -> str:
@@ -714,16 +703,6 @@ def _cluster_by_cohesion(
         r["module"] = module
         modules.setdefault(module, []).append(r)
     return modules
-
-
-# Words that END in -s without being plural. Naively stripping the `s` produced
-# module names like `Statu`, `Pay` or `Coli`, which then split a business object
-# across two FEATs depending on how each routine happened to be named.
-_INVARIABLE = frozenset({
-    "status", "statuts", "pays", "colis", "alias", "bonus", "campus", "corpus",
-    "news", "series", "analysis", "basis", "axis", "process", "access",
-    "adresse", "adresses",   # handled by the generic rule, listed for clarity
-})
 
 
 def _singularize(table: str) -> str:

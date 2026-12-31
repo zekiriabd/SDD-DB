@@ -47,6 +47,20 @@ def mots(texte: str) -> list[str]:
     return [m for m in re.split(r"[^A-Za-z0-9]+", brut) if m]
 
 
+ARTICLES = {"de", "du", "des", "d", "l", "la", "le", "les"}       # « nom de l'accessoire » : jamais utiles dans un nom de table ou de colonne
+VIDES = ARTICLES | {"et", "a", "au", "aux", "en", "par", "pour", "sur", "un", "une"}
+
+
+def sans_element(nom: str, element: str) -> list[str]:
+    """Les mots d'une donnée, sans le nom de l'élément qui la porte : « nom de l'accessoire » donne « nom » dans accessoire."""
+    entiers, table = mots(nom), [m.lower() for m in mots(element)]
+    k, bas = len(table), [m.lower() for m in entiers]
+    reste = entiers[k:] if bas[:k] == table else entiers[:-k] if bas[-k:] == table else entiers
+    while reste != entiers and reste and reste[-1].lower() in VIDES:
+        reste = reste[:-1]
+    return reste
+
+
 def simple(texte: str) -> str:
     """Forme d'un nom qui sert à comparer : deux noms de même forme donnent la même colonne."""
     return "_".join(mots(texte)).lower()
@@ -662,7 +676,8 @@ class Constructeur:
         def couvert(t: dict, cols: list[str]) -> bool:
             autres = [t["cle_primaire"]["colonnes"]] + [u["colonnes"] for u in t["uniques"] if not u["ignore_nuls"] and not u.get("condition")] \
                 + [i["colonnes"] for i in t["index"]]
-            return any(a[:len(cols)] == cols for a in autres)
+            exactes = [u["colonnes"] for u in t["uniques"] if u["ignore_nuls"] and not u.get("condition")]
+            return any(a[:len(cols)] == cols for a in autres) or cols in exactes
 
         def ajouter(t: dict, cols: list[str]) -> None:
             if not couvert(t, cols):

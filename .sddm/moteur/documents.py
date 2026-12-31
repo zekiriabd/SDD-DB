@@ -267,8 +267,22 @@ class Constructeur:
         if a["type"] is None or a["obligatoire"] is None:
             raise ValueError(f"{att} ({a['nom']}) : type ou caractère obligatoire non décidé")
         defaut = a["defaut"] if a["defaut"] is None or isinstance(a["defaut"], dict) else {"valeur": a["defaut"]}
-        self.places[att] = self.poser(l, {"nom": self.nom(a["nom"]), "nature": "donnee", "origine": att, "obligatoire": a["obligatoire"],
+        self.places[att] = self.poser(l, {"nom": self.nom_court(att), "nature": "donnee", "origine": att, "obligatoire": a["obligatoire"],
                                           "type": _type(a), "defaut": defaut, "commentaire": a["definition"]})
+
+    def nom_court(self, att: str) -> str:
+        """Le nom de l'élément n'est pas répété dans celui du champ, sauf si ce qui reste est déjà pris. Les plans d'avant gardent leurs noms."""
+        a, element = self.dico[att], self.plan.porteurs[att]
+        if not self.designation:
+            return self.nom(a["nom"])
+        x = self.ents.get(element) or self.rels[element]
+
+        def utiles(mots: list[str]) -> str:
+            return self.nom("_".join(m for i, m in enumerate(mots, 1) if m.lower() not in mld.ARTICLES or i == len(mots)) or a["nom"])
+        court = utiles(mld.sans_element(a["nom"], x["nom"]))
+        autres = {utiles(mld.mots(self.dico[i]["nom"])).lower() for i in x["attributs"] if i != att} | {
+            utiles(mld.sans_element(self.dico[i]["nom"], x["nom"])).lower() for i in x["attributs"] if i != att}
+        return court if court.lower() not in autres | {"id"} else utiles(mld.mots(a["nom"]))
 
     def designer(self, patte: dict, entite: dict) -> tuple[str, ...]:
         """Ce qui nomme une référence. Un projet né avec le parcours unique dit l'élément visé puis son rôle : `agent_retour_id`."""
@@ -290,7 +304,7 @@ class Constructeur:
             "commentaire": f"Association {r['nom']}"})
         for c in (c for c, g in self.plan.copies if g == f):
             a = self.dico[c["donnee"]]
-            champ = self.nom(a["nom"])
+            champ = self.nom("_".join(m for m in mld.mots(a["nom"]) if not self.designation or m.lower() not in mld.ARTICLES) or a["nom"])
             if any(x["nom"].lower() == champ.lower() for x in l.champs):
                 champ = self.nom(nom.removesuffix("_id") if nom.endswith("_id") else nom, a["nom"])
             # Le chemin de l'original se complète une fois toutes les collections remplies.
@@ -548,9 +562,11 @@ class Constructeur:
                                      "corrige la cardinalité du modèle")
                 self.regle(l, "maximum", origine, justifie, ("mx", liste), self.niveau("maximum"), chemin=liste, portee="liste", max=1, **si)
                 return
-        if any(r["type"] == "cle_tableau" and r["chemin"] == liste and set(r["champs"]) == set(noms) and r.get("si") == si.get("si")
+        if any(r["type"] == "cle_tableau" and r["chemin"] == liste and set(r["champs"]) == set(noms) and r.get("si") in (None, si.get("si"))
                for r in l.collection["regles"]):
             return
+        if not si:      # sans condition, elle couvre celle qui en avait une
+            l.collection["regles"][:] = [r for r in l.collection["regles"] if not (r["type"] == "cle_tableau" and r["chemin"] == liste and set(r["champs"]) == set(noms))]
         # Un contenant qui n'a qu'un élément ne peut pas avoir de doublon : la forme du document suffit.
         self.regle(l, "cle_tableau", origine, justifie, ("ct", liste, *(noms if origine.startswith("CTR") else ())),
                    self.niveau("cle_tableau") if plusieurs else "structure", chemin=liste, champs=noms, **si)
@@ -827,7 +843,7 @@ class Constructeur:
             for chemin, x in parcourir(c["champs"]):
                 if x.get("defaut") is not None and x["nature"] == "donnee":
                     d = x["defaut"]
-                    v = f"« {d['valeur']} »" if "valeur" in d else FONCTIONS[d["fonction"]]
+                    v = f"« {_mot(d['valeur'])} »" if "valeur" in d else FONCTIONS[d["fonction"]]
                     self.hors.append(f"{c['nom']}.{chemin} : la valeur par défaut {v} est posée par l'application, la base ne la remplit pas")
                 if x["nature"] == "copie":
                     y = x["copie"]
@@ -840,6 +856,7 @@ class Constructeur:
         if places and self.niveau("reference") not in TENUS:
             self.hors.append(f"{', '.join(self.complet(p) for _, p in places)} : la base ne vérifie pas que l'élément désigné existe. À programmer : "
                              + self.conseil("autre") + (". Vers une collection où rien n'est jamais supprimé, une simple lecture suffit" if self.moteur == "mongodb" else ""))
+        prudents: dict[str, list[str]] = {}
         for (rel, n), p in places:
             patte, x = self.rels[rel]["pattes"][n], p.champ["reference"]
             if patte["entite"] in self.plan.sous_types:
@@ -854,8 +871,12 @@ class Constructeur:
                     f"retirer de {p.lieu.collection['nom']} chaque {p.lieu.chemin} qui le désigne par {ici}, sans supprimer le document qui le contient")
                 effet = {"interdire": f"à refuser tant que {ici} désigne le document", "cascade": retirer if p.champ["multiple"] else emporter,
                          "annuler": retirer if p.champ["multiple"] else f"vider {ici} partout où il désigne le document"}[x["suppression"]]
-                self.hors.append(f"Suppression dans {x['collection']} : {effet}"
-                                 + ("" if decide else " (aucune décision : le choix le plus prudent)") + " ; à programmer")
+                if not decide:
+                    prudents.setdefault(x["collection"], []).append(ici)
+                    continue
+                self.hors.append(f"Suppression dans {x['collection']} : {effet} ; à programmer")
+        self.hors += [f"Suppression dans {vers} : à refuser tant que {' ou '.join(l)} désigne le document (aucune décision : le choix le plus prudent) ; à programmer"
+                      for vers, l in prudents.items()]
         if places and self.niveau("suppression") not in TENUS:
             vises = ", ".join(dict.fromkeys(p.champ["reference"]["collection"] for _, p in places))
             self.hors.append(f"Supprimer dans {vises} : chercher les liens, puis supprimer, laisse passer un lien ajouté entre-temps. À programmer : "
@@ -945,7 +966,11 @@ def taille_en_clair(c: dict) -> str:
 
 
 def _liste(v: list) -> str:
-    return ", ".join(f"« {x} »" for x in v)
+    return ", ".join(f"« {_mot(x)} »" for x in v)
+
+
+def _mot(x: Any) -> Any:
+    return ("oui" if x else "non") if isinstance(x, bool) else x
 
 
 def _si(r: dict) -> str:
@@ -1059,7 +1084,8 @@ def _base_decidee(dico: dict, mcd: dict, decisions: dict, famille: str) -> dict:
     return out
 
 
-def propositions(dico: dict, regles: dict, mcd: dict, exemples: dict, ecrans: list[dict], decisions: dict | None, famille: str = "document") -> dict:
+def propositions(dico: dict, regles: dict, mcd: dict, exemples: dict, ecrans: list[dict], decisions: dict | None, famille: str = "document",
+                 designation=None) -> dict:
     """{"liens", "copies", "index"} : ce que le moteur conseille d'après les lectures. Rien n'en est appliqué."""
     demandees = exemples.get("lectures", [])
     documents = (decisions or {}).get("documents") or {}
@@ -1072,7 +1098,7 @@ def propositions(dico: dict, regles: dict, mcd: dict, exemples: dict, ecrans: li
     decides = (decisions or {}).get("index", [])
 
     def bati(copies: list[dict], index: list[dict]) -> Constructeur:
-        c = Constructeur(dico, regles, mcd, exemples, {**base, "documents": {**plan, "copies": plan["copies"] + copies}, "index": decides + index}, famille)
+        c = Constructeur(dico, regles, mcd, exemples, {**base, "documents": {**plan, "copies": plan["copies"] + copies}, "index": decides + index}, famille, designation)
         c.construire()
         return c
     try:

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
-from moteur import dialectes, lectures, mld
+from moteur import lectures, mld
 
 SANS_COPIE = ("binaire", "json")
 PROFONDEUR_MAX = 2      # niveaux d'imbrication
@@ -170,16 +170,21 @@ class Plan:
                 return
             if len(chaine) > PROFONDEUR_MAX:
                 self.pb.append(f"{c.via} : {self.noms[i]} serait à {len(chaine)} niveaux de profondeur, {PROFONDEUR_MAX} au plus ; référence l'un d'eux")
-            if c.multiple and any(x.multiple for x in chaine[1:]):
-                self.pb.append(f"{c.via} : une liste dans une liste n'est pas prise en charge, référence l'une des deux")
+            if c.multiple and (autour := next((x for x in chaine[1:] if x.multiple), None)):
+                self.pb.append(self._liste_double(c.via, autour))
         for f in self.refs:
             r = self.rels[f.rel]
             cible = self.identite(r["pattes"][f.patte]["entite"])
-            if f.multiple and any(c.multiple for c in self.chaine(f.porteur)):
-                self.pb.append(f"{self.nom(r)} : une liste dans une liste n'est pas prise en charge, référence l'une des deux")
+            if f.multiple and (autour := next((x for x in self.chaine(f.porteur) if x.multiple), None)):
+                self.pb.append(self._liste_double(self.nom(r), autour))
             if c := self.contenus.get(cible):
                 self.pb.append(f"{self.nom(r)} désigne un {self.noms[cible]}, imbriqué dans {self.noms[c.parent]} : il lui faut sa propre adresse, "
                                f"donc sa propre collection ; référence-le dans {c.via}")
+
+    def _liste_double(self, dedans: str, autour: Contenu) -> str:
+        """Référencer la liste du dedans ne suffit pas : elle viserait un élément imbriqué, sans adresse. C'est celle du dehors qui sort."""
+        return (f"{dedans} : une liste dans une liste n'est pas prise en charge ; écris « referencer » pour {autour.via} : l'élément sort de {self.noms[autour.parent]}, "
+                "il a sa propre collection, et garde sa liste")
 
     def lignee(self, entite: str) -> list[str]:
         """L'entité et ce dont elle est un sous-type : leurs données sont dans le même document."""
@@ -343,8 +348,9 @@ def proposer(plan: Plan, demandees: list[dict], ecrans: list[dict]) -> list[dict
             y, x = pa[0]["entite"], pa[1]["entite"]
             ny, nx, ident = plan.noms[y], plan.noms[x], plan.ents[y]["identifiant"]
             libre = pa[0]["min"] == 1 and y not in plan.sous_types and not vise(y, r["id"])
-            seul = libre and ident["nature"] == "technique" and y not in departs
             lues = venus.get(next(n for n, z in enumerate(p) if z is pa[1]), [])
+            # Une lecture isolée ne sépare pas ce que plusieurs autres lisent ensemble.
+            seul = libre and ident["nature"] == "technique" and (y not in departs or len(lues) > 2 * len(departs[y]))
             lu = f"{', '.join(lues)} lit les {ny} avec leur {nx}, " if lues else ""
             if pa[1]["max"] == "1":
                 regle, bon, combien = "P4", seul, "au plus un"
@@ -353,15 +359,16 @@ def proposer(plan: Plan, demandees: list[dict], ecrans: list[dict]) -> list[dict
             else:
                 regle, bon, combien = "P2" if seul else "P3", seul, "plusieurs"
             raison = f"un {ny} n'existe pas sans son {nx}" if regle == "P1" else (
-                f"{lu}aucune lecture ne part des {ny}, et rien d'autre ne les désigne" if bon else f"un {nx} a {combien} {ny}, et {vie_propre(y, x, r, pa[0]['min'])}")
+                f"{lu}{'c’est plus souvent que seuls' if y in departs else f'aucune lecture ne part des {ny}'}, et rien d'autre ne les désigne" if bon else f"un {nx} a {combien} {ny}, et {vie_propre(y, x, r, pa[0]['min'])}")
             forme = {"forme": "imbriquer", "dans": x} if bon else {"forme": "referencer"}
             raison += _indices(plan, y, x, demandees, ecrans, bon)
         elif r["attributs"]:
             regle = "P5"
-            bons = [n for n in (0, 1) if p[n]["min"] == 1 and 1 - n not in venus and r["id"] not in departs]
+            bons = [n for n in (0, 1) if (p[n]["min"] == 1 or n in venus) and 1 - n not in venus and r["id"] not in departs]
             if len(bons) == 1:
                 x = p[bons[0]]["entite"]
-                forme, raison = {"forme": "imbriquer", "dans": x}, f"un {plan.noms[x]} a toujours au moins un lien, et aucune lecture ne vient de l'autre côté"
+                forme, raison = {"forme": "imbriquer", "dans": x}, (
+                    f"{', '.join(venus[bons[0]])} part des {plan.noms[x]}" if bons[0] in venus else f"un {plan.noms[x]} a toujours au moins un lien") + ", et aucune lecture ne vient de l'autre côté"
             else:
                 forme, raison = {"forme": "collection"}, "elle porte des données, et aucun des deux côtés ne s'impose pour les contenir"
         else:

@@ -12,7 +12,7 @@ from contextlib import AbstractContextManager
 from pathlib import Path
 
 from moteur import conversion, dialectes, legacy_sql
-from moteur.commun import sha_fichier
+from moteur.commun import ErreurProjet, charger, sha_fichier
 from moteur.dialectes.base import BaseIndisponible
 from moteur.legacy_sql import Analyse, Extrait, ScriptRefuse
 
@@ -347,6 +347,24 @@ def reprendre(projet: Path, sources: list[dict], ouvrir=None) -> dict:
     return {"brouillon": f.relative_to(projet).as_posix() if ecrit else None, "refus": refus(projet),
             **({"concepts": len(b.concepts), "donnees": len(b.donnees), "liens": len(b.liens), "questions": len(b.questions),
                 "a_lire": b.a_lire} if ecrit else {})}
+
+
+def tables_oubliees(projet: Path) -> list[str]:
+    """Parcours unique : chaque table d'un script SQL déposé est citée par un élément du modèle, ou écartée dans `ignores`."""
+    from moteur import livraison
+    d, m, pb = charger(projet, "dictionnaire"), charger(projet, "mcd"), []
+    for s in charger(projet, "cadrage")["sources"]:
+        if not s["chemin"].lower().endswith(".sql"):
+            continue
+        try:
+            tables = livraison.lire_sql(conversion.texte_brut(projet / s["chemin"]))["tables"]
+        except (ErreurProjet, OSError, IndexError, AttributeError):
+            continue            # un SQL que ce lecteur ne comprend pas : l'agent l'a lu, lui
+        dits = [x.get("citation", "") for l in (*d.values(), *m.values()) if isinstance(l, list) for e in l if isinstance(e, dict) for x in e.get("sources") or [] if x.get("ref") == s["id"]]
+        dits += [i["element"] for i in d["ignores"] if i["source"] == s["id"]]
+        pb += [f"table {t} de {s['id']} : aucun élément du modèle ne la cite ; modélise-la, ou écris dans `ignores` pourquoi elle n'est pas reprise"
+               for t in tables if not any(re.search(rf"(?<!\w){re.escape(t)}(?!\w)", x, re.I) for x in dits)]
+    return pb
 
 
 def oublis(projet: Path, dico: dict) -> list[str]:

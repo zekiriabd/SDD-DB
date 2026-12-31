@@ -87,8 +87,15 @@ def rang(q: dict) -> int:
 
 
 def tranchee(q: dict) -> bool:
-    """Un document ou une règle le dit déjà : cela se montre, et ne se demande pas. Jamais vrai d'une contradiction."""
-    return rang(q) != CONTRADICTION and any(s["type"] in ("source", "regle") for s in q.get("sources") or [])
+    """Un document ou une règle le dit déjà : cela se montre, et ne se demande pas. Jamais vrai d'une contradiction, ni d'une question `bloquante`."""
+    return rang(q) != CONTRADICTION and not q["bloquante"] and any(s["type"] in ("source", "regle") for s in q.get("sources") or [])
+
+
+def sans_porteur(projet: Path) -> list[str]:
+    """Réponses de l'utilisateur qu'aucun élément du modèle ne cite : la base n'en garde rien, l'application doit le savoir."""
+    c = Contexte(projet)
+    return [f"{q['question']} {q['reponse']}" + (f" ({q['sans_effet']})" if q.get("sans_effet") else "") for q in c.questions
+            if q["statut"] == "repondue" and q.get("reponse") and not q.get("alerte") and rang(q) != CONTRADICTION and not c.citent(q["id"])]
 
 
 def _ordre(q: dict) -> tuple:
@@ -144,7 +151,7 @@ def _garder(projet: Path, **champs) -> None:
 
 def _montrer(q: dict) -> dict:
     choix = q.get("choix") or []
-    return {"id": q["id"], "question": q["question"], "conseille": q.get("reponse"), "raison": q.get("raison"),
+    return {"id": q["id"], "question": q["question"], "applique" if rang(q) == CONTRADICTION else "conseille": q.get("reponse"), "raison": q.get("raison"),
             **({"choix": choix} if choix else {}), **({"enjeu": q["enjeu"]} if q.get("enjeu") else {}),
             **({"contradiction": source_lisible(q)} if rang(q) == CONTRADICTION else {})}
 

@@ -30,11 +30,6 @@ def _unique_us_name(candidate: str, taken: set[str]) -> str:
     return f"{candidate}-{i}"
 
 
-def _lang_cap(language_id: str) -> str:
-    """Plafond de confiance : les quatre langages SQL pris en charge se lisent directement."""
-    return "high" if language_id in ("tsql", "plpgsql", "plsql", "mysql") else "medium"
-
-
 def _deja_places(prior: dict | None) -> dict[str, dict]:
     """`{fqName: {module, usIndex, usName}}` de tout objet déjà numéroté, même disparu : il reprendra son numéro s'il revient."""
     out = dict((prior or {}).get("_places") or {})
@@ -233,32 +228,6 @@ def build_inventory(introspection: dict, *, project: str, prior: dict | None = N
             "stats": plan.get("stats", {}),
         },
     }
-
-
-def _clustering_summary(report: dict) -> str:
-    """One-clause French summary of HOW the modules were decided.
-
-    Audit 2026-08-25: the strategy, the fragmentation that drove it and the
-    sub-object folds were written to `_clusteringReport` in the inventory JSON
-    and nowhere else. A Tech Lead reading the chat had no way to know that his
-    FEATs came from the dependency graph rather than from the object names —
-    the single most consequential decision of the whole DB reverse, since it
-    determines the FEAT découpage. `rules/output-protocol.md §6` allows exactly
-    this: a business-level result clause on the existing 1-line update.
-    """
-    strategy = (report or {}).get("strategy", "")
-    frag = (report or {}).get("fragmentation")
-    merges = len((report or {}).get("subObjectMerges") or {})
-    fold = f", {merges} sous-objet(s) rattaché(s)" if merges else ""
-    if strategy == "cohesion":
-        detail = (f" (fragmentation {frag:.2f})"
-                  if isinstance(frag, (int, float)) else "")
-        return f"regroupement par cohésion — nommage inexploitable{detail}"
-    if (report or {}).get("degraded"):
-        detail = (f" {frag:.2f}" if isinstance(frag, (int, float)) else "")
-        return (f"regroupement par nommage — dégradé, fragmentation{detail} "
-                f"et la cohésion ne fait pas mieux{fold}")
-    return f"regroupement par nommage{fold}"
 
 
 #: Secret embarqué dans une chaîne de connexion passée en argv.

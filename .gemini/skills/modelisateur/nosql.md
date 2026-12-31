@@ -15,11 +15,11 @@
 
 - `ecran` (`ECR-nnn`) ou `source` : ce qui la demande. `depuis` : l'élément listé.
 - « Aucune association ne relie… » : un lien manque dans le modèle.
-- « Plusieurs chemins possibles » : ajoute `chemin` à la donnée : `{"donnee": "ATT-002", "chemin": [{"association": "REL-004", "vers": "payeur"}]}`.
+- « Plusieurs chemins possibles » (le lien direct est pris d'office) : ajoute `chemin` à la donnée : `{"donnee": "ATT-002", "chemin": [{"association": "REL-004", "vers": "payeur"}]}`.
 
 ## Les formes
 
-Le moteur en propose une par association. Écris `decisions.documents` seulement pour en changer, ou quand il demande ce qu'il ne peut pas savoir :
+Le moteur en choisit une par association, et crée les index que les lectures demandent. Écris `decisions.documents` seulement pour en changer, ou quand il demande ce qu'il ne peut pas savoir :
 
 - `imbriquer` : l'élément vit dans le document de l'autre (`dans`), lu, écrit et supprimé avec lui. `max` : un nombre réaliste, jamais dépassé.
 - `referencer` : un champ garde l'identifiant de l'élément lié.
@@ -32,6 +32,8 @@ Le moteur en propose une par association. Écris `decisions.documents` seulement
   "copies": [{"donnee": "ATT-002", "dans": "ENT-002", "par": "REL-001", "mise_a_jour": "differee", "justification": "LEC-001 affiche le nom du client avec la commande"}]}}}
 ```
 
+`cle_primaire.exceptions` : `{"ENT-003": "metier"}` fait d'un code stable la clé du document ; il ne pourra plus changer.
+
 Un `max` et un retard accepté sont des hypothèses à écrire dans `questions`, sujet `imbrication`.
 
-Firestore n'a pas de décimal exact : un montant s'y garde en centimes, dans un entier. Si le dictionnaire a des montants, écris-le en hypothèse.
+Firestore n'a pas de décimal exact : dès le dictionnaire, un montant est un `entier` en centimes (`unite` : centimes), avec une hypothèse. Le moteur refuse sinon.

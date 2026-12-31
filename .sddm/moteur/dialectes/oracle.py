@@ -261,6 +261,8 @@ def _check(t: dict, e: dict) -> str:
         return presence(e, citer)
     if e["type"] == "format":       # c : casse exacte ; n : « . » vaut aussi un saut de ligne
         return "\n    OR ".join(f"REGEXP_LIKE({citer(e['colonne'])}, {_texte(_regle(m))}, 'cn')" for m in e["modeles"])
+    if e["type"] == "exclut":
+        return " AND ".join(f"INSTR(LOWER({citer(e['colonne'])}), {_texte(x.lower())}) = 0" for x in e["textes"])
     if e["type"] == "comparaison":
         cols = {c["nom"]: c for c in t["colonnes"]}
         return f"{_comparable(cols[e['gauche']])} {e['operateur']} {_comparable(cols[e['droite']])}"
@@ -547,7 +549,10 @@ def _pilote():
     try:
         import oracledb
     except ImportError as exc:
-        raise BaseIndisponible(f"pilote oracledb introuvable : {exc}") from exc
+        livres = sorted({f"{m[1]}.{m[2]}" for f in (PILOTES / "oracledb").glob("*.pyd") if (m := re.search(r"cp(\d)(\d+)-", f.name))})
+        ici = f"{sys.version_info[0]}.{sys.version_info[1]}"
+        raise BaseIndisponible(f"le pilote Oracle livré est fait pour Python {', '.join(livres)}, et celui-ci est en {ici} ; installe le paquet oracledb"
+                               if livres and ici not in livres else f"pilote oracledb introuvable : {exc}") from exc
     return oracledb
 
 
@@ -691,7 +696,7 @@ def base_jetable() -> Iterator[Base]:
             cur.execute(f'CREATE USER "{schema}" IDENTIFIED BY "{mdp}"')
             try:
                 # CREATE SEQUENCE : exigé par les colonnes IDENTITY.
-                cur.execute("GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE TRIGGER, "
+                cur.execute("GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE TRIGGER, "
                             f'UNLIMITED TABLESPACE TO "{schema}"')
                 cx = ouvrir(c, schema, mdp)
                 try:

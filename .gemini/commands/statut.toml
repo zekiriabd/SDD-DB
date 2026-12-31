@@ -1,5 +1,5 @@
 # GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer
-description = "Montre où en est un projet, sans rien modifier"
+description = "Montre où en est un projet, sans changer le modèle"
 prompt = '''
 # /statut
 

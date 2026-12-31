@@ -76,6 +76,18 @@ class Graphe:
             if suivant not in vus and self._atteint(suivant, cible, set(vus)):
                 yield from self.chemins(suivant, cible, (*chemin, pas), vus)
 
+    def directs(self, ici: str, cible: str) -> list[Chemin]:
+        """Chemins d'une seule association : ou l'élément lui-même, ou l'association qui porte la donnée."""
+        if ici == cible:
+            return [()]
+        out: list[Chemin] = []
+        for pas, x in self.pas(ici, ()):
+            if x == cible:
+                out.append((pas,))
+            elif x in self.rels and ici not in self.rels:
+                out += [(pas, q) for q, y in self.pas(x, (pas,)) if y == cible]
+        return out
+
     def suivre(self, depart: str, etapes: list[dict], cible: str) -> list[Chemin]:
         """Chemins qui passent par les associations et les liens de sous-type cités, dans l'ordre. Ici, repasser par un
         élément est permis."""
@@ -147,7 +159,10 @@ def _chemin(g: Graphe, l: dict, x: dict) -> Chemin:
         if not trouves:
             raise Probleme(f"{x['donnee']} : le chemin donné ne mène pas de {g.noms[l['depuis']]} à {g.noms[cible]}")
         return _seul(g, l, x, trouves)
-    trouves = list(islice(g.chemins(l["depuis"], cible), MONTRES + 1))
+    directs = g.directs(l["depuis"], cible)
+    if len(directs) == 1:       # un seul lien direct : c'est lui, et `en_clair` montre ce choix
+        return directs[0]
+    trouves = list(islice(g.chemins(l["depuis"], cible), 50))
     if not trouves:
         raise Probleme(f"aucune association ne relie {g.noms[l['depuis']]} à {g.noms[cible]}, qui porte {x['donnee']} : "
                        "il manque un lien dans le modèle, ou la donnée n'est pas au bon endroit")
@@ -156,6 +171,7 @@ def _chemin(g: Graphe, l: dict, x: dict) -> Chemin:
 
 def _seul(g: Graphe, l: dict, x: dict, trouves: list[Chemin]) -> Chemin:
     if len(trouves) > 1:
+        trouves = sorted(trouves, key=len)
         raise Probleme(f"{x['donnee']} : plusieurs chemins possibles, écris `chemin` sur cette donnée : "
                        + " ; ".join(g.decrire(l["depuis"], c) for c in trouves[:MONTRES])
                        + (" ; …" if len(trouves) > MONTRES else ""))
@@ -177,12 +193,14 @@ def coupure(g: Graphe, chemin: Chemin, montres: set[Chemin]) -> int | None:
 
 
 # --- contrôle ---------------------------------------------------------------------
-def controler(lectures: list[dict], mcd: dict, dico: dict, ecrans: set[str], sources: set[str]) -> list[str]:
+def controler(lectures: list[dict], mcd: dict, dico: dict, ecrans: set[str], sources: set[str], documents: bool = False) -> list[str]:
+    """`documents` : un document rend ses listes sans rien croiser, deux listes indépendantes y sont ordinaires."""
     g, donnees = Graphe(mcd), {a["id"]: a for a in dico["donnees"]}
-    return [f"{l['id']} : {x}" for l in lectures for x in _lecture(g, l, mcd, donnees, ecrans, sources)]
+    return [f"{l['id']} : {x}" for l in lectures for x in _lecture(g, l, mcd, donnees, ecrans, sources, documents)]
 
 
-def _lecture(g: Graphe, l: dict, mcd: dict, donnees: dict[str, dict], ecrans: set[str], sources: set[str]) -> list[str]:
+def _lecture(g: Graphe, l: dict, mcd: dict, donnees: dict[str, dict], ecrans: set[str], sources: set[str],
+             documents: bool = False) -> list[str]:
     pb = [f"écran inconnu {l['ecran']}"] if l.get("ecran") and l["ecran"] not in ecrans else []
     pb += [f"source inconnue {l['source']}"] if l.get("source") and l["source"] not in sources else []
     if l["depuis"] not in g.noms:
@@ -202,14 +220,16 @@ def _lecture(g: Graphe, l: dict, mcd: dict, donnees: dict[str, dict], ecrans: se
         r = resoudre(g, l)
     except Probleme as exc:
         return list(exc.args)
-    return _repetitions(g, l, r) + _tri(g, r, donnees) + _filtre(g, r, mcd, donnees) + _attendu(l, r, donnees)
+    return _repetitions(g, l, r, documents) + _tri(g, r, donnees) + _filtre(g, r, mcd, donnees) + _attendu(l, r, donnees)
 
 
-def _repetitions(g: Graphe, l: dict, r: dict) -> list[str]:
+def _repetitions(g: Graphe, l: dict, r: dict, documents: bool = False) -> list[str]:
     """Deux liens multiples indépendants se croisent : chaque ligne de l'un serait répétée pour chaque ligne de l'autre."""
     vues = [(x["donnee"], c) for x, c in r["donnees"]]
     pb = [f"{a} est demandée deux fois par le même chemin" for a in dict.fromkeys(a for a, _ in vues)
           if len({c for b, c in vues if b == a}) < sum(b == a for b, _ in vues)]
+    if documents:
+        return pb
     multiples = sorted({p for _, c in r["donnees"] for p in prefixes(c) if g.multiple(p[-1])}, key=lambda p: (len(p), str(p)))
     for n, a in enumerate(multiples):
         if b := next((b for b in multiples[n + 1:] if b[:len(a)] != a), None):
@@ -332,17 +352,6 @@ def avertissements(projet: Path) -> list[str]:
     return ecrans_sans_lecture(f["ecrans"]["ecrans"], f["exemples"].get("lectures", []), f["dictionnaire"])
 
 
-def a_montrer(projet: Path) -> list[str]:
-    """Ce que l'utilisateur approuve avec le modèle, et les écrans restés sans lecture."""
-    dico, mcd = charger(projet, "dictionnaire"), charger(projet, "mcd")
-    out = []
-    for l in charger(projet, "exemples").get("lectures", []):
-        m = en_clair(l, dico, mcd)
-        out.append(f"{l['phrase']} ({m['donnees']} ; filtre : {m['filtre']} ; tri : {m['tri']} ; chemin : {m['chemin']})")
-        out += [f"    attendu : {', '.join('vide' if v is None else str(v) for v in ligne)}" for ligne in l.get("attendu", [])]
-    return out + [f"Attention : {x}" for x in avertissements(projet)]
-
-
 # --- en clair --------------------------------------------------------------------
 def en_clair(l: dict, dico: dict, mcd: dict) -> dict[str, str]:
     """Ce que demande une lecture, en mots : pour l'utilisateur, le rapport et le dossier."""
@@ -366,7 +375,7 @@ def en_clair(l: dict, dico: dict, mcd: dict) -> dict[str, str]:
     chemins, vus = [], {(x["donnee"], c) for liste in r.values() for x, c in liste}
     for genre, mot in (("donnees", ""), ("filtre", "filtre sur "), ("tri", "tri sur ")):
         for x, c in r[genre]:
-            if _choisi(g, x, c, vus):
+            if _choisi(g, l["depuis"], x, c, vus):
                 chemins.append(f"{mot}{noms[x['donnee']]} : {g.decrire(l['depuis'], c)}" + ("" if c else " (élément de départ)"))
             elif c:
                 chemins.append(g.decrire(l["depuis"], c))
@@ -376,8 +385,8 @@ def en_clair(l: dict, dico: dict, mcd: dict) -> dict[str, str]:
             "chemin": " ; ".join(dict.fromkeys(chemins)) or "direct"}
 
 
-def _choisi(g: Graphe, x: dict, c: Chemin, vus: set[tuple[str, Chemin]]) -> bool:
+def _choisi(g: Graphe, depart: str, x: dict, c: Chemin, vus: set[tuple[str, Chemin]]) -> bool:
     """Un autre chemin était possible : écrit, pris ailleurs dans la lecture, ou ouvert par un élément lié à lui-même."""
     cible = g.porteur[x["donnee"]]
-    return bool(x.get("chemin")) or any(g.porteur[a] == cible and autre != c for a, autre in vus) or any(
+    return bool(x.get("chemin")) or bool(c) and len(list(islice(g.chemins(depart, cible), 2))) > 1 or any(g.porteur[a] == cible and autre != c for a, autre in vus) or any(
         sum(p["entite"] == cible for p in r["pattes"]) > 1 for r in g.rels.values())

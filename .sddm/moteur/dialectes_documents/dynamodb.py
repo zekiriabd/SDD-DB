@@ -17,8 +17,8 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from moteur import cas_documents
-from moteur.dialectes import conteneur
-from moteur.dialectes_documents.base import GARANTIES_CLES, BaseIndisponible, Essai
+from moteur.dialectes import conteneur, local
+from moteur.dialectes_documents.base import GARANTIES_CLES, Essai
 from moteur.documents import parcourir
 
 # AWS/APIReference/API_PutItem.html : seule la clé est exigée, et un élément de même clé est remplacé sans erreur. Rien d'autre n'est contrôlé, sauf
@@ -294,14 +294,8 @@ def non_traduits(mpd: dict) -> list[str]:
 
 # --- essai sur l'émulateur officiel ------------------------------------------------------------
 def disponible() -> tuple[bool, str]:
-    quoi_faire = f"docker pull {IMAGE}"
-    try:
-        if conteneur._docker("info", "--format", "{{.ServerVersion}}", delai=20).returncode:
-            return False, f"Docker n'est pas démarré ; l'émulateur officiel demande aussi : {quoi_faire}"
-        if conteneur._docker("image", "inspect", IMAGE, delai=20).returncode:
-            return False, f"émulateur officiel DynamoDB absent : {quoi_faire}"
-    except BaseIndisponible as exc:
-        return False, f"{exc} ; l'émulateur officiel demande aussi : {quoi_faire}"
+    if (pb := conteneur.manque(IMAGE)) and not local.present("dynamodb"):
+        return False, f"{pb} ; l'émulateur officiel DynamoDB n'est pas sur cette machine"
     return True, ""
 
 

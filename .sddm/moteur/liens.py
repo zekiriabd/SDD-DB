@@ -7,10 +7,8 @@ from __future__ import annotations
 NOMBRE = {(0, "1"): "zéro ou un", (1, "1"): "exactement un", (0, "n"): "zéro, un ou plusieurs", (1, "n"): "un ou plusieurs"}
 
 
-def _etabli(c: dict, closes: set[str] | None = None) -> bool:
-    """`closes` : questions qui ont une réponse. Une question ouverte ne prouve pas un nombre."""
-    preuves = [s for s in c["sources"] if closes is None or s["type"] != "question" or s["ref"] in closes]
-    return c["min"] is not None and c["max"] is not None and bool(preuves)
+def _etabli(c: dict) -> bool:
+    return c["min"] is not None and c["max"] is not None and bool(c["sources"])
 
 
 def sourcables(dico: dict) -> list[dict]:
@@ -43,12 +41,6 @@ def inventaire(dico: dict, questions: list[dict]) -> list[str]:
             pb += [f"{l['id']}, côté {c['concept']} : minimum, maximum ou preuve manquant ; pose une question de sujet "
                    f"« cardinalite » qui `concerne` {l['id']}" for c in l["cotes"] if not _etabli(c)]
     return pb
-
-
-def a_etablir(dico: dict, closes: set[str]) -> list[str]:
-    """Pour clore les questions métier : plus aucun nombre vide ni sans preuve."""
-    return [f"lien à établir, {l['id']} : {p}" for l in dico.get("liens", [])
-            for c, p in zip(l["cotes"], phrases(dico, l)) if not _etabli(c, closes)]
 
 
 def places(mcd: dict, dico: dict) -> list[str]:

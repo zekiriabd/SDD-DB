@@ -1,4 +1,4 @@
-"""Le script écrit par l'agent dit-il exactement le schéma validé ? Lecture du texte, sans serveur ni bibliothèque. Sans IA.
+"""Le script dit-il exactement le schéma validé ? Lecture du texte, sans serveur ni bibliothèque. Sans IA.
 
 Pour une base SQL, chaque CREATE TABLE, ALTER TABLE, CREATE INDEX, VIEW et TRIGGER est lu, dans n'importe quel dialecte : tables, colonnes, obligation, famille du type,
 clés, unicités, suppression en cascade. Les contrôles s'évaluent sur des valeurs d'essai (`conditions`) ; les règles se retrouvent par leur numéro. Pour une base NoSQL,
@@ -7,15 +7,12 @@ Ce qu'une base ne sait pas tenir s'écrit dans le script : `NON GARANTI : <nom> 
 """
 from __future__ import annotations
 
-import json
 import re
-from datetime import date
-from pathlib import Path
 
-from moteur import bases, conditions, neutre, versions
-from moteur.commun import DOCUMENTS, ErreurProjet, charger, empreinte, famille, sha_fichier
+from moteur import conditions, neutre
+from moteur.commun import ErreurProjet
 
-ANNONCE = "Conforme au schéma validé. Non exécuté."
+EVENEMENTS = {"transitions": {"insert", "update"}, "verrous": {"update", "delete"}, "maximums": {"insert", "update"}}        # ce que chaque trigger doit surveiller
 TEXTES = r"n?(var)?char2?|character|(tiny|medium|long)?text|ntext|string|n?clob"
 # Le premier mot du type écrit, tel que les fiches des bases le donnent.
 FAMILLES = {
@@ -27,7 +24,9 @@ FAMILLES = {
     "flottant": r"float\w*|double|real|number|binary_double|binary_float", "json": r"jsonb?|variant|object|super|" + TEXTES}
 ANTISLASH = ("mysql", "mariadb", "bigquery", "databricks", "snowflake")        # \' y est une apostrophe
 SANS_CASSE = ("mysql", "mariadb", "sqlserver")      # leur comparaison habituelle confond a et A
+SANS_INDEX_PARTIEL = ("mariadb",)       # ni filtre, ni expression dans un index : des triggers au nom de l'unicité
 CASSE = "SENSIBLE À LA CASSE"
+REFUSE = re.compile(r"\b(throw|raiserror|raise|signal|raise_application_error|rollback)\b", re.I)       # comment un trigger refuse
 NON_GARANTI = re.compile(r"NON GARANTI\s*:\s*(\S[^\n]*)")
 IMBRIQUE = re.compile(r"IMBRIQU[ÉE]\s*:\s*(\S[^\n]*)")
 NOM = r'(?:"[^"]+"|`[^`]+`|\[[^\]]+\]|[\w$#]+)'
@@ -96,11 +95,26 @@ def _suppression(x: str) -> str:
     return "interdire" if not m else "cascade" if m[1].upper() == "CASCADE" else "annuler"
 
 
+class _Nomme:
+    """Une contrainte dont le nom suit le mot UNIQUE KEY au lieu de le précéder."""
+
+    def __init__(self, m: re.Match, nom: str) -> None:
+        self.m, self.nom = m, nom
+
+    def __getitem__(self, i: int) -> str:
+        return self.nom if i == 1 else self.m[i]
+
+    def end(self) -> int:
+        return self.m.end()
+
+
 def _contrainte(t: dict, x: str) -> bool:
     """Une contrainte de table, dans un CREATE ou un ALTER. Faux si c'est une colonne."""
     m = re.match(rf"\s*(?:CONSTRAINT\s+({NOM})\s+)?(PRIMARY\s+KEY|FOREIGN\s+KEY|UNIQUE|CHECK)\b", x, re.I)
     if not m:
         return False
+    if nu := re.match(rf"\s*(?:KEY|INDEX)?\s*({NOM})\s*\(", x[m.end():], re.I) if m[2].upper() == "UNIQUE" and not m[1] else None:      # UNIQUE KEY nom (…)
+        m = _Nomme(m, nu[1])
     genre, p = m[2].upper().split()[0], x.find("(", m.end())
     if p < 0:
         return False
@@ -108,7 +122,7 @@ def _contrainte(t: dict, x: str) -> bool:
     if genre == "PRIMARY":
         t["pk"] = _cols(dedans)
     elif genre == "UNIQUE":
-        t["uniques"].append((nom, _cols(dedans)))
+        t["uniques"].append((nom, _cols(dedans), dedans if "(" in dedans else ""))
     elif genre == "CHECK":
         t["checks"].append((nom, dedans))
     elif r := re.search(rf"REFERENCES\s+({CHEMIN})\s*(\()?", suite, re.I):
@@ -131,7 +145,7 @@ def _colonne(t: dict, x: str) -> None:
     if re.search(r"\bPRIMARY\s+KEY\b", sans, re.I):
         t["pk"] = [nom]
     if u := re.search(rf"(?:CONSTRAINT\s+({NOM})\s+)?\bUNIQUE\b", sans, re.I):
-        t["uniques"].append((_propre(u[1]) if u[1] else None, [nom]))
+        t["uniques"].append((_propre(u[1]) if u[1] else None, [nom], ""))
     if r := re.search(rf"\bREFERENCES\s+({CHEMIN})\s*(\(([^)]*)\))?", sans, re.I):
         t["fks"].append(([nom], _propre(r[1]), _cols(r[3]) if r[3] else [], _suppression(sans), None))
     for k in re.finditer(rf"(?:CONSTRAINT\s+({NOM})\s+)?\bCHECK\s*\(", reste, re.I):
@@ -147,14 +161,15 @@ def _retouches(t: dict, actions: str) -> list[str]:
             if _contrainte(t, y):
                 continue
             colonne = ajout != x and not re.match(r"(DEFAULT|INDEX|KEY|GENERATED|FULLTEXT|CONSTRAINT|PARTITION)\b", y, re.I)
-            if colonne or re.match(r"(DROP|RENAME)\b", y, re.I):
+            defait = re.match(r"(ALTER\s+COLUMN|MODIFY|CHANGE)\b(?!.*\b(IDENTITY|AUTO_INCREMENT|GENERATED|SET\s+DEFAULT|RESTART)\b)|NOCHECK\s+CONSTRAINT\b|DISABLE\b", y, re.I | re.S)
+            if colonne or defait or re.match(r"(DROP|RENAME)\b", y, re.I):
                 out.append(" ".join(x.split())[:60])
     return out
 
 
 def lire_sql(sql: str, base: str | None = None) -> dict:
     s = _nettoyer(sql, base)
-    out: dict = {"tables": {}, "index": [], "vues": set(), "objets": set(), "triggers": set(), "retouches": []}
+    out: dict = {"tables": {}, "index": [], "vues": {}, "objets": set(), "triggers": {}, "retouches": []}
     corps = []
     for m in re.finditer(rf"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:(?:GLOBAL|LOCAL|TEMP|TEMPORARY|TRANSIENT)\s+)*TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?({CHEMIN})\s*\(", s, re.I):
         t = {"colonnes": {}, "pk": [], "uniques": [], "fks": [], "checks": []}
@@ -163,8 +178,12 @@ def lire_sql(sql: str, base: str | None = None) -> dict:
             raise ErreurProjet(f"la table {nom} est créée deux fois")
         corps.append((m.start(), _fin(s, m.end() - 1)))
         for x in _decouper(s[m.end():corps[-1][1]]):
-            if not _contrainte(t, x) and not re.match(r"\s*(INDEX|KEY|PERIOD)\b", x, re.I):
+            if i := re.match(rf"\s*(?:INDEX|KEY)\s+({NOM})\s*(?:USING\s+\w+\s*)?\(", x, re.I):
+                fin = _fin(x, i.end() - 1)
+                out["index"].append({"nom": _propre(i[1]), "table": nom, "colonnes": _cols(x[i.end():fin]), "unique": False, "texte": x[i.end():fin], "suite": ""})
+            elif not _contrainte(t, x) and not re.match(r"\s*(INDEX|KEY|PERIOD)\b", x, re.I):
                 _colonne(t, x)
+        t["classement"] = " ".join(re.findall(r"COLLATE\s*=?\s*(\S+)", re.split(r";|\n\s*GO\b", s[corps[-1][1]:], maxsplit=1, flags=re.I)[0], re.I))
         out["tables"][nom] = t
     out["reste"] = "".join(s[a:b] for a, b in zip([0, *(x[1] for x in corps)], [*(x[0] for x in corps), len(s)])).lower()     # le code, hors des tables
     fin_ordre = r"(?=;|\n\s*(?:GO|/)\s*(?:\n|\Z)|\bALTER\s+TABLE\b|\bCREATE\b|\Z)"
@@ -176,7 +195,21 @@ def lire_sql(sql: str, base: str | None = None) -> dict:
         out["index"].append({"nom": _propre(m[2]), "table": _propre(m[3]), "colonnes": _cols(s[m.end():fin]), "unique": bool(m[1]), "texte": s[m.end():fin],
                              "suite": re.split(r";|\n\s*GO\b", s[fin + 1:], maxsplit=1, flags=re.I)[0]})
     for m in re.finditer(rf"\bCREATE\s+(?:OR\s+(?:REPLACE|ALTER)\s+)?(?:\w+\s+)*?(VIEW|TRIGGER|FUNCTION|PROCEDURE)\s+(?:IF\s+NOT\s+EXISTS\s+)?({CHEMIN})", s, re.I):
-        out[{"VIEW": "vues", "TRIGGER": "triggers"}.get(m[1].upper(), "objets")].add(_propre(m[2]))
+        genre, suite = m[1].upper(), s[m.end():]
+        if genre == "VIEW":         # son texte, jusqu'au prochain objet
+            out["vues"][_propre(m[2])] = re.split(r"\bCREATE\s", suite, maxsplit=1, flags=re.I)[0].lower()
+        elif genre == "TRIGGER":    # son en-tête : la table et les événements, avant le code
+            tete = re.split(r"\b(?:AS|BEGIN|EXECUTE|DECLARE|COMPOUND|WHEN|FOR\s+EACH)\b", re.sub(r"\bWITH\s+(?:ENCRYPTION|EXECUTE\s+AS\s+\S+)", " ", suite[:400], flags=re.I), maxsplit=1, flags=re.I)[0]
+            sur = re.search(rf"\bON\s+({CHEMIN})", tete, re.I)
+            out["triggers"][_propre(m[2])] = (_propre(sur[1]) if sur else None, {x.lower() for x in re.findall(r"\b(INSERT|UPDATE|DELETE)\b", tete, re.I)},
+                                              re.split(r"\bCREATE\s", suite, maxsplit=1, flags=re.I)[0])
+        else:
+            out["objets"].add(_propre(m[2]))
+    out["defaits"] = []         # ce que le script supprime ou coupe après l'avoir créé
+    for m in re.finditer(rf"\bDROP\s+(?:TABLE|INDEX|VIEW|TRIGGER)\s+(?:IF\s+EXISTS\s+)?({CHEMIN})|\bDISABLE\s+TRIGGER\b|\bALTER\s+TRIGGER\s+{CHEMIN}\s+DISABLE\b", s, re.I):
+        if not m[1] or re.search(rf"\bCREATE\b[^;(]*?(?<![\w$]){re.escape(_propre(m[1]))}(?![\w$])", s[:m.start()], re.I):
+            out["defaits"].append(" ".join(m[0].split()))
+    out["ecritures"] = [" ".join(m[0].split())[:60] for m in re.finditer(r"^(INSERT|UPDATE|DELETE|TRUNCATE|MERGE)\b[^;\n]*", s, re.I | re.M)]      # en début de ligne : hors d'un trigger
     return out
 
 
@@ -185,6 +218,10 @@ def _type_convient(voulu: dict, ecrit: str, base: str | None = None) -> str | No
     genre, mot = voulu["base"], (re.match(r"[a-z_0-9]+", ecrit) or [""])[0]
     if not re.fullmatch(FAMILLES[genre], mot) and not (genre == "date_heure" and base == "oracle" and mot == "date"):
         return f"type {ecrit or 'absent'}, {genre} attendu"
+    if genre == "texte" and base == "sqlserver" and mot in ("varchar", "char", "text"):
+        return f"type {ecrit}, qui perd les caractères hors de la page de codes du serveur : NVARCHAR attendu"
+    if genre in ("date_heure", "date_heure_fuseau") and base == "sqlserver" and mot == "timestamp":
+        return "type timestamp, qui est un numéro de version sur SQL Server et non une date : DATETIME2 attendu"
     if genre == "grand_entier" and mot in ("int", "integer") and base not in (None, "sqlite") and not base.startswith("autre"):
         return f"type {ecrit}, trop petit pour un grand_entier"
     if genre == "date_heure_fuseau" and base == "postgresql" and mot == "timestamp" and "with time zone" not in ecrit:
@@ -207,7 +244,8 @@ def _colonne_differente(c: dict, x: dict, e: dict, base: str | None) -> list[str
         dit = None
     if dit:
         pb.append(dit)
-    if c["type"].get("classement") == "sensible" and base in SANS_CASSE and not re.search(r"\bCOLLATE\s+\S*(bin|_cs)", x["sql"], re.I):
+    if c["type"].get("classement") == "sensible" and base in SANS_CASSE and not re.search(r"\bCOLLATE\s+\S*(bin|_cs)", x["sql"], re.I) and not (
+            "collate" not in x["sql"].lower() and re.search(r"bin|_cs", e.get("classement", ""), re.I)):
         pb.append(f"{CASSE} dans le schéma, sans COLLATE dans le script")
     m = re.search(r"(?<!BY )\bDEFAULT\s*\(*\s*(?:[NB]?'((?:[^']|'')*)'|(-?\d+(?:\.\d+)?|TRUE|FALSE)\b)", re.sub(r"\s+", " ", x["sql"]), re.I)
     if m and c["defaut"] and "valeur" in c["defaut"]:
@@ -220,6 +258,14 @@ def _colonne_differente(c: dict, x: dict, e: dict, base: str | None) -> list[str
             juste = conditions.MINUIT.sub("", ecrit) == conditions.MINUIT.sub("", v)
         if not juste:
             pb.append(f"valeur par défaut {ecrit}, {v} attendue")
+    elif c["defaut"] and re.search(r"\bDEFAULT\s*\(*\s*NULL\b", x["sql"], re.I):
+        pb.append("valeur par défaut vide, le schéma en donne une")
+    elif m and c["defaut"]:
+        pb.append(f"valeur par défaut fixe ({m[1] if m[1] is not None else m[2]}), « {c['defaut'].get('fonction')} » attendu")
+    elif not c["defaut"] and not c["auto"] and re.search(r"(?<!BY )\bDEFAULT\b(?!\s*\(*\s*NULL\b)(?!\s+ON\s+NULL\b)", re.sub(r"\s+", " ", x["sql"]), re.I):
+        pb.append("valeur par défaut en trop, le schéma n'en donne pas")
+    if not c["auto"] and re.search(r"\b(identity|auto_?increment|(big)?serial)\b", re.sub(r"'(?:[^']|'')*'", "", x["sql"]), re.I):
+        pb.append("numérotée automatiquement dans le script, pas dans le schéma")
     return pb
 
 
@@ -249,11 +295,13 @@ def _colonnes_de(e: dict) -> list[str]:
             *([e["si"]["colonne"]] if "si" in e else [])]
 
 
-def _controle_different(e: dict, corps: str, cols: dict) -> str | None:
+def _controle_different(e: dict, corps: str, cols: dict, base: str | None = None, doutes: list[str] | None = None, nom: str = "") -> str | None:
     try:
-        return conditions.ecart(e, corps, cols)
+        return conditions.ecart(e, corps, cols, base)
     except conditions.Illisible:        # une fonction propre à la base : on cherche au moins ses colonnes et ses valeurs
         absents = [x for x in _colonnes_de(e) if x.lower() not in corps.lower()] + [x for x in _valeurs(e) if x.lower().replace("'", "''") not in corps.lower()]
+        if not absents and doutes is not None:
+            doutes.append(nom)
         return f"il ne parle pas de {', '.join(absents)}" if absents else None
 
 
@@ -269,7 +317,7 @@ def _imite(corps: str, cols: dict) -> bool:
     return m is not None and m[1] in cols and cols[m[1]]["type"]["base"] == "date"
 
 
-def _unicite(u: dict, n: str, lues: list[dict], cols: dict) -> str | None:
+def _unicite(u: dict, n: str, lues: list[dict], cols: dict, base: str | None = None) -> str | None:
     """Ce qui manque ou diffère d'une unicité du schéma, parmi celles que le script déclare sur la table."""
     voulues, ici = sorted(x.lower() for x in u["colonnes"]), f"{n} : unicité {u['nom']} ({', '.join(u['colonnes'])})"
     siennes = [x for x in lues if x["nom"] == u["nom"].lower()] or [x for x in lues if sorted(x["colonnes"]) == voulues]
@@ -277,25 +325,32 @@ def _unicite(u: dict, n: str, lues: list[dict], cols: dict) -> str | None:
         return f"{n} : unicité oubliée, {u['nom']} ({', '.join(u['colonnes'])})"
     x = siennes[0]
     if re.search(r"\(|\bCASE\b", x["texte"], re.I) and all(re.search(rf"(?<!\w){re.escape(c)}(?!\w)", x["texte"], re.I) for c in voulues):
-        return None         # sur une expression : c'est ainsi que certaines bases font un index partiel
+        manque = [v for v in (u.get("condition") or {}).get("valeurs", []) if str(v).lower().replace("'", "''") not in x["texte"].lower()]
+        return f"{ici} ne parle pas de {', '.join(map(str, manque))}" if manque else None         # sur une expression : c'est ainsi que certaines bases font un index partiel
     if sorted(x["colonnes"]) != voulues:
         return f"{ici} porte sur ({', '.join(x['colonnes'])}) dans le script"
     w = re.search(r"\bWHERE\b(.*)", x["suite"], re.I | re.S)
     if w is None:
-        return f"{ici} ne vaut que pour certaines lignes dans le schéma, et pour toutes dans le script" if u.get("condition") else None
+        if u.get("condition"):
+            return f"{ici} ne vaut que pour certaines lignes dans le schéma, et pour toutes dans le script"
+        if u["ignore_nuls"] and (base == "sqlserver" or base == "oracle" and len(voulues) > 1):
+            return f"{ici} permet plusieurs vides dans le schéma ; dans cette base, sans filtre, un vide en interdit un autre : écris l'index unique de la fiche"
+        return None
     try:
         return None if conditions.meme_filtre(u.get("condition"), w[1], voulues, cols) else f"{ici} ne couvre pas les mêmes lignes que dans le schéma"
     except conditions.Illisible:
         return None
 
 
-def comparer_sql(mpd: dict, sql: str, base: str | None = None) -> list[str]:
+def comparer_sql(mpd: dict, sql: str, base: str | None = None, doutes: list[str] | None = None) -> list[str]:
+    """Les écarts. `doutes` reçoit les contrôles que ce lecteur ne sait pas évaluer : seuls leurs colonnes et leurs valeurs ont été cherchées."""
     lu, dits, pb = lire_sql(sql, base), avoues(sql), []
     voulues = {t["nom"].lower(): t for t in mpd["tables"]}
     pb += [f"table oubliée : {t['nom']}" for n, t in voulues.items() if n not in lu["tables"]]
     pb += [f"table ajoutée ou renommée : {n}" for n in lu["tables"] if n not in voulues]
     pb += [f"une table se crée en une fois, sans retouche de ses colonnes ensuite : {x}" for x in lu["retouches"]]
     texte = _nettoyer(sql, base).lower()
+    tenues: set[str] = set()        # unicités tenues par des triggers, faute d'index partiel
 
     def nomme(nom: str) -> bool:
         return re.search(rf"(?<![\w$]){re.escape(nom.lower())}(?![\w$])", texte) is not None or nom.lower() in dits
@@ -328,8 +383,18 @@ def comparer_sql(mpd: dict, sql: str, base: str | None = None) -> list[str]:
                for k, f in fks.items() if (k not in lues or lues[k] and lues[k] != [x.lower() for x in f["colonnes_cibles"]]) and f["nom"].lower() not in dits]
         pb += [f"{t['nom']} : clé étrangère en trop, ({', '.join(a)}) vers {b}, suppression {s}" for a, b, s in lues if (a, b, s) not in fks and (a, b) not in sans_cascade]
         pb += [f"{t['nom']} : la clé étrangère {f['nom']} s'appelle {nommees[k]} dans le script" for k, f in fks.items() if nommees.get(k, f["nom"].lower()) != f["nom"].lower()]
-        uniques = [{"nom": a, "colonnes": b, "texte": "", "suite": ""} for a, b in e["uniques"]] + [i for i in lu["index"] if i["unique"] and i["table"] == n]
-        pb += [dit for u in t["uniques"] if u["nom"].lower() not in dits and (dit := _unicite(u, t["nom"], uniques, cols))]
+        uniques = [{"nom": a, "colonnes": b, "texte": x, "suite": ""} for a, b, x in e["uniques"]] + [i for i in lu["index"] if i["unique"] and i["table"] == n]
+        par_trigger = {u["nom"].lower(): u for u in t["uniques"] if base in SANS_INDEX_PARTIEL and u.get("condition") and u["nom"].lower() not in {x["nom"] for x in uniques}}
+        for y, u in par_trigger.items():
+            siens = [v for x, v in lu["triggers"].items() if (x == y or x.startswith(f"{y}_")) and v[0] == n]
+            if siens and (manque := sorted({"insert", "update"} - {x for _, evts, _ in siens for x in evts})):
+                pb.append(f"{t['nom']} : unicité {u['nom']}, aucun trigger de ce nom ne se déclenche pour {', '.join(manque)}")
+            for v in siens:
+                if vides := [str(x) for x in (*u["colonnes"], *u["condition"]["valeurs"]) if str(x).lower().replace("'", "''") not in v[2].lower()]:
+                    pb.append(f"{t['nom']} : unicité {u['nom']}, un de ses triggers ne parle pas de {', '.join(vides)}")
+            if siens:
+                tenues.add(y)
+        pb += [dit for u in t["uniques"] if u["nom"].lower() not in dits | tenues and (dit := _unicite(u, t["nom"], uniques, cols, base))]
         permis = [sorted(x.lower() for x in u["colonnes"]) for u in t["uniques"]] + [sorted(pk)]
         noms = {u["nom"].lower() for u in t["uniques"]}
         pb += [f"{t['nom']} : unicité en trop, ({', '.join(u['colonnes'])})" for u in uniques if sorted(u["colonnes"]) not in permis and u["nom"] not in noms]
@@ -338,23 +403,52 @@ def comparer_sql(mpd: dict, sql: str, base: str | None = None) -> list[str]:
             if corps is None:
                 if not nomme(k["nom"]):
                     pb.append(f"{t['nom']} : contrôle oublié, {k['nom']}")
-            elif dit := _controle_different(k["expression"], corps, cols):
+            elif dit := _controle_different(k["expression"], corps, cols, base, doutes, k["nom"]):
                 pb.append(f"{t['nom']} : contrôle {k['nom']} différent, {dit} ; attendu : {neutre._regle(k['expression'])}")
         noms = {k["nom"].lower() for k in t["checks"]}
-        pb += [f"{t['nom']} : contrôle en trop, {a or c[:60]}" for a, c in e["checks"] if a not in noms and not _imite(c, cols)]
+        pb += [f"{t['nom']} : contrôle en trop, {a or c[:60]}" for a, c in e["checks"] if a not in noms and not _imite(c, cols) and not _de_regle(a, mpd)]
         for i in t["index"]:
-            if not any(x["table"] == n and x["colonnes"] == [y.lower() for y in i["colonnes"]] for x in lu["index"]) and i["nom"].lower() not in dits:
+            siens = [x["nom"] for x in lu["index"] if x["table"] == n and x["colonnes"] == [y.lower() for y in i["colonnes"]] and not x["unique"]]
+            if i["nom"].lower() in dits or not siens and any(x["colonnes"] == [y.lower() for y in i["colonnes"]] and "(" not in x["texte"] for x in uniques):
+                continue        # une unicité sur les mêmes colonnes sert déjà d'index
+            if not siens:
                 pb.append(f"{t['nom']} : index oublié, {i['nom']} ({', '.join(i['colonnes'])})")
+            elif i["nom"].lower() not in siens:
+                pb.append(f"{t['nom']} : l'index {i['nom']} s'appelle {siens[0]} dans le script")
         for genre, cle in (("cycle de vie", "transitions"), ("verrou", "verrous"), ("maximum", "maximums")):
             for x in t.get(cle, []):
                 if (nom := x["nom"].lower()) in dits:
                     continue
-                if not any(y == nom or y.startswith(f"{nom}_") for y in lu["triggers"]):        # un par événement : nom, nom_u, nom_d
+                siens = [v for y, v in lu["triggers"].items() if y == nom or y.startswith(f"{nom}_")]        # un par événement : nom, nom_u, nom_d
+                faits = {e for sur, evts, _ in siens if sur == n for e in evts}
+                if not siens:
                     pb.append(f"{t['nom']} : {genre} oublié, aucun trigger ne s'appelle {x['nom']}")
+                elif manque := sorted(EVENEMENTS[cle] - faits):
+                    pb.append(f"{t['nom']} : {genre} {x['nom']}, aucun trigger de ce nom ne se déclenche sur {t['nom']} pour {', '.join(manque)}")
                 elif vides := [v for v in _mots_du_controle(x) if v.lower().replace("'", "''") not in lu["reste"]]:
                     pb.append(f"{t['nom']} : {genre} {x['nom']} vide ou incomplet, son code ne parle pas de {', '.join(vides)}")
+    voulus = [x["nom"].lower() for t in mpd["tables"] for cle in ("transitions", "verrous", "maximums") for x in t.get(cle, [])] + [*tenues]
+    pb += [f"trigger en trop, {y} : le schéma ne le demande pas ; celui d'une règle porte son numéro, …_rg006" for y in lu["triggers"]
+           if not _de_regle(y, mpd) and not any(y == v or y.startswith(f"{v}_") for v in voulus)]
+    pb += [f"trigger {y} : son code ne refuse rien" for y, (_, _, code) in lu["triggers"].items()
+           if not REFUSE.search(code) and not (re.search(r"\bEXECUTE\s+(FUNCTION|PROCEDURE)\b", code, re.I) and REFUSE.search(lu["reste"]))]
+    pb += [f"vue en trop, {y} : le schéma ne la demande pas" for y in lu["vues"] if y not in {v["nom"].lower() for v in mpd.get("vues", [])} and not _de_regle(y, mpd)]
+    pb += [f"le script crée une base vide, il n'écrit aucune donnée : {x}" for x in lu["ecritures"]]
+    if m := re.search(r"\bon\s+update\s+(cascade|set\s+(null|default))\b", texte):
+        pb.append(f"« {m[0]} » : le schéma ne demande aucune propagation des clés modifiées")
     pb += [f"vue oubliée : {v['nom']}" for v in mpd.get("vues", []) if v["nom"].lower() not in lu["vues"] and v["nom"].lower() not in dits]
+    pb += [f"vue {v['nom']} : colonne oubliée, {c['nom']}" for v in mpd.get("vues", []) if (corps := lu["vues"].get(v["nom"].lower())) is not None
+           for c in v["colonnes"] if not re.search(rf"(?<![\w$]){re.escape(c['nom'].lower())}(?![\w$])", corps) and c["nom"].lower() not in dits]
+    pb += [f"le script crée, il ne défait rien de ce qu'il vient de créer : {x}" for x in lu["defaits"]]
+    pb += [f"règle {r['id']} : son numéro n'est qu'en commentaire ; l'objet qui la tient porte son numéro dans son nom (…_rg{r['id'].split('-')[-1]}), ou écris NON GARANTI"
+           for r in mpd.get("regles", []) if re.search(rf"\b{r['id']}\b", sql) and r["id"].lower() not in dits
+           and not re.search(rf"rg[-_]?0*{int(r['id'].split('-')[-1])}(?!\d)", re.sub(r"'(?:[^']|'')*'", " ", texte))]
     return pb + _regles(mpd, sql)
+
+
+def _de_regle(nom: str | None, mpd: dict) -> bool:
+    """`tr_velo_rg006` : cet objet tient une règle écrite en clair."""
+    return any(re.search(rf"rg[-_]?0*{int(r['id'].split('-')[-1])}(?!\d)", nom or "", re.I) for r in mpd.get("regles", []))
 
 
 def _regles(mpd: dict, brut: str) -> list[str]:
@@ -385,7 +479,15 @@ def comparer_noms(mpd: dict, texte: str, base: str | None = None) -> list[str]:
     dits, code = avoues(texte) | avoues(texte, IMBRIQUE), _code(texte)
     pb = [f"nom absent du script : {x} ; si l'élément est rangé dans son parent, écris `IMBRIQUÉ : {x}` en commentaire"
           for x in dict.fromkeys(noms_attendus(mpd)) if not _present(x, code) and x.lower() not in dits]
-    return pb + (_garanties(mpd, texte, code, base) if mpd["type"] == "relationnel" else []) + _regles(mpd, texte)
+    return pb + (_garanties(mpd, texte, code, base) if mpd["type"] == "relationnel" else _promesses(mpd, texte, code)) + _regles(mpd, texte)
+
+
+def _promesses(mpd: dict, texte: str, code: str) -> list[str]:
+    """Un plan de documents écrit par l'agent : chaque unicité, contrôle et index y est nommé, ou déclaré perdu."""
+    dits = avoues(texte)
+    pb = [f"{c['nom']} : index oublié, {x['nom']}" for c in mpd["collections"] for x in c.get("index", []) if not _present(x["nom"], code) and x["nom"].lower() not in dits]
+    return pb + [f"{c['nom']} : {genre} oublié, {x['nom']} ; tiens-le et cite son nom en commentaire, ou écris NON GARANTI"
+                 for c in mpd["collections"] for genre, cle in (("unicité", "uniques"), ("contrôle", "regles")) for x in c[cle] if not _present(x["nom"], texte)]
 
 
 def _garanties(mpd: dict, texte: str, code: str, base: str | None) -> list[str]:
@@ -417,86 +519,3 @@ def _tenu(e: dict, code: str) -> bool:
         return any(all(v is None or re.search(rf"{mot}[\"']?\s*:\s*[^,\d-]*{re.escape(str(v))}(?![\d.]*[1-9])", x, re.I) for v, mot in ((e["min"], "minimum"), (e["max"], "maximum")))
                    for x in champs)
     return False
-
-
-# --- scripts du projet -----------------------------------------------------------------------------------
-def scripts(projet: Path, base: str) -> list[Path]:
-    nom = bases.fichier(base)
-    return sorted(f for f in (projet / "scripts").glob(f"{nom}.*") if f.is_file() and not f.name.startswith(f"{nom}.evolution."))
-
-
-def _registre(projet: Path) -> dict:
-    f = projet / "sortie" / "scripts.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
-
-
-def _etat(projet: Path, base: str) -> dict:
-    return {"schema": empreinte(neutre.schema(projet)), "fichiers": {f.name: sha_fichier(f) for f in scripts(projet, base)}}
-
-
-def reste(projet: Path) -> list[str]:
-    """Bases dont le script manque, a changé, ou traduit un schéma d'avant."""
-    fiches = _registre(projet)
-    return [b for b in charger(projet, "cadrage")["bases"] if {k: (fiches.get(b) or {}).get(k) for k in ("schema", "fichiers")} != _etat(projet, b)
-            or not all((projet / "sortie" / f).is_file() for f in fiches[b]["fichiers"])]
-
-
-def ecarts(projet: Path, base: str) -> tuple[list[str], str]:
-    mpd, textes = neutre.schema(projet), [f.read_text(encoding="utf-8-sig") for f in scripts(projet, base)]
-    if not textes:
-        raise ErreurProjet(f"écris d'abord projets/{projet.name}/scripts/{bases.fichier(base)}.sql, ou avec l'extension de cette base")
-    tout = "\n".join(textes)
-    if bases.est_sql(base) and mpd["type"] == "relationnel":
-        return comparer_sql(mpd, tout, base), "structure lue dans le texte"
-    return comparer_noms(mpd, tout, base), "noms cherchés dans le texte, un contrôle plus faible"
-
-
-def _non_garanti(mpd: dict, base: str, texte: str) -> list[str]:
-    """Tout ce que la base ne tient pas : ce que le script déclare, et ce que l'outil sait d'elle."""
-    non = list(dict.fromkeys(re.sub(r"\s*(\*/|-->)\s*$", "", m[1]).strip() for m in NON_GARANTI.finditer(texte)))
-    if x := bases.NON_APPLIQUE.get(base):
-        non.insert(0, f"{', '.join(x)} : {bases.nom(base)} les déclare sans les appliquer ; à contrôler au chargement")
-    if not bases.est_sql(base) and mpd["type"] == "relationnel":
-        liens = dict.fromkeys(f"{t['nom']}.{c}" for t in mpd["tables"] for f in t["cles_etrangeres"] for c in f["colonnes"])
-        if liens:
-            non.insert(0, f"références entre documents ({', '.join(liens)}) : la base ne vérifie pas que l'élément visé existe, sauf s'il est rangé dans le même document")
-    return non
-
-
-def livrer(projet: Path, base: str) -> dict:
-    """Compare, puis copie le script dans sortie/. Un écart se corrige par l'agent : ce que l'utilisateur a validé n'a pas changé."""
-    if base not in charger(projet, "cadrage").get("bases", []):
-        raise ErreurProjet(f"{base} n'est pas une base choisie pour ce projet : {', '.join(charger(projet, 'cadrage').get('bases', []))}")
-    pb, comment = ecarts(projet, base)
-    if pb:
-        return {"conforme": False, "ecarts": pb[:40], **({"autres": len(pb) - 40} if len(pb) > 40 else {}), "a_faire": "corrige le script, jamais le schéma, puis relance"}
-    (projet / "sortie").mkdir(exist_ok=True)
-    fiches, bruts = _registre(projet), []
-    for f in scripts(projet, base):
-        bruts.append(f.read_text(encoding="utf-8-sig"))
-        (projet / "sortie" / f.name).write_bytes(f.read_bytes())
-    non = _non_garanti(neutre.schema(projet), base, "\n".join(bruts))
-    fiches[base] = {**_etat(projet, base), "controle": comment, "non_garanti": non, "date": date.today().isoformat()}
-    versions.deposer(projet / "sortie" / "scripts.json", {b: x for b, x in fiches.items() if b in charger(projet, "cadrage")["bases"]})
-    return {"conforme": True, "annonce": ANNONCE, "controle": comment, "fichiers": [f"projets/{projet.name}/sortie/{f}" for f in fiches[base]["fichiers"]], "non_garanti": non}
-
-
-def rapport(projet: Path) -> Path:
-    """Une page : les scripts, ce que chaque base ne tient pas, ce qui reste à l'application."""
-    mpd, fiches = neutre.schema(projet), _registre(projet)
-    L = [f"# Rapport : {projet.name}", "", f"**{ANNONCE}** Essayez chaque script sur une base vide avant la mise en service.",
-         "Le contrôle lit le texte. En SQL, tables, colonnes, clés et contraintes sont comparées ; pour un trigger, il vérifie sa présence et les valeurs qu'il cite, pas sa logique. "
-         "Pour une base NoSQL, il cherche surtout les noms.",
-         "", "| Base | Script | Contrôle |", "|---|---|---|"]
-    L += [f"| {bases.nom(b)} | {', '.join(f'[{f}]({f})' for f in x['fichiers'])} | {x['controle']} |" for b, x in fiches.items()]
-    for b, x in fiches.items():
-        if x["non_garanti"]:
-            L += ["", f"## Ce que {bases.nom(b)} ne garantit pas", "", *(f"- {y}" for y in x["non_garanti"])]
-    for titre, cle in (("Laissé à l'application", "hors_base"), ("À savoir", "avertissements")):
-        if mpd.get(cle):
-            L += ["", f"## {titre}", "", *(f"- {' '.join(y.split())}" for y in mpd[cle])]
-    L += ["", "Détails : [dossier de conception](dossier.md)" + (", [matrice des dépendances](dependances.md)" if (projet / "sortie" / "dependances.md").is_file() else "")
-          + (", [schéma physique](mpd.svg)" if famille(projet) not in DOCUMENTS else "") + "."]
-    f = projet / "sortie" / "rapport.md"
-    f.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
-    return f

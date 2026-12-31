@@ -27,11 +27,13 @@ import math
 import re
 import secrets
 import subprocess
+import tempfile
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from typing import Any
 
 from moteur import valeurs
-from moteur.dialectes import conteneur
+from moteur.dialectes import conteneur, local
 from moteur.dialectes.base import BaseIndisponible, expression_reguliere
 from moteur.dialectes_documents.base import Essai
 from moteur.documents import parcourir
@@ -443,13 +445,11 @@ def non_traduits(mpd: dict) -> list[str]:
 def disponible() -> tuple[bool, str]:
     """Ne télécharge rien : dit ce qui manque, et la commande que l'utilisateur peut lancer."""
     manque = []
-    try:
-        if conteneur._docker("info", "--format", "{{.ServerVersion}}").returncode != 0:
-            manque.append("Docker n'est pas démarré")
-        elif conteneur._docker("image", "inspect", IMAGE).returncode != 0:
-            manque.append(f"image Docker absente : docker pull {IMAGE}")
-    except BaseIndisponible as exc:
-        manque.append(str(exc))
+    if pb := conteneur.manque(IMAGE):
+        if not local.present("mongodb"):
+            manque.append(f"{pb} ; et MongoDB n'est pas installé sur cette machine")
+        elif not local.trouver("mongosh", "mongosh"):
+            manque.append("mongosh n'est pas installé : c'est lui qui joue le script")
     try:
         import pymongo  # noqa: F401
     except ImportError:
@@ -552,6 +552,11 @@ def essayer(fichiers: dict[str, str], mpd: dict, exemples: dict) -> Essai:
 
     def mongosh(base: str) -> subprocess.CompletedProcess:
         """Le script livré, dans le client officiel : c'est lui que l'utilisateur lancera."""
+        if c.nom == conteneur.LOCAL:
+            with tempfile.TemporaryDirectory(prefix="sddm-") as d:
+                (Path(d) / "script.js").write_bytes(script.encode())
+                return subprocess.run([local.trouver("mongosh", "mongosh"), f"mongodb://127.0.0.1:{c.port}/{base}", "--quiet", "-u", "root", "-p", c.mot_de_passe,
+                                       "--authenticationDatabase", "admin", "--file", str(Path(d) / "script.js")], capture_output=True, timeout=120)
         return subprocess.run(["docker", "exec", "-i", c.nom, "sh", "-c", 'cat > "/tmp/$0.js" && mongosh "mongodb://127.0.0.1:27017/$0" --quiet -u root '
                                '-p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --file "/tmp/$0.js"', base],
                               input=script.encode(), capture_output=True, timeout=120)

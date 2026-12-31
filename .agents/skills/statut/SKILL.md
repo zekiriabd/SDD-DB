@@ -1,6 +1,6 @@
 ---
 name: "statut"
-description: "Montre où en est un projet, sans rien modifier. À utiliser quand l'utilisateur tape /statut ou $statut."
+description: "Montre où en est un projet, sans changer le modèle. À utiliser quand l'utilisateur tape /statut ou $statut."
 ---
 <!-- GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer -->
 # /statut

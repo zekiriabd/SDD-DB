@@ -683,6 +683,82 @@
           }
         }
       }
+    },
+    "conseils": {
+      "description": "Écrit par le moteur : la part de `documents.liens` et de `index` qu'il a conseillée. Elle se recalcule à chaque changement.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "liens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "association",
+              "forme"
+            ],
+            "properties": {
+              "association": {
+                "type": "string",
+                "pattern": "^REL-[0-9]{3,}$"
+              },
+              "forme": {
+                "enum": [
+                  "imbriquer",
+                  "referencer",
+                  "collection"
+                ]
+              },
+              "dans": {
+                "description": "Entité qui contient, ou le rôle de sa patte quand l'association relie une entité à elle-même.",
+                "type": "string",
+                "minLength": 1
+              },
+              "max": {
+                "description": "Nombre maximum d'éléments, obligatoire dès que la forme produit une liste.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "nom": {
+                "description": "Nom du champ qui porte les éléments imbriqués. Absent : le nom de l'élément.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "index": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "table",
+              "attributs",
+              "justification"
+            ],
+            "properties": {
+              "table": {
+                "type": "string",
+                "pattern": "^(ENT|REL)-[0-9]{3,}$"
+              },
+              "attributs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(ATT-[0-9]{3,}|REL-[0-9]{3,}(/.+)?)$"
+                },
+                "minItems": 1
+              },
+              "justification": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

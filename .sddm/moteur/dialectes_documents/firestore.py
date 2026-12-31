@@ -26,6 +26,7 @@ from decimal import Decimal
 from typing import Any
 
 from moteur import cas_documents
+from moteur.dialectes import local
 from moteur.dialectes.base import CLASSES, jetons
 from moteur.dialectes_documents.base import GARANTIES_CLES, BaseIndisponible, Essai
 from moteur.documents import parcourir
@@ -631,12 +632,21 @@ NON_VERIFIES = ["index composites : non testés, l'émulateur ne les vérifie pa
                 "programmes serveur : ils contournent les règles, l'essai écrit comme une application web"]
 
 
+LANCE: list[str] = []      # adresse de l'émulateur que le moteur a lancé lui-même
+
+
 def _adresse() -> str:
-    return os.environ.get("FIRESTORE_EMULATOR_HOST", "")
+    return os.environ.get("FIRESTORE_EMULATOR_HOST", "") or "".join(LANCE)
 
 
 def disponible() -> tuple[bool, str]:
-    """Un émulateur déjà lancé sur ce poste, et rien d'autre : jamais le service en ligne. FB/emulator-suite/install_and_configure."""
+    """Un émulateur sur ce poste, déjà lancé ou lancé ici, et rien d'autre : jamais le service en ligne. FB/emulator-suite/install_and_configure."""
+    if not _adresse() and local.present("firestore"):
+        try:
+            port, _ = local.demarrer("firestore", lambda port, _: urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}/", timeout=3).close())
+        except BaseIndisponible as exc:
+            return False, str(exc)
+        LANCE.append(f"127.0.0.1:{port}")
     adresse = _adresse()
     if not adresse:
         return False, ("l'émulateur Firebase est installé, mais pas lancé" if shutil.which("firebase") else "l'émulateur Firebase n'est pas installé") + f" ; {INSTALLER}"
@@ -649,13 +659,15 @@ def disponible() -> tuple[bool, str]:
     return True, ""
 
 
-def _http(methode: str, chemin: str, corps: dict | None = None) -> int:
+def _http(methode: str, chemin: str, corps: dict | None = None, dit: list[str] | None = None) -> int:
     """Sans jeton : l'émulateur applique les règles, comme à un client non connecté (FB/rules/unit-tests)."""
     req = urllib.request.Request(f"http://{_adresse()}/{chemin}", None if corps is None else json.dumps(corps).encode(), {"Content-Type": "application/json"}, method=methode)
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=30) as rep:
             return rep.status
     except urllib.error.HTTPError as exc:
+        if dit is not None:
+            dit.append(" ".join(exc.read().decode(errors="replace").split())[:600])
         return exc.code
     except OSError as exc:
         raise BaseIndisponible(f"l'émulateur Firestore ne répond plus : {exc}") from exc
@@ -716,8 +728,9 @@ def _remplacer(regles: str, noms: set[str]) -> str:
 def _jouer(cols: dict[str, dict], regles: str, ops: list[cas_documents.Operation]) -> tuple[int, int] | None:
     """(rang, code) de la première écriture refusée. Chargement : firebase-js-sdk, packages/rules-unit-testing/src/impl/rules.ts ; remise à zéro :
     FB/emulator-suite/connect_firestore."""
-    if (code := _http("PUT", f"emulator/v1/projects/{PROJET}:securityRules", {"rules": {"files": [{"content": regles}]}})) != 200:
-        raise ValueError(f"règles refusées par l'émulateur (HTTP {code})")
+    dit: list[str] = []
+    if (code := _http("PUT", f"emulator/v1/projects/{PROJET}:securityRules", {"rules": {"files": [{"content": regles}]}}, dit)) != 200:
+        raise ValueError(f"règles refusées par l'émulateur (HTTP {code}) : {' '.join(dit)}")
     if (code := _http("DELETE", f"emulator/v1/projects/{PROJET}/databases/(default)/documents")) != 200:
         raise BaseIndisponible(f"l'émulateur ne se vide pas (HTTP {code})")
     return next(((k, code) for k, op in enumerate(ops) if (code := _ecrire(cols, op)) != 200), None)

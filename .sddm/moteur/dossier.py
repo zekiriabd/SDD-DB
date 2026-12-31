@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from moteur import calcul, coherence, controles, dessin, dialectes, dossier_documents, droits, ecrans, generation, hypotheses, index, lectures, lectures_sql, liens, mld, neutre, notation, preuves, valeurs
+from moteur import calcul, controles, dessin, dialectes, dossier_documents, droits, ecrans, generation, hypotheses, index, lectures, lectures_sql, liens, mld, neutre, notation, preuves, valeurs
 from moteur.commun import DOCUMENTS, FONCTIONS, ErreurProjet, a_approuver, charger, empreintes, methode, parcours
 
 NON_ETABLI = "Pas encore établi."
@@ -514,31 +514,6 @@ def _choix_du_moteur(p: Projet, m: dict) -> list[str]:
     lignes += [(titre, p.libre(m["criteres"][k])) for k, titre in CRITERES.items() if m.get("criteres", {}).get(k)]
     lignes += [(f"{x['nom']}, écarté", p.libre(x["raison"])) for x in m.get("ecartes", [])]
     return ["### Pourquoi cette base", "", *tableau(("Critère", "Constat"), lignes)] if lignes else []
-
-
-def choix_techniques(projet: Path) -> list[str]:
-    """Pourquoi cette base et ces index, à lire avant de valider le schéma."""
-    p = Projet(projet)
-    d = p.f["decisions"] or {"moteur": {}, "index": []}
-    m, L = d["moteur"], []
-    if any(m.get(k) for k in ("justification", "criteres", "ecartes")):
-        L += ["Pourquoi cette base :", *([f"  - {m['justification']}"] if m.get("justification") else [])]
-        L += [f"  - {titre} : {m['criteres'][k]}" for k, titre in CRITERES.items() if m.get("criteres", {}).get(k)]
-        L += [f"  - {x['nom']}, écarté : {x['raison']}" for x in m.get("ecartes", [])]
-    if d.get("index"):
-        L += ["Index demandés, et pourquoi :"]
-        L += [f"  - {p.noms.get(i['table'], i['table'])} ({', '.join(p.noms[a] if a in p.noms else p.ref(a) for a in i['attributs'])}) : {i['justification']}"
-              for i in d["index"]]
-    if d.get("index_ecartes"):
-        L += ["Index écartés, et pourquoi :"] + [f"  - {x['lecture']} : {x['justification']}" for x in d["index_ecartes"]]
-    if d.get("droits"):
-        L += [f"Rôles et droits, dans droits.{m['nom']}.sql ; {droits.refuse(d['droits'], m['nom'])} :"]
-        L += [f"  - {qui} : {peut} (décidé par {sources})" for qui, peut, sources in droits.resume(d["droits"], lambda i: p.noms.get(i, i), m["nom"])]
-        bilan = (p.resultat or {}).get("droits") or {}
-        L += [f"  - {x}"] if (x := droits.reserve(bilan)) else []
-        L += [f"  - {titre} : {x}" for titre, cle in (("non prouvé", "non_prouves"), ("laissé à l'application", "application"), ("à savoir", "a_savoir"))
-              for x in bilan.get(cle, [])]
-    return L
 
 
 def _index(p: Projet, d: dict) -> list[str]:

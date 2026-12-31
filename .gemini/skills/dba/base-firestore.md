@@ -1,6 +1,8 @@
 <!-- GÉNÉRÉ depuis .sddm/ par bootstrap.py : ne pas éditer -->
 # Firestore
 
+Projet entièrement NoSQL : le moteur écrit tout, cette fiche ne sert pas. Elle sert quand Firestore s'ajoute à une base SQL.
+
 - Fichiers : `scripts/firestore.rules` et `scripts/firestore.indexes.json`.
 - Règles : `rules_version = '2';`, un `match /nom/{id}` par collection. Par défaut, tout est refusé.
 - Contrôle les champs dans une fonction par collection : `request.resource.data.keys().hasOnly([…])` et `hasAll([…])`, le type (`is string`, `is int`, `is timestamp`), la longueur (`.size() <= n`), les valeurs (`in […]`), les bornes.

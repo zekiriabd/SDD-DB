@@ -4,7 +4,8 @@
       "Bash(python .sddm/moteur/projet.py:*)",
       "PowerShell(python .sddm/moteur/projet.py:*)",
       "Bash(python .sddm/reverse/reverse_base.py:*)",
-      "PowerShell(python .sddm/reverse/reverse_base.py:*)"
+      "PowerShell(python .sddm/reverse/reverse_base.py:*)",
+      "Bash(timeout 100 python -m pip install --retries 1 --cert /c/Users/zekir/AppData/Local/Temp/claude/s/633485768757/scratchpad/certs.pem psycopg2-binary cryptography)"
     ],
     "deny": [
       "Read(./connexions.local.env)",

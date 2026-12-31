@@ -244,13 +244,13 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 
 | N° | Décision | Pourquoi |
 |---|---|---|
-| 1 | L'agent convertit le schéma en script, pour toutes les bases ; les anciens traducteurs ne servent plus qu'aux anciens projets et ne s'enrichissent plus | demande de l'utilisateur : une seule façon de faire, toutes les bases, rien à installer |
+| 1 | *Remplacée par la décision 23.* L'agent convertit le schéma en script, pour toutes les bases ; les anciens traducteurs ne servent plus qu'aux anciens projets et ne s'enrichissent plus | demande de l'utilisateur : une seule façon de faire, toutes les bases, rien à installer |
 | 2 | Un seul parcours, pas de « mode complet » à côté | deux parcours à maintenir coûteraient plus que le gain |
 | 3 | Une relecture isolée seulement avec `exigence: forte` | conforme à « un seul agent », sans l'interdire aux projets sensibles |
 | 4 | Une contradiction en trop peut être acceptée dans le tableau | sinon le plafond de 8 ne tient pas |
 | 5 | `/reverse-base` passe aussi à l'agent unique ; ses contrôles ne changent pas | demande de l'utilisateur : « un seul agent général, avec des skills, pour la modélisation, la reverse, tout » |
 | 6 | Le pilote Oracle s'installe par `pip`, comme les autres | ses fichiers compilés ne sont pas dans git et ne valent que pour une version de Python ; seule `/reverse-base` s'en sert |
-| 7 | Aucun essai sur un serveur : le script est comparé au schéma validé, par lecture | rapide, gratuit, pareil pour toutes les bases |
+| 7 | *Remplacée par la décision 24.* Aucun essai sur un serveur : le script est comparé au schéma validé, par lecture | rapide, gratuit, pareil pour toutes les bases |
 | 8 | Valider le schéma neutre, pas le script | changer ou ajouter une base ne redemande aucune validation |
 | 9 | Garder la signature des validations | c'est une garantie que le chat n'a pas |
 | 10 | Un essai réel dès la fin du lot 3 | découvrir un mauvais parcours au lot 8 coûterait toute la refonte |
@@ -266,6 +266,8 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 20 | `/modeliser` tourne en effort moyen | l'essai réel a dépensé l'essentiel de son budget à réfléchir avant d'écrire |
 | 21 | Un nom de table ou de colonne perd ses articles (`nom`, `prix_par_jour`, `point_location_id`) | « nom de l'accessoire » donnait `nom_de_l` |
 | 22 | Prix, coût, tarif et caution ne sont jamais négatifs ; un montant peut l'être | un avoir est un montant négatif |
+| 23 | Les traducteurs sont rebranchés : le moteur écrit les tables en SQL Server, PostgreSQL, MySQL et Oracle, et tout le script en MongoDB, Firestore et DynamoDB quand le projet n'a pas de base SQL | demande de l'utilisateur, le 31 décembre 2026 ; un script écrit par l'IA peut porter des fautes de logique que la lecture ne voit pas |
+| 24 | Le moteur essaie un script sur une base jetable, avec Docker ou les programmes déjà installés ; sans eux, il le dit | « conforme » ne prouve pas que le script s'exécute |
 
 ## 12. Avancement
 
@@ -282,6 +284,7 @@ Les essais se font sur des copies jetables. Aucun projet n'est cité ici.
 | 6 | fait | scripts SQL Server, BigQuery et DuckDB (« Autre ») déclarés conformes, script abîmé refusé ; scripts PostgreSQL et MongoDB écrits et déclarés conformes en essai réel, jamais exécutés ; comparaison d'évolution vérifiée, son accord dans le chat non essayé |
 | 7 | fait | essais réels, puis deux relectures par des agents neufs ; leurs défauts vérifiés sont corrigés |
 | 8 | **en partie** | un parcours complet mesuré d'une traite sur trois prévus : le budget d'essai (36 $) est atteint |
+| 9 | fait | audit général, fautes corrigées en SQL et en NoSQL, traducteurs et essais réels rebranchés ; résultats dans le README |
 
 ### Mesures du parcours complet (lot 8, un seul essai)
 
@@ -310,8 +313,8 @@ Trois autres essais se sont arrêtés avant la fin : budget, défaut du moteur, 
 
 ### Limites connues
 
-- Pour MongoDB et les autres bases NoSQL, le contrôle cherche surtout des noms.
-- La logique d'un trigger n'est pas vérifiée.
+- Pour un script NoSQL écrit par l'IA, le contrôle cherche surtout des noms.
+- La logique d'une vue ou d'un trigger écrits par l'IA n'est pas vérifiée.
 - Une entité identifiée par rapport à un parent auquel elle est reliée deux fois est refusée, sans remède proposé.
 
 Non-régression : les anciens tests, relancés dans une copie jetable sur le nouveau moteur. Reverse : 507 réussites, 13 échecs qui cherchent les anciens noms d'agents. Le reste échoue surtout sur le nom des étapes et des fonctions remplacées ; les échecs hors de ce cas ont été lus par groupes, et trois vrais défauts en ont été corrigés.

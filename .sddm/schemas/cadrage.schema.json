@@ -109,6 +109,10 @@
       "description": "2 : projet né avec le parcours unique.",
       "const": 2
     },
+    "noms_longs": {
+      "description": "Vrai : 55 caractères au plus pour un nom. Absent : 30, comme à la création du projet.",
+      "const": true
+    },
     "bases": {
       "description": "Bases visées ; une seule suffit.",
       "type": "array",

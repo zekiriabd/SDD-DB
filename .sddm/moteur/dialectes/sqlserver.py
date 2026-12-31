@@ -215,6 +215,8 @@ def _check(cols: dict[str, dict], e: dict) -> str:
         return presence(e, citer)
     if e["type"] == "format":
         return " OR ".join(f"{_exact('', cols[e['colonne']])} LIKE {litteral(_comme(m), 'texte')}" for m in e["modeles"])
+    if e["type"] == "exclut":
+        return " AND ".join(f"CHARINDEX({litteral(x, 'texte')}, {citer(e['colonne'])} COLLATE Latin1_General_100_CI_AS) = 0" for x in e["textes"])
     if e["type"] == "valeurs":
         return _parmi("", cols[e["colonne"]], e["valeurs"])
     if e["type"] == "comparaison":

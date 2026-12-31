@@ -12,7 +12,7 @@ Le moteur choisit quoi montrer et dans quel ordre. Tu le montres, tu écoutes, t
 Avant le **premier** lot, vérifie une fois que rien d'important ne manque. Ajoute seulement ce qui changerait le modèle, comme hypothèse :
 identifiant réutilisable ? statuts et passages complets ? valeur à figer ou à historiser ? supprimer ou archiver ? sous-types ? plusieurs adresses ou contacts ? plusieurs sociétés ? données personnelles et leur durée ? deux personnes sur le même stock ? listes et exports attendus ? calculs et arrondis ?
 
-Pose tout le lot en **un seul** AskUserQuestion, quatre questions au plus : les mots du métier, le choix `conseille` en premier avec « (conseillé) », sa `raison` en description, jamais un mot sur l'outil. Une contradiction montre ses deux passages et n'a pas de choix conseillé.
+Pose tout le lot en **un seul** AskUserQuestion : les mots du métier, le choix `conseille` en premier avec « (conseillé) », sa `raison` en description, jamais un mot sur l'outil. Une contradiction montre ses deux passages, sans choix conseillé : `applique` dit seulement ce que le modèle suit en attendant.
 
 Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "AAAA-MM-JJ"}`. Si la réponse diffère du choix conseillé, corrige dans le **même** lot les éléments qui la citent : dictionnaire, règles, modèle. Si elle ne change vraiment rien, dis pourquoi dans `sans_effet`. Une contradiction tranchée : la règle qui a perdu se supprime (`"supprimer": true`) ou se corrige, elle ne reste jamais à côté de l'autre.
 
@@ -31,7 +31,7 @@ Un silence n'est pas un accord.
 ## Étape `valider`
 
 1. Donne les liens de `montrer`, le dessin du modèle en premier.
-2. Résume en dix lignes au plus : entités, liens importants, règles garanties par la base, ce qui reste à l'application, et `avertissements`. Si `change_depuis` est présent, montre d'abord ce qui a changé.
+2. Résume en dix lignes au plus : entités, liens importants, règles garanties par la base, ce qui reste à l'application, et `avertissements`. En NoSQL, montre `collections` et le lien `documents` : l'utilisateur valide aussi cette forme. Si `change_depuis` est présent, montre d'abord ce qui a changé.
 3. Pose `question` par AskUserQuestion, **mot pour mot, repère compris**, avec les `choix` rendus. Sans cet outil, écris-la et attends.
 4. « Oui » : lance `si_oui`, tel quel, seul. Le garde-fou vérifie que ce « Oui » existe.
 5. « Non », ou une remarque : demande quoi corriger en **une** question, sans menus à la suite, puis corrige seulement ce qui est demandé, montre la différence, présente de nouveau. Rien d'autre ne se refait.

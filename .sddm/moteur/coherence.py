@@ -18,15 +18,6 @@ from moteur.dialectes.base import expression_reguliere
 ID = re.compile(r"\b(?:ATT|ENT|REL|RG|CTR|CPT|LIE|ECR|LEC|SPE|Q)-\d{3,}\b")
 
 
-GRAVITES = {"bloquant": "bloquant", "a_preciser": "à préciser"}
-
-
-def questions_de(remarque: dict) -> list[str]:
-    """Questions posées à la suite d'une remarque : une seule, ou une liste."""
-    q = (remarque.get("suite") or {}).get("question", [])
-    return [q] if isinstance(q, str) else q
-
-
 # --- dans le modèle ----------------------------------------------------------
 def defaut_invalide(a: dict) -> str | None:
     """Ce qui empêche la valeur par défaut de convenir au type. Même règle pour toutes les bases."""

@@ -157,6 +157,8 @@ def _condition(table: dict, e: dict) -> str:
         return presence(e, citer)
     if e["type"] == "format":       # « $ » est ici la fin du texte, pas celle d'une ligne
         return " OR ".join(f"{citer(e['colonne'])} COLLATE \"C\" ~ {_texte('^' + expression_reguliere(m) + '$')}" for m in e["modeles"])
+    if e["type"] == "exclut":
+        return " AND ".join(f"POSITION({_texte(x.lower())} IN LOWER({citer(e['colonne'])})) = 0" for x in e["textes"])
     if e["type"] == "comparaison":
         return f"{citer(e['gauche'])} {e['operateur']} {citer(e['droite'])}"
     col = citer(e["colonne"])

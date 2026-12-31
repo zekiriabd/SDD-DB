@@ -6,11 +6,11 @@ description: Casquette « analyste » - départ du projet, lecture des documents
 
 ## Étape `preparer`
 
-Un seul écran de questions (AskUserQuestion), avec ce que l'utilisateur n'a pas déjà dit : Merise ou UML ; base ou bases, en choix multiple (quatre options au plus : cite les autres dans la question) ; ses documents sont-ils déposés, et sans donnée réelle de client ? S'il n'a pas de document, écris ce qu'il a dit, mot pour mot, dans le fichier donné par `sans_document`. Puis lance `commande`. `--exigence forte` seulement s'il demande une relecture poussée.
+Un seul écran de questions (AskUserQuestion), sur ce qui n'est pas déjà dit : Merise ou UML ; base ou bases, en choix multiple (quatre options au plus : cite les autres dans la question) ; ses documents sont-ils déposés, et sans donnée réelle de client ? S'il n'a pas de document, écris ce qu'il a dit, mot pour mot, dans le fichier donné par `sans_document`. Puis lance `commande`. `--exigence forte` seulement s'il demande une relecture poussée.
 
 ## Étape `brouillon` : lire, puis tout écrire en une fois
 
-Lis chaque fichier de `a_lire` une fois et, dans le même tour, prends la casquette `modelisateur` et lance `projet.py format tout`. Écris ensuite, **directement dans le fichier, sans brouillon dans ta réflexion**, un seul `modele/lot.json` : `{"dictionnaire": {…}, "regles": {…}, "questions": {…}, "mcd": {…}, "ecrans": {…}}`, puis `projet.py enregistrer <projet>`. Sans `a_lire`, relance `preparer <projet>`.
+Lis chaque fichier de `a_lire` une fois et, dans le même tour, prends la casquette `modelisateur` et lance `projet.py format tout` (`format tout exemples` si toutes les bases sont NoSQL). Écris ensuite, **directement dans le fichier, sans brouillon dans ta réflexion**, un seul `modele/lot.json` : `{"dictionnaire": {…}, "regles": {…}, "questions": {…}, "mcd": {…}, "ecrans": {…}}`, puis `projet.py enregistrer <projet>`. Sans `a_lire` : `preparer <projet>`.
 
 1. **Règles** : une par exigence, énoncé fidèle. `compris` seulement si ton interprétation va plus loin que l'énoncé.
 2. **Concepts** : les objets du métier, un seul par objet, synonymes compris.
@@ -20,7 +20,7 @@ Lis chaque fichier de `a_lire` une fois et, dans le même tour, prends la casque
 
 Écris en français, **avec ses accents**. `source` : une citation **exacte**, courte ; un script vérifie qu'elle y est. Un document converti se lit et se cite dans `markdown/`. Image ou page scannée : `"SRC-002 (page 3, en bas): texte lu"`. Barré (`~~…~~`) : ce n'est plus une règle.
 
-Ce que vaut une source : une règle est une exigence ; un document montre des données, parfois figées ; un écran cible montre le besoin ; un écran ou une base d'avant montre l'ancien fonctionnement, à garder seulement s'il sert encore. Sur un écran : liste déroulante = liste de valeurs ou référence ; tableau = un-à-plusieurs ; choix multiple = plusieurs-à-plusieurs ; bouton d'action = cycle de vie. Chaque écran va aussi dans `ecrans`.
+Une règle est une exigence ; un document montre des données, parfois figées ; un écran cible montre le besoin ; un écran ou une base d'avant montre l'ancien fonctionnement, à garder seulement s'il sert encore. Sur un écran : liste déroulante = liste de valeurs ou référence ; tableau = un-à-plusieurs ; choix multiple = plusieurs-à-plusieurs ; bouton d'action = cycle de vie. Chaque écran va aussi dans `ecrans`.
 
 ## Ce que les sources ne disent pas
 

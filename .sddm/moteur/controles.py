@@ -599,7 +599,7 @@ def _exemples(projet: Path, m: dict) -> list[str]:
                for l in x.get("lectures", []) if any("autre" in f for f in l.get("filtre", []))]
     pb += _doublons("cas", x["cas"]) + _doublons("lectures", x.get("lectures", []))
     pb += lectures.controler(x.get("lectures", []), m, charger(projet, "dictionnaire"), {e["id"] for e in ecrans.tous(projet)},
-                             connus | {s["id"] for s in charger(projet, "cadrage")["sources"]})
+                             connus | {s["id"] for s in charger(projet, "cadrage")["sources"]}, famille(projet) in DOCUMENTS)
     pb += [f"{e['id']} : justification inconnue {j}" for e in m["contraintes"] + x["cas"]
            for j in e["justifie_par"] if j not in connus]
     if neuf:        # le script n'est joué nulle part : les cas concrets sont facultatifs, et le schéma neutre se calcule à part

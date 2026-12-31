@@ -13,7 +13,7 @@ from typing import Any, Callable
 NOMBRES = ("entier", "grand_entier", "decimal", "flottant")
 DATES = ("date", "date_heure", "date_heure_fuseau", "heure")
 OPS = {"=": operator.eq, "<>": operator.ne, "!=": operator.ne, "<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge}
-JETON = re.compile(r"""\s*(?:(?P<texte>[NE]?'(?:[^']|'')*')|(?P<nombre>\d+(?:\.\d+)?)|(?P<nom>"[^"]+"|`[^`]+`|\[[^\]]+\]|[^\W\d][\w$]*)|(?P<op><>|!=|<=|>=|::|[-<>=+*(),.]))""", re.I)
+JETON = re.compile(r"""\s*(?:(?P<texte>[NE]?'(?:[^']|'')*')|(?P<nombre>\d+(?:\.\d+)?)|(?P<nom>"[^"]+"|`[^`]+`|\[[^\]]+\]|[^\W\d][\w$]*)|(?P<op><>|!=|<=|>=|::|[-<>=+*(),.~]))""", re.I)
 MINUIT = re.compile(r"(?<=\d{4}-\d\d-\d\d)[ T]00:00(:00(\.0+)?)?(Z|[+-]00(:?00)?)?$")
 Ligne = dict[str, Any]
 
@@ -24,7 +24,8 @@ class Illisible(ValueError):
 
 # --- lecture ------------------------------------------------------------------------------------------
 class _Lecteur:
-    def __init__(self, sql: str) -> None:
+    def __init__(self, sql: str, base: str | None = None) -> None:
+        self.base = base
         sql = re.sub(r"=\s*ANY\s*\(\s*\(?\s*ARRAY\s*\[(.*?)\]\s*\)?\s*(?:::\s*[\w ]+(?:\[\])?)?\s*\)", r" IN (\1)", sql, flags=re.I | re.S)
         self.j: list[tuple[str, str]] = []
         i, sql = 0, sql.rstrip()
@@ -94,6 +95,10 @@ class _Lecteur:
                 self.exige("AND")
                 b = self.somme()
                 r = (lambda f, a, b: lambda x: _non(_ou([_compare("<", f(x), a(x)), _compare(">", f(x), b(x))])))(g, a, b)
+            elif (mot := self.motif()) is not None:
+                r = (lambda f, juge, d: lambda x: None if (u := f(x)) is None or (v := d(x)) is None else juge(_texte(v), _texte(u)))(g, _MOTIFS[mot](self.base), self.somme())
+                if self.vaut("ESCAPE"):
+                    raise Illisible("ESCAPE")
             elif envers:
                 raise Illisible("NOT")
             elif self.i < len(self.j) and self.j[self.i][1] in OPS:
@@ -103,6 +108,13 @@ class _Lecteur:
             else:
                 return g
             g = (lambda f: lambda x: _non(f(x)))(r) if envers else r
+
+    def motif(self) -> str | None:
+        """LIKE, GLOB, REGEXP, RLIKE, SIMILAR TO ou ~ : la forme d'un texte."""
+        for mots in (("LIKE",), ("GLOB",), ("REGEXP",), ("RLIKE",), ("SIMILAR", "TO"), ("~",)):
+            if self.vaut(*mots):
+                return mots[0]
+        return None
 
     def somme(self):
         g = self.atome()
@@ -171,6 +183,12 @@ class _Lecteur:
             self.type_()
             self.exige(")")
             return f
+        if mot == "POSITION" and self.vaut("("):
+            cherche = self.somme()
+            self.exige("IN")
+            dans = self.somme()
+            self.exige(")")
+            return _fonction("LOCATE", [cherche, dans])
         if self.vaut("("):
             return _fonction(mot, self.liste())
         while self.vaut("."):
@@ -218,7 +236,70 @@ def _fonction(nom: str, l: list):
         return lambda x: l[1](x) if _vrai(l[0](x)) is True else l[2](x)
     if nom == "TO_DATE" or nom in ("DATE", "TIMESTAMP") and len(l) == 1:
         return l[0]
+    if nom == "REGEXP_LIKE" and len(l) in (2, 3):       # le troisième argument règle la casse, que les essais ne font pas varier
+        return lambda x: None if (u := l[0](x)) is None or (v := l[1](x)) is None else _regexp(None)(_texte(v), _texte(u))
+    if nom in ("LOWER", "UPPER", "LCASE", "UCASE") and len(l) == 1:
+        return lambda x: None if (u := l[0](x)) is None else (_texte(u).lower() if nom[0] == "L" else _texte(u).upper())
+    if nom in ("CHARINDEX", "LOCATE", "INSTR", "STRPOS") and len(l) == 2:       # où un texte se trouve dans un autre, sans tenir compte de la casse
+        cherche, dans = l if nom in ("CHARINDEX", "LOCATE") else reversed(l)
+        return lambda x: None if (u := cherche(x)) is None or (v := dans(x)) is None else float(_texte(v).lower().find(_texte(u).lower()) + 1)
+    if nom in ("LEN", "LENGTH", "CHAR_LENGTH", "CHARACTER_LENGTH") and len(l) == 1:
+        return lambda x: None if (u := l[0](x)) is None else float(len(_texte(u)))
     raise Illisible(nom)
+
+
+def _texte(v) -> str:
+    if not isinstance(v, str):
+        raise Illisible("un texte est attendu")
+    return v
+
+
+def _classe(motif: str, i: int) -> tuple[str, int]:
+    """Une classe `[…]` qui commence en i, en expression Python, et la place qui la suit."""
+    fin = motif.find("]", i + 2)
+    if fin < 0:
+        raise Illisible(motif)
+    dedans = motif[i + 1:fin]
+    return ("[^" + re.escape(dedans[1:]).replace(r"\-", "-") + "]" if dedans[:1] in "^!" else "[" + re.escape(dedans).replace(r"\-", "-") + "]"), fin + 1
+
+
+def _jokers(tout: str, un: str, classes: bool):
+    """LIKE (% et _) ou GLOB (* et ?) : le texte entier, avec des classes [0-9] là où la base en a."""
+    def juge(motif: str, v: str) -> bool:
+        out, i = "", 0
+        while i < len(motif):
+            c = motif[i]
+            if c == "[" and classes:
+                x, i = _classe(motif, i)
+                out += x
+                continue
+            if c == "\\":
+                raise Illisible(motif)
+            out += ".*" if c == tout else "." if c == un else re.escape(c)
+            i += 1
+        return re.fullmatch(out, v, re.S) is not None
+    return juge
+
+
+def _regexp(base: str | None, entier: bool = False):
+    def juge(motif: str, v: str) -> bool:
+        if base in ("mysql", "mariadb"):
+            motif = motif.replace("\\\\", "\\")       # dans un texte, \\\\ est un seul antislash
+        for nom, x in (("digit", "0-9"), ("alpha", "A-Za-z"), ("alnum", "A-Za-z0-9"), ("upper", "A-Z"), ("lower", "a-z")):
+            motif = motif.replace(f"[:{nom}:]", x)
+        if "[:" in motif or "(?" in motif:
+            raise Illisible(motif)
+        if entier:      # SIMILAR TO : % et _ en plus
+            motif = re.sub(r"(?<!\\)%", ".*", re.sub(r"(?<!\\)_", ".", motif))
+        try:
+            return (re.fullmatch if entier else re.search)(motif, v, re.S) is not None
+        except re.error as exc:
+            raise Illisible(motif) from exc
+    return juge
+
+
+_MOTIFS = {"LIKE": lambda base: _jokers("%", "_", base == "sqlserver"), "GLOB": lambda base: _jokers("*", "?", True), "REGEXP": _regexp, "RLIKE": _regexp, "~": _regexp,
+           "SIMILAR": lambda base: _regexp(base, True)}
 
 
 def _vrai(v) -> bool | None:
@@ -284,6 +365,11 @@ def _permis(e: dict, x: Ligne, bases: dict) -> bool:
         return True
     if genre == "valeurs":
         return v in [_valeur(y, base) for y in e["valeurs"]]
+    if genre == "format":
+        from moteur.dialectes.base import expression_reguliere
+        return any(re.fullmatch(expression_reguliere(m), v, re.S) for m in e["modeles"])
+    if genre == "exclut":
+        return not any(x_.lower() in v.lower() for x_ in e["textes"])
     if genre == "intervalle":
         return (e["min"] is None or OPS[">" if e["min_exclu"] else ">="](v, _valeur(e["min"], base))) and (
             e["max"] is None or OPS["<" if e["max_exclu"] else "<="](v, _valeur(e["max"], base)))
@@ -324,15 +410,39 @@ def _dire(x: Ligne) -> str:
     return ", ".join(f"{c} {'vide' if v is None else f'= {v:g}' if isinstance(v, float) else f'= {v}'}" for c, v in x.items())
 
 
-def ecart(e: dict, sql: str, cols: dict) -> str | None:
+def _formes(modeles: list[str]) -> list[str]:
+    """Des textes qui suivent chaque forme, et leurs voisins qui ne la suivent pas : trop court, trop long, un caractère d'une autre sorte."""
+    from moteur.dialectes.base import jetons
+    out = []
+    for m in modeles:
+        for k in (0, 7):
+            juste, rang = "", k
+            for genre, x in jetons(m):
+                if not genre:
+                    juste += x
+                elif genre == "texte":
+                    juste += "ab"
+                else:
+                    lettres = {"chiffre": "0123456789", "minuscule": "abcdefghij"}.get(genre, "ABCDEFGHIJ")
+                    juste += "".join(lettres[(rang + n) % 10] for n in range(x))
+            out += [juste, juste[:-1], juste + juste[-1], "#" + juste]
+            out += [juste[:i] + ("#" if not c.isdigit() else "x") + juste[i + 1:] for i, c in enumerate(juste)]
+    return [x for x in dict.fromkeys(out) if x]
+
+
+def ecart(e: dict, sql: str, cols: dict, base: str | None = None) -> str | None:
     """Un cas que le script et le schéma jugent différemment, ou None. `cols` : nom en minuscules -> colonne du schéma."""
     presence = [c.lower() for c in (e["colonnes"] if e["type"] == "presence" else [*e["obligatoires"], *e["vides"]] if e["type"] == "condition" else [])]
     siennes = [e[k].lower() for k in ("colonne", "gauche", "droite") if k in e] + ([e["si"]["colonne"].lower()] if "si" in e else [])
-    if e["type"] not in ("valeurs", "intervalle", "comparaison", "condition", "presence"):
+    if e["type"] not in ("valeurs", "intervalle", "comparaison", "condition", "presence", "format", "exclut"):
         raise Illisible(e["type"])
     presence = [c for c in presence if c not in siennes]
     dites = [*_dites(sql), *(e.get("valeurs") or []), *(v for k in ("min", "max") if (v := e.get(k)) is not None), *(e.get("si", {}).get("valeurs") or [])]
-    f, bases = _Lecteur(sql).tout(), {c: x["type"]["base"] for c, x in cols.items()}
+    if e["type"] == "format":
+        dites = _formes(e["modeles"])       # les textes du script sont des motifs, pas des valeurs
+    if e["type"] == "exclut":
+        dites = [y for x in e["textes"] for y in (x, f"ab {x} cd")]
+    f, bases = _Lecteur(sql, base).tout(), {c: x["type"]["base"] for c, x in cols.items()}
     for x in _essais(list(dict.fromkeys(siennes + presence)), presence, cols, dites):
         accepte = _vrai(f(x)) is not False
         if accepte != _permis(e, x, bases):

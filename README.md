@@ -24,7 +24,7 @@ SDD-DB is an agentic database designer. Give it your business rules, documents a
 - **Contradictions are never hidden.** You settle them, never the AI.
 - **Everything is traceable.** Every entity, attribute and rule cites its source: a document extract, a rule or one of your answers.
 - **One approval, in the conversation.** You look at the drawing and answer "Oui" (yes). Nothing to type in a terminal.
-- **The script is compared with the approved schema.** A forgotten column, a changed key or a missing check is refused. Whatever the database cannot guarantee is written in the report.
+- **The script is compared with the approved schema, then tried.** A forgotten column, a changed key or a missing check is refused. When the machine allows it, the script is also run on a throwaway database. Whatever the database cannot guarantee is written in the report.
 - **Any database, several at once.** The same approved schema serves them all.
 
 ## How it works
@@ -35,7 +35,7 @@ flowchart LR
     B --> C[Eight questions at most,<br/>then one table]
     C --> D{{You approve<br/>the model}}
     D --> E[One script per<br/>chosen database]
-    E --> F[Comparison with the<br/>approved schema]
+    E --> F[Comparison with the schema,<br/>then a trial if possible]
 ```
 
 ## Quick start
@@ -96,7 +96,7 @@ Each procedure, function, view or trigger gives one user story, and each of its 
 - A database with only tables gives no user story: its rules live in the application.
 - Run again later, the command only redoes the objects that changed.
 
-Drivers to install for this command only: `pyodbc` for SQL Server, `psycopg2-binary` for PostgreSQL, `oracledb` for Oracle, `cryptography` for MySQL 8. Oracle has not yet been tried on a real database.
+Drivers to install for this command: `pyodbc` for SQL Server, `psycopg2-binary` for PostgreSQL, `oracledb` for Oracle, `cryptography` for MySQL 8. Oracle has not yet been tried on a real database.
 
 ## Supported databases
 
@@ -109,23 +109,58 @@ Drivers to install for this command only: `pyodbc` for SQL Server, `psycopg2-bin
 
 Analytical databases often declare keys without enforcing them. The report then lists, item by item, what remains to be checked at load time.
 
-To design, the tool connects to no database and installs none. Only `/reverse-base` reads one of your databases, at your request.
+Who writes the script?
+
+| Database | Written by | Real trial |
+|---|---|---|
+| SQL Server, PostgreSQL, MySQL, Oracle | the engine writes tables, keys, checks, indexes, life cycles and locks; the AI adds views and special rules | possible |
+| MongoDB, DynamoDB, Firestore, in a project with no SQL database | the engine writes everything | possible |
+| All others, and NoSQL next to a SQL database | the AI writes everything, the engine compares | no |
+
+To design, the tool never connects to your databases. Only `/reverse-base` reads one of your databases, at your request.
+
+### Trying the scripts
+
+The trial runs on a temporary server that the tool starts on your machine, then stops. It uses Docker if present, otherwise the programs already installed. It installs nothing and does not touch your own server.
+
+| Database | You need |
+|---|---|
+| SQL Server | LocalDB (Windows) and `pyodbc`; the tool creates its own instance there, `SddModelisation`, which stays in place |
+| PostgreSQL | PostgreSQL installed and `psycopg2-binary` |
+| MySQL | MySQL Server installed and `cryptography` |
+| MongoDB | MongoDB Server and `mongosh` installed, and `pymongo` |
+| DynamoDB | Java and the official emulator |
+| Firestore | Java and the official emulator, the one from `firebase-tools` |
+| Oracle | Docker and `oracledb` |
+
+Without these, the script is still delivered, and the report says "non exécuté" (not executed).
 
 ## What "compliant" means
 
-The engine read the text of the script: tables, columns, types, keys, constraints and indexes are those of the approved schema. For a trigger, it checks that it exists and mentions the right values, **not its logic**. For a NoSQL database, it only checks that every name is present.
+**Compliant** ("conforme"): the engine read the text of the script. In SQL, tables, columns, types, keys, constraints and indexes are those of the approved schema. For a view or a trigger written by the AI, it checks the columns, the events and the values mentioned, **not the logic**. For a NoSQL database whose script the AI wrote, it only looks for the names.
 
-**The script has not been executed.** Try it on an empty database, and have a DBA review it before production. A rule missing from the model stays missing.
+**Executed without error** ("exécuté sans erreur"): the script also ran on an empty database, and the engine read back the structure it created. This proves neither the logic of the rules written by the AI, nor the speed with your data.
 
-## What is not proven yet
+The report says, database by database, which of the two applies. In all cases, have a DBA review the script before production. A rule missing from the model stays missing.
 
-The full path, from documents to scripts, has been measured in one go only **once**, on a small fictional project (fourteen tables, PostgreSQL and MongoDB, simulated user): about 20 minutes, $6.40, eleven questions, one approval. A single run does not prove an average, and fixes made since then have not been measured.
+## What is proven, and what is not
+
+Trials of 31 December 2026, on a small fictional project of ten tables, a veterinary clinic:
+
+| Database | Trial | Result |
+|---|---|---|
+| SQL Server, PostgreSQL 18, MySQL 8.4 | script executed, then 48 series of writes, valid or invalid | 48 out of 48 judged as expected, on each database |
+| MongoDB 8.0 | script executed, then 19 cases | 17 held by the database, 2 left to the application, as announced |
+| Firestore, emulator | rules loaded, then 19 cases | 15 held by the rules, 4 left to the application, as announced |
+| DynamoDB, emulator | tables created, then 19 cases | the database only checks the key: 13 cases left to the application, as announced |
+
+The full path, from documents to scripts, has been measured in one go only **once**, on another fictional project (fourteen tables, PostgreSQL and MongoDB, simulated user): about 20 minutes, $6.40, eleven questions, one approval. The tool has changed a lot since: these figures need to be measured again.
 
 Still to be proven:
 
-- running the scripts on a real database;
+- running a script for Oracle, MariaDB, SQLite, Cassandra or an analytical database;
+- a real large project: only forty tables made by repetition were created, on SQL Server, PostgreSQL and MySQL;
 - evolving a database from start to finish, with your approval in the chat;
-- a NoSQL-only project;
 - `/reverse-base` with a real AI since the move to a single agent;
 - Codex and Gemini CLI.
 

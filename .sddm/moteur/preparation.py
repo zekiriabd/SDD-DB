@@ -7,7 +7,7 @@ from moteur import bases, controles, conversion, versions
 from moteur.commun import DOSSIERS, ErreurProjet, charger
 
 DEMANDE = "entrees/regles/demande.md"
-NEUF = {"hors_perimetre": None, "moteur_evoque": None, "mode": "rapide", "parcours": 2}
+NEUF = {"hors_perimetre": None, "moteur_evoque": None, "mode": "rapide", "parcours": 2, "noms_longs": True}
 
 
 def creer(projet: Path) -> None:

@@ -6,10 +6,11 @@ GARANTIE (la base protège moins qu'avant). Un élément se reconnaît à son or
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
-from moteur import bases, neutre, validation, versions
+from moteur import bases, neutre, traduction, validation, versions
 from moteur.commun import ErreurProjet, a_approuver, charger, empreinte
 
 GENRES = {"uniques": "unicité", "cles_etrangeres": "clé étrangère", "checks": "contrôle", "index": "index", "transitions": "cycle de vie", "verrous": "verrou",
@@ -61,11 +62,47 @@ def _sans_nom(o: dict) -> str:
     return empreinte({k: v for k, v in o.items() if k not in ("nom", "justifie_par")})
 
 
+def _renomme(o: dict, cle: str, ici: str, tables: dict[str, str], cols: dict[str, dict[str, str]]) -> dict:
+    """L'élément d'avant, écrit avec les noms d'aujourd'hui : une table ou une colonne renommée ne retire ni n'ajoute aucune garantie."""
+    o = json.loads(json.dumps(o))
+
+    def c(table: str, nom: str) -> str:
+        return cols.get(table, {}).get(nom, nom)
+
+    def tous(x: dict, table: str, *cles: str) -> None:
+        for k in cles:
+            if isinstance(x.get(k), list):
+                x[k] = [c(table, y) for y in x[k]]
+            elif isinstance(x.get(k), str):
+                x[k] = c(table, x[k])
+    tous(o, ici, "colonnes", "colonne", "colonnes_libres")
+    tous(o.get("condition") or {}, o.get("condition", {}).get("table", ici), "colonne")       # d'une unicité, d'un maximum ; d'un verrou, sur sa table
+    e = o.get("expression") or {}
+    tous(e, ici, "colonne", "gauche", "droite", "colonnes", "obligatoires", "vides")
+    tous(e.get("si") or {}, ici, "colonne")
+    if "table" in o:        # clé étrangère, maximum : ce qui est visé est dans l'autre table
+        tous(o, o["table"], "colonnes_cibles", "cible")
+        o["table"] = tables.get(o["table"], o["table"])
+    for x in [*o.get("interdit_si", []), *([o["condition"]] if "liens" in (o.get("condition") or {}) else [])]:
+        if "vers" in x:
+            tous(x, x["table"], "colonne")
+        x["liens"] = [[c(ici, g), c(x["table"], d)] for g, d in x["liens"]]
+        x["table"] = tables.get(x["table"], x["table"])
+    return o
+
+
 def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
     """(changements, alertes) du schéma a vers le schéma b."""
     faits, alertes = [], []
     ta, tb = ({t["origine"]: t for t in m["tables"]} for m in (a, b))
     na, nb = ({t["nom"]: t["origine"] for t in m["tables"]} for m in (a, b))
+    tables = {t["nom"]: tb[o]["nom"] for o, t in ta.items() if o in tb}
+    cols = {}       # table d'avant -> {colonne d'avant: colonne d'aujourd'hui}
+    for o, x in ta.items():
+        if o in tb:
+            la, lb = _liens(x, na), _liens(tb[o], nb)
+            apres = _colonnes(tb[o], lb, la)
+            cols[x["nom"]] = {c["nom"]: apres[k]["nom"] for k, c in _colonnes(x, la, lb).items() if k in apres}
     for o, t in ta.items():
         if o not in tb:
             faits.append(f"supprimer la table {t['nom']}")
@@ -107,7 +144,9 @@ def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
             if y["defaut"] != c["defaut"]:
                 faits.append(f"{ici} : la valeur par défaut change")
         for cle, genre in GENRES.items():
-            avant, apres = ({_sans_nom(z): z for z in y.get(cle, [])} for y in (x, t))
+            avant = {_sans_nom(_renomme(z, cle, x["nom"], tables, cols)): z for z in x.get(cle, [])}
+            apres = {_sans_nom(z): z for z in t.get(cle, [])}
+            faits += [f"{t['nom']} : renommer {genre} {z['nom']} en {apres[k]['nom']}" for k, z in avant.items() if k in apres and apres[k]["nom"] != z["nom"]]
             for k in (z for z in avant if z not in apres):       # jamais un ensemble : son ordre change à chaque lancement, et l'accord avec lui
                 faits.append(f"{t['nom']} : retirer {genre} {avant[k]['nom']}")
                 if cle != "index":
@@ -116,7 +155,9 @@ def comparer(a: dict, b: dict) -> tuple[list[str], list[str]]:
                 faits.append(f"{t['nom']} : ajouter {genre} {apres[k]['nom']}")
                 if cle in ("uniques", "cles_etrangeres", "checks"):
                     alertes.append(f"CONTROLE : {t['nom']}, des lignes présentes peuvent enfreindre {genre} {apres[k]['nom']}")
-        if x["cle_primaire"]["colonnes"] != t["cle_primaire"]["colonnes"]:
+        if x["cle_primaire"]["nom"] != t["cle_primaire"]["nom"]:
+            faits.append(f"{t['nom']} : renommer la clé primaire {x['cle_primaire']['nom']} en {t['cle_primaire']['nom']}")
+        if [cols[x["nom"]].get(c, c) for c in x["cle_primaire"]["colonnes"]] != t["cle_primaire"]["colonnes"]:
             faits.append(f"{t['nom']} : la clé primaire change")
             alertes.append(f"CONTROLE : {t['nom']}, la nouvelle clé primaire doit être unique et remplie")
     va, vb = ({v["nom"]: v for v in m.get("vues", [])} for m in (a, b))
@@ -149,7 +190,7 @@ def livrer(projet: Path, repere: str | None, n: int | None = None) -> dict:
     faits, alertes = comparer(ancien, neutre.schema(projet))
     if alertes:
         validation.confirmer(projet, "livrer-evolution", empreinte([depart, faits, alertes]), repere or "")
-    out = []
+    out, essais = [], {}
     for b in filter(bases.est_sql, charger(projet, "cadrage")["bases"]):
         f = projet / "scripts" / f"{bases.fichier(b)}.evolution.sql"
         if not f.is_file():
@@ -158,9 +199,15 @@ def livrer(projet: Path, repere: str | None, n: int | None = None) -> dict:
         oublis = [x for x in faits if not re.search(rf"(?<!\w){re.escape(_cible(x))}(?!\w)", texte, re.I)]
         if oublis:
             return {"conforme": False, "ecarts": [f"{f.name} ne parle pas de : {x}" for x in oublis]}
+        essais[bases.nom(b)] = e = traduction.essayer_evolution(ancien, neutre.schema(projet), b, texte)
+        if e["verdict"] == "echec":
+            return {"conforme": False, "ecarts": [f"{f.name}, joué sur une base d'essai vide : {x}" for x in e["problemes"]]}
         (projet / "sortie" / f.name).write_bytes(f.read_bytes())
         out.append(f"projets/{projet.name}/sortie/{f.name}")
-    return {"conforme": True, "annonce": "Chaque changement est dans le script. Non exécuté : essayez-le sur une copie de la base.", "fichiers": out}
+    joue = essais and all(e["verdict"] == "essaye" for e in essais.values())
+    return {"conforme": True, "fichiers": out, "essais": essais,
+            "annonce": f"Chaque changement est dans le script. {'Joué sur une base d’essai vide, il mène bien au nouveau schéma' if joue else 'Non exécuté'} : "
+                       "essayez-le sur une copie de la vraie base, avec ses données."}
 
 
 def _cible(fait: str) -> str:

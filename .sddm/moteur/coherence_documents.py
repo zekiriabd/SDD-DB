@@ -249,7 +249,7 @@ class Relecture:
 
     def _tableau(self, e: Element, liste: str, noms: set[str], si: dict | None = None) -> bool:
         return self._voir([r for r in e.collection["regles"] if r["type"] == "cle_tableau" and r["chemin"] == liste and set(r["champs"]) == noms
-                           and r.get("si") == si])
+                           and r.get("si") in (None, si)])      # sans condition, elle tient aussi celle qui en a une
 
     def tenue(self, e: Element, chemins: set[str], dedans: bool, si: dict | None = None, par: Any = ()) -> bool:
         """Une unicité est tenue dans toute la collection et dans chaque liste ; ou chez chaque contenant, si elle comprend le lien vers lui.
@@ -441,7 +441,7 @@ class Relecture:
     def verifier_silences(self) -> None:
         connus = {*self.noms, *self.dico, *(c["id"] for c in self.mcd["contraintes"]), *(s["id"] for s in self.mcd.get("specialisations", []))}
         types = {c["id"]: {c["type"], *{"transitions": ["valeurs"], "unique": ["cle_tableau", "maximum"]}.get(c["type"], [])} for c in self.mcd["contraintes"]}
-        types |= {i: {"cle_tableau"} for i in self.noms} | {i: {"valeurs"} for i in self.dico} | {s["id"]: {"sous_type"} for s in self.mcd.get("specialisations", [])}
+        types |= {i: {"cle_tableau"} for i in self.noms} | {i: {"valeurs"} | types.get(i, set()) for i in self.dico} | {s["id"]: {"sous_type"} for s in self.mcd.get("specialisations", [])}
         preuves = {c["id"]: c["justifie_par"] for c in self.mcd["contraintes"]}
 
         for c in self.mpd["collections"]:

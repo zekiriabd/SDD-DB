@@ -216,6 +216,8 @@ def _expression(t: dict, e: dict) -> str:
     if e["type"] == "format":       # c : casse exacte ; n : « . » vaut aussi un saut de ligne ; \\z : vraie fin du texte
         return " OR ".join(f"REGEXP_LIKE({citer(e['colonne'])}, {_texte('^(?:' + expression_reguliere(m) + ')' + chr(92) + 'z')}, 'cn')"
                            for m in e["modeles"])
+    if e["type"] == "exclut":
+        return " AND ".join(f"LOCATE({_texte(x.lower())}, LOWER({citer(e['colonne'])})) = 0" for x in e["textes"])
     if e["type"] == "comparaison":
         return f"{citer(e['gauche'])} {e['operateur']} {citer(e['droite'])}"
     q = citer(e["colonne"])

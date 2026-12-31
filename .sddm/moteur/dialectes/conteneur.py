@@ -1,7 +1,8 @@
 """Conteneurs Docker jetables pour les tests. Ne touche qu'aux conteneurs étiquetés `sddm=1`.
 
 Les données restent en mémoire (tmpfs) : rien ne s'accumule sur le disque. Aucune image n'est
-téléchargée ici : sans l'image, la base est déclarée indisponible.
+téléchargée ici : sans Docker ou sans l'image, un serveur installé sur la machine prête ses programmes
+(`local`) ; sinon, la base est déclarée indisponible.
 """
 from __future__ import annotations
 
@@ -12,8 +13,10 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from moteur.dialectes import local
 from moteur.dialectes.base import BaseIndisponible
 
+LOCAL = "local"      # nom d'un « conteneur » qui est en fait un serveur privé
 
 @dataclass(frozen=True)
 class Conteneur:
@@ -30,9 +33,29 @@ def _docker(*args: str, delai: int = 60) -> subprocess.CompletedProcess:
         raise BaseIndisponible(f"Docker ne répond pas ({type(exc).__name__})") from exc
 
 
-def demarrer(nom: str, image: str, port: int, variable: str, essai: Callable[[Conteneur], None], *,
-             env: dict[str, str] | None = None, tmpfs: str | None = None, memoire: str = "1g",
-             commande: tuple[str, ...] = (), delai: int = 90) -> Conteneur:
+def manque(image: str) -> str:
+    """Ce qui empêche un essai dans Docker, ou une chaîne vide."""
+    try:
+        if _docker("info", "--format", "{{.ServerVersion}}", delai=20).returncode != 0:
+            return "Docker n'est pas démarré"
+        return "" if _docker("image", "inspect", image, delai=20).returncode == 0 else f"image Docker absente : docker pull {image}"
+    except BaseIndisponible as exc:
+        return str(exc)
+
+
+def demarrer(nom: str, image: str, port: int, variable: str, essai: Callable[[Conteneur], None], **options) -> Conteneur:
+    """Docker d'abord ; à défaut, les programmes installés sur la machine."""
+    if nom in local.PROGRAMMES and (pb := manque(image)):
+        if not local.present(nom):
+            raise BaseIndisponible(f"{pb} ; et aucun serveur {nom} n'est installé sur cette machine")
+        ici, mdp = local.demarrer(nom, lambda p, m: essai(Conteneur(LOCAL, p, m)))
+        return Conteneur(LOCAL, ici, mdp)
+    return _conteneur(nom, image, port, variable, essai, **options)
+
+
+def _conteneur(nom: str, image: str, port: int, variable: str, essai: Callable[[Conteneur], None], *,
+               env: dict[str, str] | None = None, tmpfs: str | None = None, memoire: str = "1g",
+               commande: tuple[str, ...] = (), delai: int = 90) -> Conteneur:
     """Démarre ou réutilise le conteneur `sddm-<nom>`.
 
     `variable` : variable d'environnement qui porte le mot de passe, tiré au hasard à la création.
@@ -76,8 +99,3 @@ def demarrer(nom: str, image: str, port: int, variable: str, essai: Callable[[Co
             time.sleep(0.5)
     raise BaseIndisponible(f"{complet} n'est pas prêt après {delai} s : {derniere}")
 
-
-def arreter(nom: str) -> None:
-    r = _docker("inspect", "-f", '{{index .Config.Labels "sddm"}}', f"sddm-{nom}")
-    if r.stdout.strip() == "1":
-        _docker("rm", "-f", f"sddm-{nom}")
