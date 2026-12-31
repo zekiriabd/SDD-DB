@@ -187,15 +187,15 @@ Chaque lot se termine par sa vérification et un commit local. **Pas de réperto
 | Lot | Contenu | Terminé quand |
 |---|---|---|
 | **0. Départ propre** | branche `refonte-agent-unique` ; pilotes Oracle restaurés (décision 6) ; suppression de `tests/` et des README corrigés, déjà faits, à enregistrer | l'état de départ est dans un commit |
-| **1. Agent unique et parcours** | nouvelles étapes dans `projet.py` ; quatre casquettes ; `entrypoint.md` réduit ; `bootstrap.py` ; retrait de `relecteur`, `testeur`, `phrases.py`, des boucles de `relectures.py`, de `/analyser` et `/generer` | une copie de consent-hub va de `preparer` à `valider` avec des fichiers préparés |
+| **1. Agent unique et parcours** | nouvelles étapes dans `projet.py` ; quatre casquettes ; `entrypoint.md` réduit ; `bootstrap.py` ; retrait de `relecteur`, `testeur`, `phrases.py`, des boucles de `relectures.py`, de `/analyser` et `/generer` | une copie d'un vrai projet va de `preparer` à `valider` avec des fichiers préparés |
 | **2. Validation dans le chat** | `validation.py`, `presenter`, `valider`, garde-fou ; `approuver.py` supprimé | une vraie conversation d'essai valide par « Oui » ; un « Non », un silence et un modèle modifié après présentation sont refusés ; plus aucun terminal ; les anciennes validations se lisent encore |
 | **3. Questions** | classement, plafond de 8, tableau unique ; `hypotheses.py` et `controles.py` simplifiés | une neuvième question est refusée |
-| **Point de contrôle** | un essai réel sur `garage`, 3 $ au plus | parcours complet sans blocage ; sinon, corriger ici avant d'aller plus loin |
+| **Point de contrôle** | un essai réel sur un petit projet, 3 $ au plus | parcours complet sans blocage ; sinon, corriger ici avant d'aller plus loin |
 | **4. Dépendances** | champ obligatoire pour les nouveaux projets, matrice, troisième forme normale | l'exemple fourni détecte une dépendance mal placée |
-| **5. Schéma neutre complet** | tableau de la section 6 dans `mld.py` et le format du schéma | aucun des défauts de l'audit ne revient sur la copie de consent-hub |
+| **5. Schéma neutre complet** | tableau de la section 6 dans `mld.py` et le format du schéma | aucun des défauts de l'audit ne revient sur la copie d'un vrai projet |
 | **6. Conversion par l'agent** | casquette `dba`, fiches des bases, comparaison du script au schéma, évolution | SQL Server, BigQuery, MongoDB et une base « Autre » donnent un script conforme ; une colonne retirée du script exprès est vue |
 | **7. Livrables et garde-fou** | rapport d'une page, dossier court, annexes ; lectures autorisées ; README en trois langues | copier depuis `markdown/` passe, écrire dedans est refusé |
-| **8. Preuve** | `garage` et consent-hub, trois essais chacun, face au chat | le tableau de la section 10 est rempli avec des mesures |
+| **8. Preuve** | un petit projet et un vrai projet, trois essais | le tableau de la section 10 est rempli avec des mesures |
 
 Le retrait des relectures et des phrases est dans le lot 1 : plus tard, le parcours appellerait des agents disparus. Les lots 4 à 6 sont indépendants entre eux.
 
@@ -203,17 +203,15 @@ Le retrait des relectures et des phrases est dans le lot 1 : plus tard, le parco
 
 ### Précautions
 
-- consent-hub n'est **jamais modifié** : les essais se font sur une copie, avec vos réponses déjà enregistrées.
+- Un vrai projet n'est **jamais modifié** : les essais se font sur une copie jetable, hors du dépôt.
+
+- **Un projet passé s'oublie** (demande de l'utilisateur) : ni son nom ni son contenu ne restent dans le plan, le code, les documents ou la mémoire.
 
 - Les user stories de `/reverse-base` et leurs contrôles, comme la migration des anciens projets, restent les mêmes ; seul change celui qui les écrit.
 
-- **Anciens projets :** tout champ ajouté à un schéma est facultatif, et les nouvelles exigences ne valent que si `cadrage.parcours` vaut 2. Sinon, les empreintes changeraient et des validations déjà données tomberaient. À vérifier sur une copie de consent-hub : rien n'est à revalider.
+- **Anciens projets :** tout champ ajouté à un schéma est facultatif, et les nouvelles exigences ne valent que si `cadrage.parcours` vaut 2. Sinon, les empreintes changeraient et des validations déjà données tomberaient. À vérifier sur une copie : rien n'est à revalider.
 
-- **consent-hub** n'a pas de fiche d'évaluation : la construire depuis les décisions enregistrées, **hors du dépôt**, où les projets ne sont pas publiés.
-
-- **`garage`** : sa fiche et ses documents se reprennent de git (`git show b7e079e:tests/evaluation/projets/garage/...`), dans un dossier temporaire, avec le script `jouer.py`.
-
-- **Dépense des essais :** 3 $ au plus par essai `garage`, 8 $ par essai consent-hub, soit 36 $ au plus, point de contrôle compris. Le script coupe à ces montants. Le travail de refonte lui-même n'est pas compté ici.
+- **Dépense des essais :** 3 $ au plus par petit essai, 36 $ au plus en tout, point de contrôle compris. Le script coupe à ces montants. Le travail de refonte lui-même n'est pas compté ici.
 
 ## 9 bis. État vérifié le 30 décembre 2026
 
@@ -229,14 +227,14 @@ Avant la suppression de `tests/`, à la demande de l'utilisateur, la suite donna
 | Questions | 110 | 8 au plus, et un tableau | 0 |
 | Validations | 7 | 1 | 0 |
 | Sous-agents | 13 | 0 | 0 |
-| Coût consent-hub | environ 33 $ | 6 $ au plus | 2,91 $ |
+| Coût d'un vrai projet | environ 33 $ | 6 $ au plus | 2,91 $ |
 | Contexte maximal | 325 000 jetons | 120 000 | non relevé |
 | Consignes chargées | environ 80 Ko | 25 Ko au plus | 1 Ko |
 | Écarts avec vos décisions | 0 | 0 | 8 au moins |
 | Défauts SQL de l'audit | 8 | 0 | 0 |
 | Script comparé au schéma validé | oui | oui | non |
 
-**Où se gagne la différence.** Dans vos essais de comparaison (commit `b7e079e`), un chat seul obtient 10,5 à 11 points sur 12 et n'oublie aucune règle, mais fait 6 à 10 suppositions sans les signaler. SDD-DB ne gagnera donc pas en « modélisant mieux ». Il gagne sur quatre points : suppositions affichées, script conforme au schéma validé, décisions tenues, évolution sans perte cachée. Ce qui n'aide aucun des quatre est retiré. Mesure ajoutée au lot 8 : **0 supposition non signalée**.
+**Où se gagne la différence.** Dans les essais de comparaison, un chat seul obtient 10,5 à 11 points sur 12 et n'oublie aucune règle, mais fait 6 à 10 suppositions sans les signaler. SDD-DB ne gagnera donc pas en « modélisant mieux ». Il gagne sur quatre points : suppositions affichées, script conforme au schéma validé, décisions tenues, évolution sans perte cachée. Ce qui n'aide aucun des quatre est retiré. Mesure ajoutée au lot 8 : **0 supposition non signalée**.
 
 Le lot 8 se joue **trois fois** : un seul essai ne prouve rien. Si le coût ou la qualité manque la cible, on le dit, avec les chiffres.
 
@@ -262,10 +260,11 @@ L'utilisateur a délégué tous les choix techniques le 30 décembre 2026. **Pen
 | 14 | Les `liens` du dictionnaire sont facultatifs dans le nouveau parcours | le modèle les dit déjà ; les écrire deux fois coûte |
 | 15 | En NoSQL, le nombre maximum d'éléments d'une liste est demandé au modélisateur, qui l'écrit en hypothèse | un nombre inventé en silence finirait dans le script |
 | 16 | Les lots 1 à 6 sont dans un seul commit | le parcours, la validation et la conversion s'appellent entre eux : séparés, aucun ne marcherait seul |
+| 17 | Tout le format du premier lot s'obtient en une commande, `format tout` | l'essai réel a montré des allers-retours inutiles |
 
 ## 12. Avancement
 
-Travail repris sur une autre machine, depuis la version publique `a3bf55e`. L'audit, l'ancienne branche et le projet consent-hub n'y sont pas : les essais se font sur une copie de `projets/gestion-stock`, un ancien projet validé. Les mesures prévues sur consent-hub ne peuvent pas être faites ici.
+Les essais se font sur des copies jetables. Aucun projet n'est cité ici.
 
 | Lot | État | Notes |
 |---|---|---|
@@ -274,7 +273,7 @@ Travail repris sur une autre machine, depuis la version publique `a3bf55e`. L'au
 | 2 | à prouver en réel | 21 conversations d'essai sur 21 bien jugées par le garde-fou ; reste une vraie conversation |
 | 3 | fait | deux lots de quatre, puis un tableau ; une neuvième question n'est jamais posée ; une réponse à une question jamais montrée est refusée |
 | 4 | fait | obligatoires pour un nouveau projet, matrice, donnée mal rangée signalée |
-| 5 | fait, sauf consent-hub | la copie de consent-hub n'est pas sur cette machine |
+| 5 | fait | les défauts de la section 6 sont traités ; à revoir en essai réel |
 | 6 | fait | scripts SQL Server, BigQuery et DuckDB (« Autre ») déclarés conformes, script abîmé refusé ; plan de documents calculé pour MongoDB, script à voir en essai réel ; comparaison d'évolution vérifiée, son accord dans le chat non essayé |
 
 Non-régression : les anciens tests, relancés dans une copie jetable sur le nouveau moteur. Reverse : 507 réussites, 13 échecs qui cherchent les anciens noms d'agents. Le reste échoue surtout sur le nom des étapes et des fonctions remplacées ; les échecs hors de ce cas ont été lus par groupes, et trois vrais défauts en ont été corrigés.

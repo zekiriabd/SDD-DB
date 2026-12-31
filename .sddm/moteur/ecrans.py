@@ -61,11 +61,13 @@ def inventaire(projet: Path, textes: dict[str, str | None], normal, lieu_accepte
         vus, attendus = libelles_html(conversion.texte_brut(ecrit), normal) if ecrit.suffix.lower() in (".html", ".htm") else (None, set())
         cites = {normal(x["libelle"]).rstrip(" :*").strip() for f in liste if f["source"] == e["source"] for x in f["champs"] + f["actions"]}
         if e is next(f for f in liste if f["source"] == e["source"]):
-            pb += [f"{e['id']} : « {x} » est dans {e['source']} mais pas dans l'inventaire" for x in sorted(attendus - cites)]
+            if oublis := sorted(attendus - cites):
+                pb.append(f"{e['id']} : dans {e['source']} mais pas dans l'inventaire : {', '.join(f'« {x} »' for x in oublis)}")
         texte, legacy = textes[e["source"]], s["nature"] == "ecran-legacy"
         for c in e["champs"]:
             ici, d = f"{e['id']}, champ « {c['libelle']} »", c["destination"]
-            present = normal(c["libelle"]).rstrip(" :*").strip() in vus if vus is not None else texte is None or normal(c["libelle"]) in texte
+            nu = normal(c["libelle"]).rstrip(" :*").strip()
+            present = any(nu in v for v in vus) if vus is not None else texte is None or normal(c["libelle"]) in texte
             if not present and not lieu_accepte(c.get("lieu"), e["source"]):
                 pb.append(f"{ici} : libellé introuvable dans {e['source']}")
             if texte is None and not c.get("lieu"):

@@ -11,7 +11,7 @@
     projet.py livrer <projet> <base>             compare scripts/<base>.* au schéma validé, puis le copie dans sortie/
     projet.py evolution <projet> [version]       du schéma validé avant à l'actuel : changements et alertes
     projet.py livrer-evolution <projet> [repère] [version]
-    projet.py format <fichier> [fichier] [fichier]    format court des fichiers du modèle (questions, dictionnaire, mcd…)
+    projet.py format tout | <fichier>            format court : tout le premier lot, ou un fichier (questions, decisions, exemples…)
     projet.py dossier | questionnaire <projet>   écrit sortie/dossier.md, ou sortie/questionnaire.md et .csv, à faire remplir
     projet.py importer-reponses <projet> <fichier.csv> --auteur "Prénom Nom"    montre ce qui sera importé, avec un repère
     projet.py importer-reponses <projet> <repère>                               après un « Oui »
@@ -41,6 +41,8 @@ from moteur.commun import (DOCUMENTS, RACINE, ErreurProjet, a_approuver, charger
 
 COMMANDE = "python .sddm/moteur/projet.py"
 RELECTURE = "relecture-modele.md"
+CORRIGER = ("le lot est enregistré et effacé : le prochain ne contient que les éléments à corriger, avec leur id et les champs changés ; "
+            '"retirer": ["champ"] enlève un champ, "supprimer": true un élément')
 # Actions sur l'historique : leurs options sont des numéros de version.
 VERSIONS = ("versions", "comparer", "restaurer", "migration", "evolution")
 # Actions qui avancent d'après les validations, ou les montrent : aucune ne part d'une validation fausse.
@@ -72,6 +74,8 @@ def statut(projet: Path) -> dict:
     if ancien and (pb := legacy.reste(projet, sources) or legacy.refus(projet)):
         return _etape("preparer", "script", None, f"{COMMANDE} reprendre-base {projet.name}", pb)
     if pb := controles.extraction(projet):
+        if not ancien and charger(projet, "mcd") is not None:
+            pb = list(dict.fromkeys(pb + _sans_casser(_modele, projet, ancien)))      # tout dire en une fois : chaque aller-retour coûte
         return _etape("brouillon", "skill", "analyste", "Dictionnaire, dépendances et règles à écrire ou à corriger", pb)
     if pb := _modele(projet, ancien):
         return _etape("brouillon", "skill", "modelisateur", f"{notation.MOTS[methode(projet)]['modele']} à écrire ou à corriger", pb)
@@ -96,11 +100,26 @@ def _modele(projet: Path, ancien: bool) -> list[str]:
     """Tout ce qui empêche de présenter le modèle, en une fois quand c'est possible."""
     if charger(projet, "mcd") is None:
         return ["mcd.json : à écrire"]
-    if pb := controles.mcd(projet):
+    pb = controles.mcd(projet)
+    if pb and (ancien or controles.schema("mcd", charger(projet, "mcd"))):
         return pb
+    if pb:
+        return pb + _sans_casser(_alertes, projet)
+    return _alertes(projet) + ([] if ancien else neutre.calculer(projet))
+
+
+def _alertes(projet: Path) -> list[str]:
     m, d, q = (charger(projet, n) for n in ("mcd", "dictionnaire", "questions"))
-    pb = coherence.contradictions(m, d, charger(projet, "exemples") or neutre.EXEMPLES) + alertes.a_confirmer(m, d, q["questions"])
-    return pb + hypotheses.non_reportees(projet) + ([] if ancien else neutre.calculer(projet))
+    return (coherence.contradictions(m, d, charger(projet, "exemples") or neutre.EXEMPLES) + alertes.a_confirmer(m, d, q["questions"])
+            + hypotheses.non_reportees(projet))
+
+
+def _sans_casser(controle, *args) -> list[str]:
+    """Contrôle lancé en avance, sur un modèle encore fautif : s'il ne peut pas conclure, il sera refait après la correction."""
+    try:
+        return controle(*args)
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError, StopIteration, ErreurProjet):
+        return []
 
 
 def _relecture_due(projet: Path) -> bool:
@@ -261,7 +280,8 @@ def agir(projet: Path, a: argparse.Namespace) -> dict | str:
             e = statut(projet)
             return {"etape": e["etape"], "problemes": e.get("problemes", [])}
         case "enregistrer":
-            return rendre_statut(projet, lot.enregistrer(projet))
+            r = rendre_statut(projet, lot.enregistrer(projet))
+            return {**r, "corriger": CORRIGER} if r.get("problemes") else r
         case "accepter":
             return {**hypotheses.accepter(projet, validation.getpass.getuser()), **rendre_statut(projet)}
         case "presenter":
@@ -391,6 +411,11 @@ def main(argv: list[str] | None = None) -> int:
         res = executer(a)
     except ErreurProjet as exc:
         print(json.dumps({"erreur": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 1
+    except ModuleNotFoundError as exc:
+        paquet = {"docx": "python-docx"}.get(exc.name, exc.name)
+        print(json.dumps({"erreur": f"il manque le paquet Python « {paquet} » pour lire ces documents ; propose à l'utilisateur de l'installer, et fais-le "
+                                    f"s'il accepte : {Path(sys.executable).as_posix()} -m pip install {paquet}"}, ensure_ascii=False), file=sys.stderr)
         return 1
     print(res if isinstance(res, str) else json.dumps(res, ensure_ascii=False, separators=(",", ":")))
     return 0

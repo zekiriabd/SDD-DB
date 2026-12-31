@@ -22,8 +22,8 @@ Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", 
 
 ## Étape `decider` : `tableau`
 
-Montre le tableau **en entier**, une fois : point, hypothèse, raison, source. Une ligne `a_trancher` attend une vraie réponse, en premier. Demande : « Tout est bon, ou quelles lignes corriger ? »
-- « ok » : lance `accord`.
+Montre le tableau **en entier**, une fois : point, hypothèse, raison, source. Une ligne `a_trancher` attend une vraie réponse, en premier. Puis demande par AskUserQuestion : « Ces choix vous conviennent-ils ? », avec « Tout est bon » et « Je corrige des lignes » (il écrit lesquelles dans la réponse libre).
+- « Tout est bon », « ok » : lance `accord`.
 - Des lignes corrigées : enregistre-les comme des réponses, avec leurs conséquences, puis lance `accord` pour les autres.
 
 Un silence n'est pas un accord.

@@ -92,7 +92,8 @@ def alertes(mcd: dict, dico: dict) -> dict[str, str]:
                 out[f"VIDE:{e['id']}"] = f"{e['nom']} n'a aucune donnée. Que faut-il savoir sur elle, ou est-elle inutile ?"
         elif i["nature"] == "herite" and not e["attributs"] and not any(x["entite"] == e["id"] for r in mcd["associations"] for x in r["pattes"]):
             out[f"VIDE:{e['id']}"] = f"{e['nom']} est un sous-type sans donnée ni lien propre. Une donnée « type » dans son parent suffit-elle ?"
-        elif i["nature"] == "metier" and set(e["attributs"]) == set(i["attributs"]) and not est_date(e["id"]):
+        elif i["nature"] == "metier" and set(e["attributs"]) == set(i["attributs"]) and not est_date(e["id"]) \
+                and sum(any(x["entite"] == e["id"] for x in r["pattes"]) for r in mcd["associations"]) < 2:     # cité à plusieurs endroits : un vrai objet
             out[f"VIDE:{e['id']}"] = f"{e['nom']} ne contient que son identifiant. Est-ce un vrai objet du métier, ou une simple valeur ?"
     # Une dépendance déclarée remplace la question tirée des seuls noms.
     declarees = {f"TRANSITIVE:{a}" for x in dico.get("dependances") or [] for a in x["determine"]}
@@ -184,7 +185,7 @@ def _chemins(mcd: dict, nom) -> dict[str, str]:
             for ici, face in (p, p[::-1]):
                 if ici["max"] == "1":
                     vers.setdefault(ici["entite"], []).append((face["entite"], r))
-    out = {}
+    out, boucles = {}, set()
     for depart in vers:
         trouves: dict[str, list[list[dict]]] = {}
 
@@ -198,8 +199,9 @@ def _chemins(mcd: dict, nom) -> dict[str, str]:
         for cible, chemins in trouves.items():
             # Deux chemins qui partagent un lien répètent un cas signalé entre des entités plus proches.
             paire = next(((a, b) for n, a in enumerate(chemins) for b in chemins[n + 1:]
-                          if not {r["id"] for r in a} & {r["id"] for r in b}), None)
+                          if not {r["id"] for r in a} & {r["id"] for r in b} and frozenset(r["id"] for r in a + b) not in boucles), None)
             if paire and f"CHEMINS:{cible}:{depart}" not in out:
+                boucles.add(frozenset(r["id"] for c in paire for r in c))       # la même boucle vue de l'autre bout ne se redemande pas
                 a, b = (" puis ".join(r["nom"] for r in c) for c in paire)
                 out[f"CHEMINS:{depart}:{cible}"] = (f"{nom(depart)} mène à {nom(cible)} de deux façons : par {a}, et par {b}. "
                                                     f"Est-ce toujours le même élément de {nom(cible)} ?")

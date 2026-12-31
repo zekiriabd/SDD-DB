@@ -49,7 +49,9 @@ def enregistrer(projet: Path) -> dict:
         if not isinstance(listes, dict):
             pb.append(f"{nom} : un objet est attendu, comme dans {nom}.json")
             continue
-        listes = _sources_longues(listes)
+        listes = _sources_longues(_idem(listes))
+        if nom == "ecrans":
+            _ecrans_longs(projet, listes, actuel)
         neuf = json.loads(json.dumps(actuel or VIDES.get(nom, {})))
         if nom == "decisions":
             pb += _decider(listes, neuf, bilan)
@@ -60,6 +62,8 @@ def enregistrer(projet: Path) -> dict:
             _sources_des_dependances(neuf)
         elif nom == "mcd":
             for x in neuf["associations"]:      # la preuve de l'association vaut pour ses nombres, sauf preuve propre à une patte
+                if x.get("pattes") and all(p.get("verbe") for p in x["pattes"]):
+                    x.pop("phrases", None)      # le moteur les tire des verbes
                 for p in x.get("pattes") or []:
                     p.setdefault("sources", x.get("sources", []))
         if actuel is None:
@@ -130,6 +134,65 @@ def _reporter(nom: str, cle: str, elements: Any, neuf: dict, bilan: dict) -> lis
             for x in retirer:
                 connus[k].pop(x, None)
     return pb
+
+
+def _idem(listes: dict) -> dict:
+    """`"sources": "idem"` reprend celles de l'élément précédent : dix données tirées de la même phrase ne la recopient pas dix fois."""
+    for elements in listes.values():
+        avant = None
+        for e in elements if isinstance(elements, list) else []:
+            if isinstance(e, dict):
+                if e.get("sources") in ("idem", ["idem"]) and avant is not None:
+                    e["sources"] = avant
+                avant = e.get("sources", avant)
+    return listes
+
+
+ECRANS = """ecrans.json, une entrée par écran, dans ce même lot = {
+  ecrans: [{
+    id: ECR-000
+    source: SRC-000
+    champs: {"libellé exact d'un champ ou d'une colonne": "ATT-000" | "Q-000" | "raison de l'ignorer"}
+    actions?: {"libellé exact d'un bouton": "creer CPT-000" | "lire CPT-000" | "modifier CPT-000" | "supprimer CPT-000" | "ATT-000 = valeur" | "aucune"}
+  }]
+}"""
+
+
+def _ecrans_longs(projet: Path, listes: dict, actuel: dict | None) -> None:
+    """La forme courte d'un écran, un libellé et sa destination, devient la forme complète. Elle complète l'écran déjà écrit ; null retire un libellé."""
+    sources = {s["id"]: s for s in charger(projet, "cadrage")["sources"]}
+    avant = {e["id"]: e for e in (actuel or {"ecrans": []})["ecrans"]}
+    for e in listes.get("ecrans") or []:
+        if not isinstance(e, dict) or not (isinstance(e.get("champs"), dict) or isinstance(e.get("actions"), dict)):
+            continue
+        deja = avant.get(e.get("id"), {})
+        s = sources.get(e.get("source") or deja.get("source"), {})
+        ancien = s.get("nature") == "ecran-legacy"
+        for cle, faire in (("champs", lambda k, v: _champ(k, v, ancien)), ("actions", _action)):
+            if isinstance(e.get(cle), dict):
+                tous = {x["libelle"]: x for x in deja.get(cle, [])} | {k: v if v is None else faire(k, str(v).strip()) for k, v in e[cle].items()}
+                e[cle] = [x for x in tous.values() if x]
+        if not deja:
+            titre = Path(s.get("chemin", "écran")).stem
+            for k, v in {"titre": titre, "role": titre, "acteurs": []}.items():
+                e.setdefault(k, v)
+        if not (e.get("actions") or deja.get("actions")):
+            e["actions"] = [{"type": "aucune", "libelle": "aucune"}]
+
+
+def _champ(libelle: str, vers: str, ancien: bool) -> dict:
+    genre = "donnee" if re.fullmatch(r"ATT-\d{3,}", vers) else "question" if re.fullmatch(r"Q-\d{3,}", vers) else "ignore"
+    return {"libelle": libelle, "controle": "affichage" if genre == "ignore" else "saisie", "obligatoire": None, "lecture_seule": False,
+            **({"reprise": "abandonner" if genre == "ignore" else "garder"} if ancien else {}),
+            "destination": {"type": genre, "raison" if genre == "ignore" else "ref": vers or "sans objet"}}
+
+
+def _action(libelle: str, fait: str) -> dict:
+    if m := re.fullmatch(r"(creer|lire|modifier|supprimer)\s+(CPT-\d{3,})", fait):
+        return {"type": m[1], "concept": m[2], "libelle": libelle}
+    if m := re.fullmatch(r"(ATT-\d{3,})\s*=\s*(.+)", fait):
+        return {"type": "transition", "donnee": m[1], "vers": m[2].strip(), "libelle": libelle}
+    return {"type": "aucune", "libelle": libelle}
 
 
 def _sources_longues(x: Any, cle: str | None = None) -> Any:
@@ -207,19 +270,36 @@ def _type(s: Any, defs: dict, marge: str) -> str:
     return out + (f" /{s['pattern']}/" if "pattern" in s else "")
 
 
+# Champs que le format court tait : anciens, rares, ou remplis par le moteur. Le schéma complet les garde.
+TUS = {"mcd": {"phrases", "liens", "isolement_justifie"}, "dictionnaire": {"liens"},
+       "questions": {"serie", "recommandation", "auteur", "date", "justification", "destinataire", "attend_de", "concerne", "concernait", "enjeu", "origine", "depend_de"}}
+TOUT = ["dictionnaire", "regles", "mcd", "questions"]
+
+
 def format_court(noms: list[str]) -> str:
     """Le format d'un fichier du modèle, tiré de son schéma : « ? » veut dire facultatif. Le schéma complet reste la référence."""
-    possibles = sorted(f.name.removesuffix(".schema.json") for f in SCHEMAS.glob("*.schema.json"))
+    noms = TOUT if noms == ["tout"] else noms
+    possibles = ["tout"] + sorted(f.name.removesuffix(".schema.json") for f in SCHEMAS.glob("*.schema.json"))
     if not noms or any(n not in possibles for n in noms):
         raise ErreurProjet(f"précise le format : {', '.join(possibles)}")
-    ordinaires = "Ne s'écrit pas quand il vaut : " + " ; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in DEFAUTS.items()) + '. Une règle : `compris` vaut `enonce`.'
-    return "\n\n".join(['source = "SRC-001: citation exacte" | "SRC-001 (page 2): citation" | "RG-003" | "Q-002"', ordinaires, *map(_format, noms)])
+    ordinaires = "Facultatif, à ne pas écrire quand il vaut : " + " ; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in DEFAUTS.items()) + '. Une règle : `compris` vaut `enonce`.'
+    return "\n\n".join(['source = "SRC-001: citation exacte" | "SRC-001 (page 2): citation" | "RG-003" | "Q-002" ; `"sources": "idem"` reprend celles de l\'élément juste avant dans la liste', ordinaires, *map(_format, noms), *([ECRANS] if noms == TOUT else [])])
 
 
 def _format(nom: str) -> str:
-    s = json.loads((SCHEMAS / f"{nom}.schema.json").read_text(encoding="utf-8"))
+    # « string /^ENT-[0-9]{3,}$/ » se lit « ENT-000 » : même sens, trois fois plus court.
+    texte = re.sub(r"string /\^\(?([A-Z]{1,3}(?:\|[A-Z]{1,3})*)\)?-\[0-9\]\{3,\}\$/", lambda m: " | ".join(f"{x}-000" for x in m[1].split("|")), _long(nom))
+    commun = "\n    id: CTR-000\n    justifie_par: [RG-000 | Q-000] (1 au moins)"
+    return texte if commun not in texte else texte.replace(commun, "\n    id: CTR-000, justifie_par: [RG-000 | Q-000]   // dans chaque type", 1).replace(commun, "")
+
+
+def _long(nom: str) -> str:
+    s = json.loads((SCHEMAS / f"{nom}.schema.json").read_text(encoding="utf-8"), object_hook=lambda o: {k: v for k, v in o.items() if k not in TUS.get(nom, ())})
+    for cle, l in s["properties"].items():      # ce qui a une valeur ordinaire est facultatif à l'écriture
+        if "required" in (l.get("items") or {}):
+            l["items"]["required"] = [k for k in l["items"]["required"] if k not in DEFAUTS.get(cle, ()) and (cle, k) not in (("regles", "compris"), ("dependances", "sources"))]
     defs = s.get("$defs", {})
     out = [f"{nom}.json = {_type(s, defs, '')}"] + [f"{k} = {_type(v, defs, '')}" for k, v in defs.items()]
     if any(k in json.dumps(s) for k in ('"if"', '"dependentRequired"')):
-        out.append(f"Des règles entre champs existent en plus : « controler » les vérifie, le détail est dans .sddm/schemas/{nom}.schema.json.")
+        out.append(f"Des règles entre champs existent en plus : l'enregistrement les vérifie, le détail est dans .sddm/schemas/{nom}.schema.json.")
     return "\n".join(out)

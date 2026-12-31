@@ -111,7 +111,7 @@ def refus(questions: list[dict]) -> list[str]:
         if x := OUTIL.search(q["question"]):
             pb.append(f"{q['id']} : la question parle de l'outil (« {x[0]} »), pas du métier ; reformule-la ou retire-la en `non_applicable`")
         if not q.get("reponse"):
-            pb.append(f"{q['id']} : choisis une réponse, avec sa raison, et le statut `hypothese` ; l'utilisateur la corrigera")
+            pb.append(f"{q['id']} : choisis toi-même la `reponse` la plus probable, avec sa `raison` et le statut `hypothese` ; l'utilisateur la corrigera")
         elif not q.get("raison"):
             pb.append(f"{q['id']} : dis pourquoi cette réponse, dans `raison`")
     return pb
