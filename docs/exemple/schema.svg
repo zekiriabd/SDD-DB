@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 598" width="1270" height="598" font-family="'Segoe UI',Arial,sans-serif" role="img">
+<title>MPD : bibliotheque</title>
+<rect width="100%" height="100%" fill="#f3f5f9"/>
+<text x="30.0" y="42.0" font-size="21" fill="#172033" font-weight="650">MPD : bibliotheque</text>
+<text x="30.0" y="66.0" font-size="13" fill="#5b677d">schéma neutre, le même pour toutes les bases</text>
+<text x="30.0" y="84.0" font-size="13" fill="#5b677d">4 tables  |  repère exemple</text>
+<g transform="translate(95.0 325.0)">
+<g data-lien="fk_exemplaire_livre_id"><title>exemplaire.livre_id vers livre, obligatoire, suppression refusée</title><path d="M274.0 -19.5C335.0 -19.5 335.0 109.5 396.0 109.5" fill="none" stroke="#0b7d74" stroke-width="1.9"/><path d="M260.0 -19.5h14M269.0 -25.5v12M410.0 109.5h-14M410.0 102.5L397.0 109.5L410.0 116.5" fill="none" stroke="#0b7d74" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_emprunt_adherent_id"><title>emprunt.adherent_id vers adherent, obligatoire, suppression refusée</title><path d="M684.0 -135.5C745.0 -135.5 745.0 -26.5 806.0 -26.5" fill="none" stroke="#3457d5" stroke-width="1.9"/><path d="M670.0 -135.5h14M679.0 -141.5v12M820.0 -26.5h-14M820.0 -33.5L807.0 -26.5L820.0 -19.5" fill="none" stroke="#3457d5" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_emprunt_exemplaire_id"><title>emprunt.exemplaire_id vers exemplaire, obligatoire, suppression refusée</title><path d="M684.0 40.5C745.0 40.5 745.0 -3.5 806.0 -3.5" fill="none" stroke="#a8461b" stroke-width="1.9"/><path d="M670.0 40.5h14M679.0 34.5v12M820.0 -3.5h-14M820.0 -10.5L807.0 -3.5L820.0 3.5" fill="none" stroke="#a8461b" stroke-width="1.9"/>
+</g>
+<g data-table="adherent"><title>Personne inscrite à la bibliothèque</title>
+<rect x="410.0" y="-181.0" width="260.0" height="130.0" rx="8" fill="#fff" stroke="#3457d5" stroke-width="1.5"/>
+<path d="M410.0 -147.0V-173.0q0 -8 8 -8H662.0q8 0 8 8V-147.0Z" fill="#3457d5"/>
+<text x="422.0" y="-159.0" font-size="15" fill="#fff" font-weight="700">adherent</text>
+<rect x="420.0" y="-142.5" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="431.5" y="-132.0" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="451.0" y="-131.0" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="660.0" y="-131.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier auto</text>
+<rect x="411.0" y="-124.0" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="420.0" y="-119.5" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="427.5" y="-109.0" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="451.0" y="-108.0" font-size="13" fill="#172033" font-weight="650">numero</text>
+<text x="660.0" y="-108.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(10)</text>
+<text x="451.0" y="-85.0" font-size="13" fill="#172033" font-weight="650">nom</text>
+<text x="660.0" y="-85.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(100)</text>
+<rect x="411.0" y="-78.0" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="420.0" y="-73.5" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="427.5" y="-63.0" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="451.0" y="-62.0" font-size="13" fill="#172033" font-weight="650">adresse_mail</text>
+<text x="660.0" y="-62.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(254)</text>
+</g>
+<g data-table="livre"><title>Ouvrage au catalogue</title>
+<rect x="0.0" y="-65.0" width="260.0" height="130.0" rx="8" fill="#fff" stroke="#0b7d74" stroke-width="1.5"/>
+<path d="M0.0 -31.0V-57.0q0 -8 8 -8H252.0q8 0 8 8V-31.0Z" fill="#0b7d74"/>
+<text x="12.0" y="-43.0" font-size="15" fill="#fff" font-weight="700">livre</text>
+<rect x="10.0" y="-26.5" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="21.5" y="-16.0" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="41.0" y="-15.0" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="250.0" y="-15.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier auto</text>
+<rect x="1.0" y="-8.0" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="10.0" y="-3.5" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="17.5" y="7.0" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="41.0" y="8.0" font-size="13" fill="#172033" font-weight="650">isbn</text>
+<text x="250.0" y="7.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(13)</text>
+<text x="41.0" y="31.0" font-size="13" fill="#172033" font-weight="650">titre</text>
+<text x="250.0" y="30.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(200)</text>
+<rect x="1.0" y="38.0" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="54.0" font-size="13" fill="#172033" font-weight="650">auteur</text>
+<text x="250.0" y="53.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(150)</text>
+</g>
+<g data-table="exemplaire"><title>Copie d&#x27;un livre</title>
+<rect x="410.0" y="-5.0" width="260.0" height="186.0" rx="8" fill="#fff" stroke="#a8461b" stroke-width="1.5"/>
+<path d="M410.0 29.0V3.0q0 -8 8 -8H662.0q8 0 8 8V29.0Z" fill="#a8461b"/>
+<text x="422.0" y="17.0" font-size="15" fill="#fff" font-weight="700">exemplaire</text>
+<rect x="420.0" y="33.5" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="431.5" y="44.0" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="451.0" y="45.0" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="660.0" y="44.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier auto</text>
+<rect x="411.0" y="52.0" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="420.0" y="56.5" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="427.5" y="67.0" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="451.0" y="68.0" font-size="13" fill="#172033" font-weight="650">code_barres</text>
+<text x="660.0" y="67.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(20)</text>
+<text x="451.0" y="91.0" font-size="13" fill="#172033" font-weight="650">etat</text>
+<text x="660.0" y="90.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">texte(10)</text>
+<rect x="411.0" y="98.0" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="420.0" y="102.5" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="431.5" y="113.0" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="451.0" y="114.0" font-size="13" fill="#172033" font-weight="650">livre_id</text>
+<text x="660.0" y="113.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier</text>
+<path d="M410.0 123.0h260.0" stroke="#cfd7e4"/>
+<text x="422.0" y="138.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : etat parmi : bon, abîmé,</text>
+<text x="422.0" y="154.0" font-size="11.5" fill="#5b677d" xml:space="preserve">   retiré</text>
+<text x="422.0" y="170.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : livre_id</text>
+</g>
+<g data-table="emprunt"><title>Prêt d&#x27;un exemplaire à un adhérent</title>
+<rect x="820.0" y="-164.0" width="260.0" height="328.0" rx="8" fill="#fff" stroke="#7a3fc0" stroke-width="1.5"/>
+<path d="M820.0 -130.0V-156.0q0 -8 8 -8H1072.0q8 0 8 8V-130.0Z" fill="#7a3fc0"/>
+<text x="832.0" y="-142.0" font-size="15" fill="#fff" font-weight="700">emprunt</text>
+<rect x="830.0" y="-125.5" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="841.5" y="-115.0" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="861.0" y="-114.0" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="1070.0" y="-114.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier auto</text>
+<rect x="821.0" y="-107.0" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="861.0" y="-91.0" font-size="13" fill="#172033" font-weight="650">date_emprunt</text>
+<text x="1070.0" y="-91.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<text x="861.0" y="-68.0" font-size="13" fill="#172033" font-weight="650">date_retour_prevue</text>
+<text x="1070.0" y="-68.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="821.0" y="-61.0" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="861.0" y="-45.0" font-size="13" fill="#5b677d">date_retour</text>
+<text x="1070.0" y="-45.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="830.0" y="-33.5" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="841.5" y="-23.0" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="861.0" y="-22.0" font-size="13" fill="#172033" font-weight="650">adherent_id</text>
+<text x="1070.0" y="-22.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier</text>
+<rect x="821.0" y="-15.0" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="830.0" y="-10.5" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="841.5" y="0.0" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="861.0" y="1.0" font-size="13" fill="#172033" font-weight="650">exemplaire_id</text>
+<text x="1070.0" y="0.5" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">grand_entier</text>
+<path d="M820.0 10.0h260.0" stroke="#cfd7e4"/>
+<text x="832.0" y="25.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Unique : exemplaire_id si</text>
+<text x="832.0" y="41.0" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_retour est vide</text>
+<text x="832.0" y="57.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : date_retour_prevue &gt;</text>
+<text x="832.0" y="73.0" font-size="11.5" fill="#5b677d" xml:space="preserve">   date_emprunt</text>
+<text x="832.0" y="89.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Maximum : 5 lignes au plus par</text>
+<text x="832.0" y="105.0" font-size="11.5" fill="#5b677d" xml:space="preserve">   adherent_id, si date_retour est</text>
+<text x="832.0" y="121.0" font-size="11.5" fill="#5b677d" xml:space="preserve">   vide</text>
+<text x="832.0" y="137.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : adherent_id</text>
+<text x="832.0" y="153.0" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : exemplaire_id</text>
+</g>
+</g>
+<text x="30.0" y="564.0" font-size="12" fill="#5b677d">PK clé primaire, FK clé étrangère, U unique.  Gras : obligatoire, gris : facultatif.</text>
+<text x="30.0" y="582.0" font-size="12" fill="#5b677d">Fourche : plusieurs lignes, barre : une seule, rond et pointillé : lien facultatif.</text>
+</svg>

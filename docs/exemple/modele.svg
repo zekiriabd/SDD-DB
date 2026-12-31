@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1607 580" width="1607" height="580" font-family="'Segoe UI',Arial,sans-serif" role="img">
+<title>MCD : bibliotheque</title>
+<rect width="100%" height="100%" fill="#f3f5f9"/>
+<text x="30.0" y="42.0" font-size="21" fill="#172033" font-weight="650">MCD : bibliotheque</text>
+<text x="30.0" y="66.0" font-size="13" fill="#5b677d">Merise : le nombre s&#x27;écrit du côté de l&#x27;entité qui compte. Souligné : identifiant.</text>
+<g transform="translate(95.0 262.0)">
+<path d="M152.8 -79.5h14M166.8 -79.5C232.6 -79.5 232.6 -43.0 298.3 -43.0M312.3 -43.0h-14" fill="none" stroke="#5b677d" stroke-width="1.6"/>
+<path d="M465.0 -43.0h14M479.0 -43.0C543.4 -43.0 543.4 0.0 607.8 0.0M621.8 0.0h-14" fill="none" stroke="#5b677d" stroke-width="1.6"/>
+<path d="M155.6 79.5h14M169.6 79.5C230.6 79.5 230.6 43.0 291.6 43.0M305.6 43.0h-14" fill="none" stroke="#5b677d" stroke-width="1.6"/>
+<path d="M471.8 43.0h14M485.8 43.0C549.8 43.0 549.8 68.0 613.8 68.0L781.5 68.0C848.5 68.0 848.5 43.0 915.5 43.0L1095.8 43.0C1159.8 43.0 1159.8 22.7 1223.8 22.7M1237.8 22.7h-14" fill="none" stroke="#5b677d" stroke-width="1.6"/>
+<path d="M1087.8 0.0h14M1101.8 0.0C1162.8 0.0 1162.8 -22.7 1223.8 -22.7M1237.8 -22.7h-14" fill="none" stroke="#5b677d" stroke-width="1.6"/>
+<path d="M773.5 0.0h14M787.5 0.0C848.5 0.0 848.5 0.0 909.5 0.0M923.5 0.0h-14" fill="none" stroke="#5b677d" stroke-width="1.6"/>
+<g data-id="ENT-001">
+<rect x="0.0" y="23.0" width="155.6" height="113.0" rx="7.0" fill="#fff" stroke="#3457d5" stroke-width="1.8"/>
+<text x="77.8" y="46.0" font-size="14.5" fill="#3457d5" font-weight="700" text-anchor="middle">ADHERENT</text>
+<path d="M0.0 55.0h155.6" stroke="#3457d5" stroke-width="1.2"/>
+<text x="14.0" y="73.0" font-size="13" fill="#172033" text-decoration="underline" font-weight="600">numéro d&#x27;adhérent</text>
+<text x="14.0" y="96.0" font-size="13" fill="#172033">nom</text>
+<text x="14.0" y="119.0" font-size="13" fill="#172033">adresse mail</text>
+</g>
+<g data-id="ENT-002">
+<rect x="2.8" y="-136.0" width="150.0" height="113.0" rx="7.0" fill="#fff" stroke="#3457d5" stroke-width="1.8"/>
+<text x="77.8" y="-113.0" font-size="14.5" fill="#3457d5" font-weight="700" text-anchor="middle">LIVRE</text>
+<path d="M2.8 -104.0h150.0" stroke="#3457d5" stroke-width="1.2"/>
+<text x="16.8" y="-86.0" font-size="13" fill="#172033" text-decoration="underline" font-weight="600">ISBN</text>
+<text x="16.8" y="-63.0" font-size="13" fill="#172033">titre</text>
+<text x="16.8" y="-40.0" font-size="13" fill="#172033">auteur</text>
+</g>
+<g data-id="ENT-003">
+<rect x="621.8" y="-45.0" width="151.8" height="90.0" rx="7.0" fill="#fff" stroke="#3457d5" stroke-width="1.8"/>
+<text x="697.6" y="-22.0" font-size="14.5" fill="#3457d5" font-weight="700" text-anchor="middle">EXEMPLAIRE</text>
+<path d="M621.8 -13.0h151.8" stroke="#3457d5" stroke-width="1.2"/>
+<text x="635.8" y="5.0" font-size="13" fill="#172033" text-decoration="underline" font-weight="600">code-barres</text>
+<text x="635.8" y="28.0" font-size="13" fill="#172033">état</text>
+</g>
+<g data-id="ENT-004">
+<rect x="1237.8" y="-68.0" width="179.0" height="136.0" rx="7.0" fill="#fff" stroke="#3457d5" stroke-width="1.8"/>
+<text x="1327.3" y="-45.0" font-size="14.5" fill="#3457d5" font-weight="700" text-anchor="middle">EMPRUNT</text>
+<path d="M1237.8 -36.0h179.0" stroke="#3457d5" stroke-width="1.2"/>
+<text x="1251.8" y="-18.0" font-size="13" fill="#172033" text-decoration="underline" font-weight="600">identifiant technique</text>
+<text x="1251.8" y="5.0" font-size="13" fill="#172033">date d&#x27;emprunt</text>
+<text x="1251.8" y="28.0" font-size="13" fill="#172033">date de retour prévue</text>
+<text x="1251.8" y="51.0" font-size="13" fill="#172033">date de retour</text>
+</g>
+<g data-id="REL-001">
+<rect x="312.3" y="-63.0" width="152.7" height="40.0" rx="20.0" fill="#fff" stroke="#0b7d74" stroke-width="1.8"/>
+<text x="388.7" y="-40.0" font-size="14.5" fill="#0b7d74" font-weight="700" text-anchor="middle">POSSEDER</text>
+</g>
+<g data-id="REL-002">
+<rect x="305.6" y="23.0" width="166.2" height="40.0" rx="20.0" fill="#fff" stroke="#0b7d74" stroke-width="1.8"/>
+<text x="388.7" y="46.0" font-size="14.5" fill="#0b7d74" font-weight="700" text-anchor="middle">EMPRUNTER</text>
+</g>
+<g data-id="REL-003">
+<rect x="923.5" y="-20.0" width="164.3" height="40.0" rx="20.0" fill="#fff" stroke="#0b7d74" stroke-width="1.8"/>
+<text x="1005.7" y="3.0" font-size="14.5" fill="#0b7d74" font-weight="700" text-anchor="middle">CONCERNER</text>
+</g>
+<text x="159.8" y="-85.5" font-size="13" fill="#a8461b" font-weight="700" text-anchor="start" data-pres="ENT-002" paint-order="stroke" stroke="#f3f5f9" stroke-width="5" stroke-linejoin="round">0,n</text>
+<text x="614.8" y="-6.0" font-size="13" fill="#a8461b" font-weight="700" text-anchor="end" data-pres="ENT-003" paint-order="stroke" stroke="#f3f5f9" stroke-width="5" stroke-linejoin="round">1,1</text>
+<text x="162.6" y="73.5" font-size="13" fill="#a8461b" font-weight="700" text-anchor="start" data-pres="ENT-001" paint-order="stroke" stroke="#f3f5f9" stroke-width="5" stroke-linejoin="round">0,n</text>
+<text x="1230.8" y="16.7" font-size="13" fill="#a8461b" font-weight="700" text-anchor="end" data-pres="ENT-004" paint-order="stroke" stroke="#f3f5f9" stroke-width="5" stroke-linejoin="round">1,1</text>
+<text x="1230.8" y="-28.7" font-size="13" fill="#a8461b" font-weight="700" text-anchor="end" data-pres="ENT-004" paint-order="stroke" stroke="#f3f5f9" stroke-width="5" stroke-linejoin="round">1,1</text>
+<text x="780.5" y="-6.0" font-size="13" fill="#a8461b" font-weight="700" text-anchor="start" data-pres="ENT-003" paint-order="stroke" stroke="#f3f5f9" stroke-width="5" stroke-linejoin="round">0,n</text>
+</g>
+<text x="30.0" y="456.0" font-size="12" fill="#5b677d">Lecture des cardinalités, à vérifier :</text>
+<text x="30.0" y="474.0" font-size="12" fill="#5b677d">POSSEDER : chaque LIVRE existe en 0 à plusieurs EXEMPLAIRE</text>
+<text x="30.0" y="492.0" font-size="12" fill="#5b677d">POSSEDER : chaque EXEMPLAIRE est une copie de exactement 1 LIVRE</text>
+<text x="30.0" y="510.0" font-size="12" fill="#5b677d">EMPRUNTER : chaque ADHERENT fait 0 à plusieurs EMPRUNT</text>
+<text x="30.0" y="528.0" font-size="12" fill="#5b677d">EMPRUNTER : chaque EMPRUNT est fait par exactement 1 ADHERENT</text>
+<text x="30.0" y="546.0" font-size="12" fill="#5b677d">CONCERNER : chaque EMPRUNT concerne exactement 1 EXEMPLAIRE</text>
+<text x="30.0" y="564.0" font-size="12" fill="#5b677d">CONCERNER : chaque EXEMPLAIRE est prêté par 0 à plusieurs EMPRUNT</text>
+</svg>
