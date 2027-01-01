@@ -30,8 +30,10 @@ python bootstrap.py --harness claude   # un seul
 
 L'IA peut modifier l'application quand vous le lui demandez.
 
+`requirements.txt` fixe la version de chaque module Python ; `requirements-essais.txt` contient ceux qui ne servent qu'aux essais et à la lecture d'une base. La version de l'outil s'affiche avec `python .sddm/moteur/projet.py --version`.
+
 ## Le garde-fou
 
 Il protège vos mots de passe, vos validations et les fichiers calculés par le moteur dans `projets/`. C'est une aide contre les erreurs ordinaires, pas une barrière étanche.
 
-Il vérifie votre « Oui » dans Claude Code. **Sous Codex et Gemini CLI, ce contrôle n'existe pas.**
+Dans Claude Code, il lit votre « Oui » dans la conversation, puis remet au moteur un jeton signé qui ne sert qu'une fois : sans lui, rien n'est validé. **Sous Codex et Gemini CLI, ce contrôle n'existe pas.**

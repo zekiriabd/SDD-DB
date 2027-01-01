@@ -16,7 +16,9 @@ Les scripts ne créent pas d'eux-mêmes les rôles ni les droits d'accès : pré
 
 ## Essayer les scripts
 
-L'essai se fait sur un serveur temporaire, que l'outil lance sur votre machine puis arrête. Il n'installe rien et ne touche pas à votre serveur. Pour concevoir, l'outil ne se connecte jamais à vos bases : seul `/reverse-base` en lit une, à votre demande.
+**C'est facultatif, et désactivé par défaut** : vous le choisissez au départ, ou plus tard en le demandant. S'il manque un programme, l'outil vous demande avant de l'installer.
+
+L'essai se fait sur un serveur temporaire, que l'outil lance sur votre machine puis arrête. Il ne touche pas à votre serveur. Pour concevoir, l'outil ne se connecte jamais à vos bases : seul `/reverse-base` en lit une, à votre demande.
 
 L'outil se sert de Docker si l'image de la base est déjà téléchargée, sinon des programmes déjà installés.
 
@@ -24,15 +26,23 @@ L'outil se sert de Docker si l'image de la base est déjà téléchargée, sinon
 |---|---|---|
 | SQL Server | LocalDB (Windows) et `pyodbc` ; l'outil y crée sa propre instance, `SddModelisation`, qui reste en place | aucune |
 | PostgreSQL | PostgreSQL installé et `psycopg2-binary` | `postgres:18-alpine` |
-| MySQL | MySQL Server installé et `cryptography` | `mysql:8.4` |
+| MySQL | MySQL Server installé et `pymysql cryptography` | `mysql:8.4` |
 | MongoDB | MongoDB Server et `mongosh` installés, et `pymongo` | `mongo:8.0` |
 | DynamoDB | Java et l'émulateur officiel | `amazon/dynamodb-local:3.3.2` |
 | Firestore | Java et l'émulateur officiel, celui de `firebase-tools` | aucune |
 | Oracle | Docker obligatoire, et `oracledb` | `container-registry.oracle.com/database/free:latest-lite` |
 
-Avec Docker, gardez aussi le module Python cité (`psycopg2-binary`, `cryptography`, `pymongo` ou `oracledb`).
+Avec Docker, gardez aussi le module Python cité (`psycopg2-binary`, `pymysql cryptography`, `pymongo` ou `oracledb`).
 
-Sans cela, le script est livré quand même, et le rapport dit « non exécuté ».
+Sans essai, le script est livré quand même, et le rapport dit « non exécuté ».
+
+Sur SQL Server et PostgreSQL, le script crée tout, ou rien : une erreur annule l'ensemble. MySQL et Oracle ne savent pas annuler une création de table : repartez alors d'une base vide.
+
+## Le contrôle de sécurité
+
+Tout ce que l'IA écrit est contrôlé deux fois : avant la livraison, et avant un essai. L'outil n'accepte que les ordres qu'il connaît. Il refuse par exemple `DROP`, `GRANT`, `EXEC`, la lecture d'un fichier, un texte ambigu ou un caractère invisible, et tout ce qui remplacerait un trigger écrit par le moteur.
+
+Ce contrôle dit ce que le script a le droit de faire, **pas si une règle est juste**.
 
 ## Ce que « conforme » veut dire
 

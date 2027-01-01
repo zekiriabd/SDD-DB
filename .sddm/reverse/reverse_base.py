@@ -24,7 +24,6 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[1]
 sys.path.insert(0, str(ICI))
-sys.path.append(str(ICI.parent / "pilotes"))
 
 from sdd_reverse import db_introspect as dbi  # noqa: E402
 from sdd_reverse.atomic_write_local import atomic_write_text  # noqa: E402

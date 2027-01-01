@@ -38,6 +38,8 @@ L'outil a beaucoup changé depuis : ces chiffres sont à remesurer.
 
 ## Limites connues
 
+- Le contrôle de sécurité ne juge pas la logique, et il n'a pas été vérifié par un expert extérieur.
+- Une phrase piégée dans une image n'est pas détectée.
 - La logique d'une vue ou d'un trigger écrit par l'IA n'est pas vérifiée.
 - Pour un script NoSQL écrit par l'IA, le contrôle cherche surtout des noms.
 - Les scripts ne créent pas d'eux-mêmes les rôles ni les droits d'accès.

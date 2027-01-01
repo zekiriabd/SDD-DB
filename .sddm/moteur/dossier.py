@@ -474,7 +474,8 @@ def _decisions(p: Projet) -> list[str]:
     m, cles = d["moteur"], d["cle_primaire"]
     lignes = [("Base de données", f"{MOTEURS.get(m['nom']) or m['saisi'] or 'autre'}{' ' + m['version'] if m['version'] else ''}",
                selon("moteur")),
-              (f"Clé de chaque {'collection' if p.documents else 'table'}", CLES[cles["strategie"]], selon("cle_primaire"))]
+              (f"Clé de chaque {'collection' if p.documents else 'table'}", CLES[cles["strategie"]],
+               "choisie au départ" if (p.f["cadrage"] or {}).get("cle") and not p.documents else selon("cle_primaire"))]
     lignes += [(f"Clé de {p.ref(e)}", CLES[s], selon("cle_primaire")) for e, s in cles["exceptions"].items()]
     lignes += [("Écriture des noms", f"{d['nommage']} (exemple : {NOMS[d['nommage']]})",
                 selon("nommage")),

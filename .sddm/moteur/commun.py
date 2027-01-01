@@ -9,6 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+VERSION = "2.0.0"
 RACINE = Path(__file__).resolve().parents[2]
 SCHEMAS = RACINE / ".sddm" / "schemas"
 DOSSIERS = {"regles": "regle", "documents": "document",

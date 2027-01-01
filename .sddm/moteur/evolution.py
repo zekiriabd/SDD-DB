@@ -10,7 +10,7 @@ import json
 import re
 from pathlib import Path
 
-from moteur import bases, neutre, traduction, validation, versions
+from moteur import bases, neutre, remise, securite, traduction, validation, versions
 from moteur.commun import ErreurProjet, a_approuver, charger, empreinte
 
 GENRES = {"uniques": "unicité", "cles_etrangeres": "clé étrangère", "checks": "contrôle", "index": "index", "transitions": "cycle de vie", "verrous": "verrou",
@@ -190,24 +190,33 @@ def livrer(projet: Path, repere: str | None, n: int | None = None) -> dict:
     faits, alertes = comparer(ancien, neutre.schema(projet))
     if alertes:
         validation.confirmer(projet, "livrer-evolution", empreinte([depart, faits, alertes]), repere or "")
-    out, essais = [], {}
+    out, essais, perdus = [], {}, _perdus(faits)
     for b in filter(bases.est_sql, charger(projet, "cadrage")["bases"]):
         f = projet / "scripts" / f"{bases.fichier(b)}.evolution.sql"
         if not f.is_file():
             raise ErreurProjet(f"écris d'abord projets/{projet.name}/scripts/{f.name}")
         texte = f.read_text(encoding="utf-8-sig")
+        moteur = "\n".join((traduction.ecrire(neutre.schema(projet), b) or {}).values())
+        if pb := securite.controler(texte, b, "evolution", moteur, perdus):
+            return {"conforme": False, "securite": [f"{f.name}, {x}" for x in pb], "a_faire": "retire du script ce qui est refusé"}
         oublis = [x for x in faits if not re.search(rf"(?<!\w){re.escape(_cible(x))}(?!\w)", texte, re.I)]
         if oublis:
             return {"conforme": False, "ecarts": [f"{f.name} ne parle pas de : {x}" for x in oublis]}
-        essais[bases.nom(b)] = e = traduction.essayer_evolution(ancien, neutre.schema(projet), b, texte)
+        essais[bases.nom(b)] = e = (traduction.essayer_evolution(ancien, neutre.schema(projet), b, texte, perdus) if remise.essai_voulu(projet)
+                                    else {"verdict": "non_essaye", "raison": "l'utilisateur lance lui-même ses scripts"})
         if e["verdict"] == "echec":
             return {"conforme": False, "ecarts": [f"{f.name}, joué sur une base d'essai vide : {x}" for x in e["problemes"]]}
         (projet / "sortie" / f.name).write_bytes(f.read_bytes())
         out.append(f"projets/{projet.name}/sortie/{f.name}")
     joue = essais and all(e["verdict"] == "essaye" for e in essais.values())
     return {"conforme": True, "fichiers": out, "essais": essais,
-            "annonce": f"Chaque changement est dans le script. {'Joué sur une base d’essai vide, il mène bien au nouveau schéma' if joue else 'Non exécuté'} : "
+            "annonce": f"Chaque changement est dans le script, aucun ordre dangereux trouvé. {'Joué sur une base d’essai vide, il mène bien au nouveau schéma' if joue else 'Non exécuté'} : "
                        "essayez-le sur une copie de la vraie base, avec ses données."}
+
+
+def _perdus(faits: list[str]) -> set[str]:
+    """Les tables et colonnes que ces changements suppriment : rien d'autre ne peut l'être."""
+    return {m[1].lower() for x in faits if (m := re.search(r"supprimer la (?:table|colonne) (\S+)$", x))}
 
 
 def _cible(fait: str) -> str:

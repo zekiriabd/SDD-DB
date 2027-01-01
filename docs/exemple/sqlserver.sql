@@ -5,6 +5,11 @@ SET NUMERIC_ROUNDABORT OFF;
 SET NOCOUNT ON;
 GO
 
+-- Tout est créé, ou rien. Sans la ligne « Terminé » à la fin, rien n'a été créé.
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+GO
+
 CREATE TABLE [dbo].[adherent] (
     [id] BIGINT IDENTITY(1,1) NOT NULL,
     [numero] NVARCHAR(10) NOT NULL,
@@ -14,6 +19,8 @@ CREATE TABLE [dbo].[adherent] (
     CONSTRAINT [uq_adherent_numero] UNIQUE ([numero]),
     CONSTRAINT [uq_adherent_adresse_mail] UNIQUE ([adresse_mail])
 );
+GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
 GO
 
 CREATE TABLE [dbo].[livre] (
@@ -25,6 +32,8 @@ CREATE TABLE [dbo].[livre] (
     CONSTRAINT [uq_livre_isbn] UNIQUE ([isbn])
 );
 GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
+GO
 
 CREATE TABLE [dbo].[exemplaire] (
     [id] BIGINT IDENTITY(1,1) NOT NULL,
@@ -35,6 +44,8 @@ CREATE TABLE [dbo].[exemplaire] (
     CONSTRAINT [uq_exemplaire_code_barres] UNIQUE ([code_barres]),
     CONSTRAINT [ck_exemplaire_etat] CHECK ([etat] COLLATE Latin1_General_100_BIN2 IN (N'bon', N'abîmé', N'retiré'))
 );
+GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
 GO
 
 CREATE TABLE [dbo].[emprunt] (
@@ -48,6 +59,8 @@ CREATE TABLE [dbo].[emprunt] (
     CONSTRAINT [ck_emprunt_date_retour_prevue_date_emprunt] CHECK ([date_retour_prevue] > [date_emprunt])
 );
 GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
+GO
 
 ALTER TABLE [dbo].[exemplaire] ADD CONSTRAINT [fk_exemplaire_livre_id]
     FOREIGN KEY ([livre_id]) REFERENCES [dbo].[livre] ([id]) ON DELETE NO ACTION;
@@ -56,12 +69,16 @@ ALTER TABLE [dbo].[emprunt] ADD CONSTRAINT [fk_emprunt_adherent_id]
 ALTER TABLE [dbo].[emprunt] ADD CONSTRAINT [fk_emprunt_exemplaire_id]
     FOREIGN KEY ([exemplaire_id]) REFERENCES [dbo].[exemplaire] ([id]) ON DELETE NO ACTION;
 GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
+GO
 
 CREATE INDEX [ix_exemplaire_livre_id] ON [dbo].[exemplaire] ([livre_id]);
 CREATE UNIQUE INDEX [uq_emprunt_exemplaire_id] ON [dbo].[emprunt] ([exemplaire_id])
     WHERE [date_retour] IS NULL;
 CREATE INDEX [ix_emprunt_adherent_id] ON [dbo].[emprunt] ([adherent_id]);
 CREATE INDEX [ix_emprunt_exemplaire_id] ON [dbo].[emprunt] ([exemplaire_id]);
+GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
 GO
 
 EXEC sys.sp_addextendedproperty N'MS_Description', N'Personne inscrite à la bibliothèque', N'SCHEMA', N'dbo', N'TABLE', N'adherent';
@@ -87,6 +104,8 @@ EXEC sys.sp_addextendedproperty N'MS_Description', N'Jour où l''exemplaire est 
 EXEC sys.sp_addextendedproperty N'MS_Description', N'Association EMPRUNTER', N'SCHEMA', N'dbo', N'TABLE', N'emprunt', N'COLUMN', N'adherent_id';
 EXEC sys.sp_addextendedproperty N'MS_Description', N'Association CONCERNER', N'SCHEMA', N'dbo', N'TABLE', N'emprunt', N'COLUMN', N'exemplaire_id';
 GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
+GO
 
 CREATE TRIGGER [dbo].[tr_emprunt_maximum_adherent_id] ON [dbo].[emprunt]
 AFTER INSERT, UPDATE AS
@@ -103,4 +122,14 @@ BEGIN
         GROUP BY x.[adherent_id] HAVING COUNT(*) > 5)
         THROW 50001, N'emprunt : au plus 5 lignes par adherent_id (RG-005)', 1;
 END;
+GO
+IF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;
+GO
+
+COMMIT TRANSACTION;
+PRINT N'Terminé : tout est créé.';
+GO
+SET NOEXEC OFF;
+GO
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 GO

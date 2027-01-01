@@ -123,6 +123,21 @@
         "pattern": "^(autre-(sql|nosql):)?[a-z0-9][a-z0-9-]*$"
       }
     },
+    "cle": {
+      "description": "Clé primaire choisie au départ pour les tables. Absent : numéro automatique, comme avant cette question.",
+      "enum": [
+        "numero",
+        "uuid",
+        "mixte"
+      ]
+    },
+    "essai": {
+      "description": "oui : à la fin, l'outil joue les scripts sur une base temporaire. Absent ou non : l'utilisateur les relit et les lance lui-même.",
+      "enum": [
+        "non",
+        "oui"
+      ]
+    },
     "exigence": {
       "description": "forte : une relecture isolée du modèle, une seule fois.",
       "enum": [

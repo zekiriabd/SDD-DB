@@ -195,7 +195,7 @@ def _connect_pyodbc(conn_str: str):  # noqa: ANN202
     except ImportError as exc:
         raise ReverseDbError(
             "[REVERSE_DB_UNREACHABLE] pyodbc not installed — "
-            "`python -m pip install pyodbc psycopg2-binary` (needs ODBC Driver 18)",
+            "`python -m pip install pyodbc` (needs ODBC Driver 18)",
             "[REVERSE_DB_UNREACHABLE]",
         ) from exc
     try:
@@ -221,7 +221,7 @@ def _connect_psycopg(conn_str: str):  # noqa: ANN202
         except ImportError as exc:
             raise ReverseDbError(
                 "[REVERSE_DB_UNREACHABLE] psycopg2/psycopg not installed — "
-                "`python -m pip install pyodbc psycopg2-binary`",
+                "`python -m pip install psycopg2-binary`",
                 "[REVERSE_DB_UNREACHABLE]",
             ) from exc
     try:
@@ -244,7 +244,7 @@ def _connect_oracledb(conn_str: str):  # noqa: ANN202
     except ImportError as exc:
         raise ReverseDbError(
             "[REVERSE_DB_UNREACHABLE] python-oracledb not installed — "
-            "`python -m pip install pyodbc psycopg2-binary`",
+            "`python -m pip install oracledb`",
             "[REVERSE_DB_UNREACHABLE]",
         ) from exc
     try:
@@ -302,7 +302,7 @@ def _connect_mysql(conn_str: str):  # noqa: ANN202
         except ImportError as exc:
             raise ReverseDbError(
                 "[REVERSE_DB_UNREACHABLE] mysql-connector-python / PyMySQL not installed — "
-                "`python -m pip install pyodbc psycopg2-binary`",
+                "`python -m pip install pymysql cryptography`",
                 "[REVERSE_DB_UNREACHABLE]",
             ) from exc
     try:

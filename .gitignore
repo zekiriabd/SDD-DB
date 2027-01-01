@@ -18,9 +18,6 @@ cle-validation*
 !.vscode/settings.json
 .idea/
 
-# Lanceur généré par pip : inutile ici, et il garde le chemin du poste qui l'a installé
-.sddm/pilotes/bin/
-
 # Projets de travail : ils sont de passage, aucun n'est publié
 projets/*
 
@@ -28,3 +25,6 @@ projets/*
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Tests : ils restent sur le poste, jamais publiés
+/tests/

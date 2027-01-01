@@ -1,0 +1,8 @@
+# Facultatif : seulement pour essayer un script sur une base temporaire, ou pour lire une base existante.
+# N'installez que la ligne de votre base.
+pyodbc==5.3.0             # SQL Server
+psycopg2-binary==2.9.12   # PostgreSQL
+pymysql==1.2.4            # MySQL
+cryptography==50.0.1      # MySQL 8, connexion
+oracledb==26.2.0          # Oracle
+pymongo==4.20.3           # MongoDB

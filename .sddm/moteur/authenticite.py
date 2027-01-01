@@ -15,6 +15,7 @@ import json
 import os
 import re
 import secrets
+import time
 from pathlib import Path
 
 from moteur.commun import charger
@@ -56,6 +57,38 @@ def signer(v: dict) -> dict:
     """Le sceau seul est signé, pas le nom du dossier : il couvre le contenu et, de proche en proche, tout l'historique d'avant."""
     cle = _cle(creer=True)
     return {**v, "signature": {"poste": _poste(cle), "valeur": _hmac(cle, "validation", v["sceau"])}}
+
+
+# --- l'accord vu par le garde-fou -------------------------------------------------------------------
+# Le garde-fou a lu le « Oui » dans la conversation ; il le dit au moteur par un jeton signé, qui sert une fois. Une commande qui le contourne n'en a pas.
+DUREE = 600
+
+
+def _jeton(repere: str) -> Path:
+    return CLE.parent / "accords" / f"{repere}.json"
+
+
+def deposer_accord(repere: str) -> None:
+    f, quand = _jeton(repere), int(time.time())
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"quand": quand, "valeur": _hmac(_cle(creer=True), "accord", f"{repere} {quand}")}), encoding="ascii")
+
+
+def prendre_accord(repere: str) -> bool:
+    """Vrai si le garde-fou a vu cet accord. Le jeton est détruit, bon ou mauvais."""
+    f, cle = _jeton(repere), _cle()
+    try:
+        x = json.loads(f.read_text(encoding="ascii"))
+        return bool(cle) and 0 <= time.time() - x["quand"] + 5 <= DUREE + 5 and _egal(x["valeur"], _hmac(cle, "accord", f"{repere} {x['quand']}"))
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    finally:
+        f.unlink(missing_ok=True)
+
+
+def garde_fou_attendu() -> bool:
+    """Claude Code donne la conversation au garde-fou : un accord sans jeton y est toujours faux. Ailleurs, rien ne peut le vérifier."""
+    return bool(os.environ.get("CLAUDECODE"))
 
 
 # --- registre --------------------------------------------------------------------------------------

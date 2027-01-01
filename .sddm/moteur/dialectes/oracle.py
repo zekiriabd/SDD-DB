@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import re
 import secrets
-import sys
 import time
 import uuid
 from collections import Counter, defaultdict
@@ -24,7 +23,6 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from datetime import time as heure
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from typing import Any
 
 from moteur import calcul
@@ -37,7 +35,6 @@ ENTETE_TESTS, DEBUT_CAS, FIN_CAS = "SET DEFINE OFF", "", "ROLLBACK;"
 NOM, LIBELLE = "oracle", "Oracle Database"
 IMAGE = "container-registry.oracle.com/database/free:latest-lite"
 SERVICE = "FREEPDB1"
-PILOTES = Path(__file__).resolve().parents[2] / "pilotes"
 
 CONTROLE = " contrôlé"      # suffixe du type quand le contrôle DOM_ est présent
 DOMAINES = {
@@ -544,15 +541,10 @@ def decouper(script: str) -> list[str]:
 
 
 def _pilote():
-    if str(PILOTES) not in sys.path:
-        sys.path.append(str(PILOTES))
     try:
         import oracledb
     except ImportError as exc:
-        livres = sorted({f"{m[1]}.{m[2]}" for f in (PILOTES / "oracledb").glob("*.pyd") if (m := re.search(r"cp(\d)(\d+)-", f.name))})
-        ici = f"{sys.version_info[0]}.{sys.version_info[1]}"
-        raise BaseIndisponible(f"le pilote Oracle livré est fait pour Python {', '.join(livres)}, et celui-ci est en {ici} ; installe le paquet oracledb"
-                               if livres and ici not in livres else f"pilote oracledb introuvable : {exc}") from exc
+        raise BaseIndisponible("il manque le paquet Python oracledb : python -m pip install oracledb") from exc
     return oracledb
 
 

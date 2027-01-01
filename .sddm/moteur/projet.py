@@ -1,7 +1,7 @@
 """Pilote d'un projet, sans IA ; sortie JSON. `statut` dit l'étape et la casquette ; chaque autre action rend la suite.
 
     projet.py statut [projet]                    étape en cours ; sans projet, la liste des projets
-    projet.py preparer <projet> --methode merise|uml --bases sqlserver,bigquery --objectif "…" [--exigence forte] --anonymise
+    projet.py preparer <projet> --methode merise|uml --bases sqlserver,bigquery --objectif "…" [--exigence forte] [--cle uuid] [--essai oui] --anonymise
                                                  départ, ou documents ajoutés ou changés : inventaire et conversion en Markdown
     projet.py enregistrer <projet>               reporte modele/lot.json, tout ou rien, puis rend le statut
     projet.py accepter <projet> <repère>         l'utilisateur a répondu au tableau d'hypothèses : les lignes non corrigées sont acceptées
@@ -9,7 +9,8 @@
     projet.py valider <projet> <repère>          après un « Oui » de l'utilisateur à cette question, et seulement après
     projet.py schema <projet>                    le schéma neutre en court, à convertir pour chaque base
     projet.py livrer <projet> <base>             tables écrites par le moteur quand il sait, plus scripts/<base>.* ; compare, puis copie dans sortie/
-    projet.py essayer <projet> [base]            joue les scripts livrés sur une base d'essai créée puis supprimée, si un serveur d'essai est là
+    projet.py verifier <projet>                  avant de lancer un script à la main : est-ce bien le fichier contrôlé, sans danger ?
+    projet.py essayer <projet> [base]            avec --essai oui : joue les scripts livrés sur une base temporaire, créée puis supprimée
     projet.py evolution <projet> [version]       du schéma validé avant à l'actuel : changements et alertes
     projet.py livrer-evolution <projet> [repère] [version]
     projet.py format tout [exemples] | <fichier> format court : tout le premier lot, avec `exemples` pour un projet NoSQL, ou un fichier
@@ -36,8 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from moteur import (alertes, authenticite, bases, coherence, controles, conversion, dependances, dessin, dialectes, documents, dossier,  # noqa: E402
                     ecrans, evolution, fiche_documents, generation, generation_documents, hypotheses, lectures, legacy, lot, migration, modification,
-                    neutre, notation, preparation, questionnaire, remise, resume, validation, versions)
-from moteur.commun import (DOCUMENTS, RACINE, ErreurProjet, a_approuver, charger, console_utf8, dossier_projet, famille,  # noqa: E402
+                    neutre, notation, preparation, questionnaire, remise, resume, securite, validation, versions)
+from moteur.commun import (DOCUMENTS, RACINE, VERSION, ErreurProjet, a_approuver, charger, console_utf8, dossier_projet, famille,  # noqa: E402
                            methode, parcours)
 
 COMMANDE = "python .sddm/moteur/projet.py"
@@ -47,7 +48,7 @@ CORRIGER = ("le lot est enregistré et effacé : le prochain ne contient que les
 # Actions sur l'historique : leurs options sont des numéros de version.
 VERSIONS = ("versions", "comparer", "restaurer", "migration", "evolution")
 # Actions qui avancent d'après les validations, ou les montrent : aucune ne part d'une validation fausse.
-VERIFIEES = ("statut", "controler", "generer", "migration", "enregistrer", "dossier", "questionnaire", "accepter", "presenter", "valider", "schema", "livrer", "essayer",
+VERIFIEES = ("statut", "controler", "generer", "migration", "enregistrer", "dossier", "questionnaire", "accepter", "presenter", "valider", "schema", "livrer", "verifier", "essayer",
              "evolution", "livrer-evolution")
 ACTIONS = ("preparer", "inventaire", "convertir", "reprendre-base", "diagramme", "methode", "type-base", "format", "resume", "importer-reponses", "adopter",
            "verifier-modification", *dict.fromkeys(VERIFIEES + VERSIONS))
@@ -63,7 +64,7 @@ def statut(projet: Path) -> dict:
     """Première étape non terminée. Une correction ne fait jamais refaire ce qui est déjà juste."""
     ici = f"{COMMANDE} preparer {projet.name}"
     if charger(projet, "cadrage") is None:
-        return _etape("preparer", "skill", "analyste", "Projet à préparer : un seul écran de questions", **preparation.a_demander(projet))
+        return _etape("preparer", "skill", "analyste", "Projet à préparer : deux écrans de questions, tout au début", **preparation.a_demander(projet))
     if pb := controles.cadrage(projet):
         return _etape("preparer", "script", None, ici, pb)
     sources = charger(projet, "cadrage")["sources"]
@@ -95,6 +96,7 @@ def statut(projet: Path) -> dict:
                               "puis": f"{COMMANDE} livrer {projet.name} {b}"} for b in reste], schema=f"{COMMANDE} schema {projet.name}")
     f = remise.rapport(projet)
     return _etape("fin", "fin", None, f"Terminé. {remise.bilan(projet)}", **({"essayer": f"{COMMANDE} essayer {projet.name}"} if remise.a_essayer(projet) else {}),
+                  **({"ne_pas_lancer": x} if (x := {b: v["raisons"] for b, v in remise.verifier(projet).items() if not v["pret"]}) else {}),
                   rapport=f.relative_to(projet.parents[1]).as_posix())
 
 
@@ -159,6 +161,8 @@ def _presenter(projet: Path) -> dict:
         (projet / "sortie" / "dependances.md").write_text(dependances.matrice(dico), encoding="utf-8", newline="\n")
         fichiers["dependances"] = f"projets/{projet.name}/sortie/dependances.md"
     a_voir = lectures.avertissements(projet) + controles.avertissements(projet) + (dependances.orphelines(dico, charger(projet, "mcd")) if parcours(projet) == 2 else [])
+    a_voir += [f"{x['fichier']}, ligne {x['ligne']} : passage qui semble s'adresser à une IA, non suivi : « {x['extrait']} »"
+               for x in securite.consignes(projet, charger(projet, "cadrage")["sources"])[:10]]
     a_voir += hypotheses.alertes_ecartees((charger(projet, "questions") or {"questions": []})["questions"])
     if mpd:
         a_voir += mpd["avertissements"]
@@ -319,6 +323,9 @@ def agir(projet: Path, a: argparse.Namespace) -> dict | str:
             _schema_valide(projet)
             r = remise.livrer(projet, a.option or "")
             return {**r, "suite": rendre_statut(projet)} if r["conforme"] else r
+        case "verifier":
+            _schema_valide(projet)
+            return {"scripts": remise.verifier(projet)}
         case "essayer":
             if neutre.schema(projet) is None:
                 raise ErreurProjet("le modèle n'est pas encore écrit : rien à essayer")
@@ -406,7 +413,7 @@ def executer(a: argparse.Namespace) -> dict | str:
     if a.action == "preparer":
         if projet.is_dir() and (faux := authenticite.verifier(projet)[0]):
             raise ErreurProjet(" ; ".join(faux))
-        r = preparation.preparer(projet, a.methode, a.bases, a.objectif, a.exigence, a.anonymise)
+        r = preparation.preparer(projet, a.methode, a.bases, a.objectif, a.exigence, a.anonymise, a.essai, a.cle)
         return {**r, "suite": rendre_statut(projet)}
     if not projet.is_dir():
         if a.action != "statut":
@@ -420,6 +427,7 @@ def executer(a: argparse.Namespace) -> dict | str:
 def main(argv: list[str] | None = None) -> int:
     console_utf8()
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--version", action="version", version=f"SDD-DB {VERSION}")
     p.add_argument("action", choices=ACTIONS)
     p.add_argument("projet", nargs="?")
     p.add_argument("option", nargs="?", metavar="merise|uml|fichier|version|base|repère")
@@ -428,6 +436,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bases")
     p.add_argument("--objectif")
     p.add_argument("--exigence", choices=("normale", "forte"))
+    p.add_argument("--cle", choices=("numero", "uuid", "mixte"), help="clé primaire des tables : numéro automatique, UUID, ou les deux")
+    p.add_argument("--essai", choices=("non", "oui"), help="oui : l'utilisateur veut que l'outil joue les scripts sur une base temporaire")
     p.add_argument("--anonymise", action="store_true", help="l'utilisateur confirme qu'aucun document ne contient de donnée réelle de client")
     p.add_argument("--auteur")
     a = p.parse_args(argv)

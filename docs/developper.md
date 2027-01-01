@@ -30,8 +30,10 @@ python bootstrap.py --harness claude   # only one
 
 The AI may modify the application when you ask it to.
 
+`requirements.txt` pins the version of each Python module; `requirements-essais.txt` holds those needed only for trials and for reading a database. `python .sddm/moteur/projet.py --version` shows the version of the tool.
+
 ## The guard
 
 It protects your passwords, your approvals and the files computed by the engine in `projets/`. It helps against ordinary mistakes; it is not a watertight barrier.
 
-It verifies your "Oui" in Claude Code. **Under Codex and Gemini CLI, this check does not exist.**
+In Claude Code, it reads your "Oui" in the conversation, then hands the engine a signed token that works only once: without it, nothing is approved. **Under Codex and Gemini CLI, this check does not exist.**

@@ -45,7 +45,9 @@ The whole example, in French: [the rules](docs/exemple/regles.md), [the Merise m
 - **No silent guesses.** Whatever your sources do not say becomes a question, or an assumption that you accept or correct.
 - **Contradictions are never hidden.** You settle them, never the AI.
 - **Everything is traceable.** Every element cites its source: a document, a rule or one of your answers.
-- **The script is compared with the approved schema.** A forgotten column or a changed key is refused. If your machine allows it, the script is also run on a throwaway database.
+- **The script is compared with the approved schema.** A forgotten column or a changed key is refused.
+- **SQL written by the AI is checked before delivery.** A statement that deletes, grants rights, reads a file or leaves the database is refused.
+- **Nothing runs without you.** You review the script and run it yourself. If you ask for it, the tool tries it on a temporary database.
 - **Limits are written down.** The report says what each database does not guarantee.
 
 ```mermaid
@@ -64,7 +66,7 @@ You need Git, Python 3.10 or later, and Claude Code. Codex and Gemini CLI are su
 ```
 git clone https://github.com/zekiriabd/SDD-DB.git
 cd SDD-DB
-python -m pip install jsonschema lxml python-docx openpyxl pdfplumber
+python -m pip install -r requirements.txt
 python bootstrap.py
 ```
 

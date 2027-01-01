@@ -4,6 +4,7 @@ SQL Server, PostgreSQL, MySQL et Oracle : tables, clés, contrôles, index, cycl
 les vues et les règles en clair, dans `scripts/<base>.sql`, sans aucun CREATE TABLE. S'il y met des CREATE TABLE, son script remplace celui du moteur, et il
 est comparé en entier. MongoDB, Firestore et DynamoDB, quand le projet n'a que des bases NoSQL : tout vient du plan des documents.
 Un essai se fait dans une base neuve, au nom tiré au hasard, que le moteur crée puis supprime. Sans serveur, rien n'est installé : l'essai dit ce qui manque.
+Ce que l'agent a écrit passe par `securite` juste avant d'être joué, même s'il y est déjà passé à la livraison.
 """
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ import re
 from pathlib import Path
 from types import ModuleType
 
-from moteur import dialectes, dialectes_documents, neutre
+from moteur import dialectes, dialectes_documents, neutre, securite
 from moteur.commun import ErreurProjet, charger
 from moteur.dialectes.base import BaseIndisponible, attendu, ecarts
 
@@ -74,10 +75,25 @@ def est_complet(texte: str) -> bool:
 
 
 def assembler(debut: str, ajout: str, base: str) -> str:
-    """Le script du moteur, puis ce que l'agent ajoute."""
-    if not ajout.strip():
-        return debut
-    return f"{debut.rstrip()}\n\n-- Vues et règles particulières\n{ajout.strip()}\n" + ("GO\n" if base == "sqlserver" and not re.search(r"\bGO\s*$", ajout, re.I) else "")
+    """Le script du moteur, puis ce que l'agent ajoute. Sur SQL Server et PostgreSQL, tout est créé, ou rien : la part de l'agent est dans la même transaction."""
+    plus = f"-- Vues et règles particulières\n{ajout.strip()}" if ajout.strip() else ""
+    if base == "postgresql":
+        return "\n\n".join(x for x in (debut.rstrip().removesuffix("COMMIT;").rstrip(), plus, "COMMIT;") if x) + "\n"
+    if base == "sqlserver":
+        return _tout_ou_rien(debut, plus)
+    return f"{debut.rstrip()}\n\n{plus}\n" if plus else debut
+
+
+SUITE = "GO\nIF @@ERROR <> 0 OR @@TRANCOUNT = 0 SET NOEXEC ON;\nGO"
+
+
+def _tout_ou_rien(debut: str, plus: str) -> str:
+    """Une transaction sur plusieurs lots : après une erreur, plus rien ne s'exécute, et tout s'annule à la fin."""
+    lots = [x.strip("\n") for t in (debut, plus) for x in re.split(r"^[ \t]*GO[ \t]*$", t, flags=re.M | re.I) if x.strip()]
+    return "\n".join([
+        lots[0], "GO", "", "-- Tout est créé, ou rien. Sans la ligne « Terminé » à la fin, rien n'a été créé.", "SET XACT_ABORT ON;", "BEGIN TRANSACTION;", "GO", "",
+        *(f"{x}\n{SUITE}\n" for x in lots[1:]),
+        "COMMIT TRANSACTION;", "PRINT N'Terminé : tout est créé.';", "GO", "SET NOEXEC OFF;", "GO", "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;", "GO", ""])
 
 
 # --- essai -------------------------------------------------------------------------------------------
@@ -86,24 +102,41 @@ def essayer(mpd: dict, base: str, debut: dict[str, str] | None, ajout: str, exem
     d = module(mpd, base)
     if d is None:
         return {"verdict": "non_essaye", "raison": "le moteur ne sait pas ouvrir cette base"}
+    moteur = "\n".join((debut or {}).values())
+    if pb := securite.controler(ajout, base, "ajout" if debut else "entier", moteur):
+        return {"verdict": "refuse", "problemes": pb}
     try:
-        pb, dit = _documents(d, mpd, debut or {}, exemples) if mpd["type"] != "relationnel" else (_tables(d, mpd, next(iter((debut or {}).values()), ""), ajout), None)
+        pb, dit = _documents(d, mpd, debut or {}, exemples) if mpd["type"] != "relationnel" else (_tables(d, mpd, base, moteur, ajout), None)
     except BaseIndisponible as exc:
         return {"verdict": "non_essaye", "raison": str(exc)}
     return {"verdict": "echec", "problemes": pb} if pb else {"verdict": "essaye", **({"support": dit} if dit else {})}
 
 
-def _tables(d: ModuleType, mpd: dict, debut: str, ajout: str) -> list[str]:
+def _tables(d: ModuleType, mpd: dict, base: str, debut: str, ajout: str) -> list[str]:
+    """Le texte joué est exactement celui qui est livré, et la structure se relit après la part de l'agent."""
     with d.base_jetable() as b:
-        if pb := [f"exécution, {e}" for e in b.executer(debut or ajout)]:
-            return pb
-        lue, voulue = b.lire(), attendu(d, mpd)
-        if not debut:       # script écrit en entier par l'agent : types, contrôles et index peuvent s'écrire autrement, et le texte les a déjà comparés
-            for t in [*lue.values(), *voulue.values()]:
-                t.update(triggers=[], checks=[], index=[], uniques=[], colonnes={k: x[1:] for k, x in t["colonnes"].items()})
-        if pb := [f"structure, {e}" for e in ecarts(voulue, lue)]:
-            return pb
-        return [f"vues et règles, {e}" for e in b.executer(ajout)] if debut and ajout.strip() else []
+        pb = b.executer(assembler(debut, ajout, base) if debut else ajout)
+        if not pb:
+            lue, voulue = b.lire(), attendu(d, mpd)
+    if pb:
+        dit = "exécution"
+        if debut and ajout.strip():     # à qui la faute ? Les tables, jouées seules, le disent
+            with d.base_jetable() as b:
+                dit = "exécution" if b.executer(assembler(debut, "", base)) else "vues et règles"
+        return [f"{dit}, {e}" for e in pb]
+    if debut and ajout.strip():
+        _sans_les_ajouts(voulue, lue)
+    if not debut:       # script écrit en entier par l'agent : types, contrôles et index peuvent s'écrire autrement, et le texte les a déjà comparés
+        for t in [*lue.values(), *voulue.values()]:
+            t.update(triggers=[], checks=[], index=[], uniques=[], colonnes={k: x[1:] for k, x in t["colonnes"].items()})
+    return [f"structure, {e}" for e in ecarts(voulue, lue)]
+
+
+def _sans_les_ajouts(voulue: dict, lue: dict) -> None:
+    """Les règles de l'agent ajoutent des contrôles, des index et des triggers : ils sont permis. Ce que le moteur a posé doit être encore là, inchangé."""
+    for n, t in lue.items():
+        for k in ("checks", "index", "uniques", "triggers", "fks"):
+            t[k] = [x for x in t[k] if x in voulue.get(n, {}).get(k, [])]
 
 
 def _documents(d: ModuleType, mpd: dict, fichiers: dict[str, str], exemples: dict | None) -> tuple[list[str], str]:
@@ -115,10 +148,12 @@ def _documents(d: ModuleType, mpd: dict, fichiers: dict[str, str], exemples: dic
     return essai.controler(cas), essai.support
 
 
-def essayer_evolution(ancien: dict, neuf: dict, base: str, script: str) -> dict:
+def essayer_evolution(ancien: dict, neuf: dict, base: str, script: str, permis: set[str]) -> dict:
     """Le script d'évolution mène-t-il vraiment du schéma d'avant à l'actuel ? Sur des tables vides : les données de la vraie base ne sont pas essayées."""
     if (d := module(neuf, base)) is None:
         return {"verdict": "non_essaye", "raison": "le moteur ne sait pas ouvrir cette base"}
+    if pb := securite.controler(script, base, "evolution", d.generer(copy.deepcopy(neuf)), permis):
+        return {"verdict": "refuse", "problemes": pb}
     try:
         with d.base_jetable() as b:
             if b.executer(d.generer(copy.deepcopy(ancien))):

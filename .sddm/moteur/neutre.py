@@ -27,6 +27,8 @@ DECISIONS = {"cle_primaire": {"strategie": "bigint_auto", "exceptions": {}}, "no
              "exports": [], "suppressions": [], "index": [],
              "choix_par_defaut": ["clé technique : numéro automatique", "noms en minuscules, séparés par « _ »",
                                   "supprimer un élément encore utilisé est refusé"]}
+# La question du départ -> la stratégie, et ce que le dossier en dit.
+CLES = {"numero": "bigint_auto", "uuid": "uuid", "mixte": "mixte"}
 ENTIERES = ("transitions", "verrou", "maximum", "exclut", "meme_lien")      # une contrainte de ce type tient toute la règle qu'elle cite
 IMMUABLE = re.compile(r"\bne (se )?(change|modifie|changent|modifient)(nt)? (jamais|plus)|\bimmuables?\b|\bne (peut|peuvent|doit|doivent) (plus|jamais) (être )?(modifi|chang)", re.I)
 EXEMPLES = {"preparation": [], "cas": []}
@@ -78,9 +80,17 @@ class Neutre(mld.Constructeur):
 
 
 # --- calcul ------------------------------------------------------------------------------------------
+def par_defaut(projet: Path) -> dict:
+    """Les décisions de départ, avec la clé choisie par l'utilisateur. Sans réponse, ou sans table : celles d'avant cette question, à l'identique."""
+    cle = CLES.get((charger(projet, "cadrage") or {}).get("cle"))
+    if cle is None or famille(projet):
+        return DECISIONS
+    return {**DECISIONS, "cle_primaire": {"strategie": cle, "exceptions": {}}, "choix_par_defaut": DECISIONS["choix_par_defaut"][1:]}
+
+
 def decisions(projet: Path, base: str | None = None) -> dict:
     """Les choix physiques ont tous une valeur par défaut ; `decisions.json` ne dit que ce qui en diffère, puis reçoit le reste."""
-    d = _decidees({**DECISIONS, **(charger(projet, "decisions") or {})})
+    d = _decidees({**par_defaut(projet), **(charger(projet, "decisions") or {})})
     f, cadrage = famille(projet), charger(projet, "cadrage")
     if f in DOCUMENTS:
         seule = base or (cadrage["bases"][0] if len(cadrage["bases"]) == 1 else "")
@@ -88,7 +98,7 @@ def decisions(projet: Path, base: str | None = None) -> dict:
         d["moteur"] = {"nom": nom, "saisi": None if nom != "autre" else ", ".join(cadrage["bases"]), "version": None}
         if d["cle_primaire"]["strategie"] not in ("uuid", "natif", "metier"):
             d["cle_primaire"] = {**d["cle_primaire"], "strategie": "uuid"}
-        if d["choix_par_defaut"] == DECISIONS["choix_par_defaut"]:
+        if d["choix_par_defaut"] in (DECISIONS["choix_par_defaut"], DECISIONS["choix_par_defaut"][1:]):
             d["choix_par_defaut"] = ["identifiant technique : UUID", "forme des documents conseillée d'après les lectures"]
     return d
 

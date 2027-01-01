@@ -25,6 +25,9 @@ class Conteneur:
     mot_de_passe: str
 
 
+_PRETS: dict[str, Conteneur] = {}      # serveurs privés déjà lancés par cette commande
+
+
 def _docker(*args: str, delai: int = 60) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(["docker", *args], capture_output=True, text=True, encoding="utf-8",
@@ -48,8 +51,15 @@ def demarrer(nom: str, image: str, port: int, variable: str, essai: Callable[[Co
     if nom in local.PROGRAMMES and (pb := manque(image)):
         if not local.present(nom):
             raise BaseIndisponible(f"{pb} ; et aucun serveur {nom} n'est installé sur cette machine")
+        if c := _PRETS.get(nom):        # un seul serveur par commande, comme avec Docker : chaque essai y crée sa propre base
+            try:
+                essai(c)
+                return c
+            except Exception:  # noqa: BLE001 : il s'est arrêté, un autre le remplace
+                del _PRETS[nom]
         ici, mdp = local.demarrer(nom, lambda p, m: essai(Conteneur(LOCAL, p, m)))
-        return Conteneur(LOCAL, ici, mdp)
+        _PRETS[nom] = Conteneur(LOCAL, ici, mdp)
+        return _PRETS[nom]
     return _conteneur(nom, image, port, variable, essai, **options)
 
 

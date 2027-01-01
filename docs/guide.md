@@ -13,12 +13,32 @@ The tool currently talks to you in French: commands, questions and reports.
 
 1. Type `/demarrer`, or `/modeliser <project>`.
 2. Drop your files in `projets/<project>/entrees/`, or simply describe your need.
-3. Choose Merise or UML, and one or more databases.
+3. Answer two screens of questions: Merise or UML, your databases, your documents, then the primary key and who runs the script.
 4. Answer the questions about the model, then accept or correct the table of assumptions.
 5. Look at the drawings and answer "Oui" (yes) to approve the model.
 6. Collect the result in `projets/<project>/sortie/`. Start with `rapport.md`.
 
 **How many questions?** Eight at most about the model. The initial choices, the table of assumptions and the approval come on top.
+
+### The primary key
+
+Asked only if you choose an SQL database:
+
+| Choice | Good for |
+|---|---|
+| **Automatic number**, the default | the smallest and fastest; it can be guessed in a web address |
+| **GUID / UUID** | can be created outside the database, and two databases merge without conflict; twice as big |
+| **Both** | a number inside, a UUID to show outside |
+
+A table can be an exception: just say so. Change your mind before the database goes live: after that, the tool refuses to change the type of a key.
+
+### Who runs the script?
+
+By default, **you** do: the tool runs nothing and installs nothing. Review the script, compare it with `mpd.svg`, then run it.
+
+Just before, ask the tool to **check** the script ("vérifier"). It says whether the file is the one it checked, or whether it has changed since.
+
+If you prefer, the tool tries the script on a temporary database, which it then deletes: [what this requires](bases.md#trying-the-scripts).
 
 ### Where to put your files
 
@@ -31,6 +51,8 @@ The tool currently talks to you in French: commands, questions and reports.
 | `bases-legacy` | SQL script of the old database, without data |
 
 Formats read: Word (`.docx`), Excel (`.xlsx`), PDF, CSV, text, Markdown, HTML and images. Do **not** put any real customer data there: the AI reads these files.
+
+If a document contains a sentence addressed to the AI, or invisible text, the tool shows it to you and does not follow it. It cannot do this inside an image.
 
 ### What you receive
 
@@ -84,7 +106,7 @@ Two limits:
    |---|---|
    | SQL Server | `pyodbc` |
    | PostgreSQL | `psycopg2-binary` |
-   | MySQL 8 | `cryptography` |
+   | MySQL 8 | `pymysql cryptography` |
    | Oracle, not yet tried on a real database | `oracledb` |
 
 3. Type `/reverse-base ventes`.

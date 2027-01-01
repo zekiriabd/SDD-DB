@@ -43,7 +43,9 @@ Tout l'exemple : [les règles](docs/exemple/regles.md), [le modèle Merise](docs
 - **Aucune supposition silencieuse.** Ce que vos sources ne disent pas devient une question, ou une hypothèse que vous acceptez ou corrigez.
 - **Une contradiction ne se cache pas.** C'est vous qui tranchez, jamais l'IA.
 - **Tout est traçable.** Chaque élément cite sa source : un document, une règle ou une de vos réponses.
-- **Le script est comparé au schéma validé.** Une colonne oubliée ou une clé changée est refusée. Si votre machine le permet, il est aussi exécuté sur une base jetable.
+- **Le script est comparé au schéma validé.** Une colonne oubliée ou une clé changée est refusée.
+- **Le SQL écrit par l'IA est contrôlé avant d'être livré.** Un ordre qui efface, donne des droits, lit un fichier ou sort de la base est refusé.
+- **Rien ne s'exécute sans vous.** Vous relisez le script et vous le lancez. Si vous le demandez, l'outil l'essaie sur une base temporaire.
 - **Les limites sont écrites.** Le rapport dit ce que chaque base ne garantit pas.
 
 ```mermaid
@@ -52,7 +54,7 @@ flowchart LR
     B --> C[Questions,<br/>puis un tableau]
     C --> D{{Vous validez<br/>le modèle}}
     D --> E[Un script<br/>par base choisie]
-    E --> F[Comparaison au schéma,<br/>puis essai si possible]
+    E --> F[Comparaison au schéma,<br/>contrôle de sécurité]
 ```
 
 ## Démarrage rapide
@@ -62,7 +64,7 @@ Il faut Git, Python 3.10 ou plus, et Claude Code. Codex et Gemini CLI sont pris 
 ```
 git clone https://github.com/zekiriabd/SDD-DB.git
 cd SDD-DB
-python -m pip install jsonschema lxml python-docx openpyxl pdfplumber
+python -m pip install -r requirements.txt
 python bootstrap.py
 ```
 

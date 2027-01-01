@@ -7,7 +7,7 @@
 | entier ; grand_entier ; AUTO | `INT` ; `BIGINT` ; `BIGINT AUTO_INCREMENT` |
 | decimal(p,e) ; flottant ; booleen | `DECIMAL(p,e)` ; `DOUBLE` ; `BOOLEAN` |
 | date ; heure ; date_heure ; date_heure_fuseau | `DATE` ; `TIME` ; `DATETIME` ; `TIMESTAMP` (jusqu'en 2038 : dis-le) |
-| uuid ; binaire ; json | `CHAR(36)` ; `LONGBLOB` ; `JSON` |
+| uuid ; binaire ; json | `BINARY(16)` ; `LONGBLOB` ; `JSON` |
 
 - Chaque table : `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`. Casse : `COLLATE utf8mb4_bin` sur la colonne.
 - `UNIQUE` permet plusieurs vides. Avec `si` : index unique sur une expression, `CREATE UNIQUE INDEX nom ON t ((CASE WHEN … THEN c END));`.

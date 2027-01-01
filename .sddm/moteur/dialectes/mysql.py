@@ -18,13 +18,11 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
-import sys
 from collections import defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 
 from moteur import calcul
 from moteur.dialectes.base import AUCUNE_LIGNE, couvert_par_une_unicite, empreinte, expression_reguliere, flottant, insensible, instant, sans_effet
@@ -151,6 +149,11 @@ def _octets(c: dict) -> int:
     return int(n[2]) * (4 if n[1] == "varchar" else 1) if n else 32
 
 
+# Un vrai UUID version 4, rangé comme UUID_TO_BIN(…, 1) : il se lit, comme la clé, par BIN_TO_UUID(…, 1).
+UUID_ALEATOIRE = ("UNHEX(CONCAT('4', RIGHT(HEX(RANDOM_BYTES(2)), 3), HEX(RANDOM_BYTES(6)), HEX(8 + (ORD(RANDOM_BYTES(1)) & 3)), "
+                  "RIGHT(HEX(RANDOM_BYTES(2)), 3), HEX(RANDOM_BYTES(6))))")
+
+
 # --- tables --------------------------------------------------------------
 def _colonne(c: dict) -> str:
     genere = [f"GENERATED ALWAYS AS ({calcul.sql(c, citer, lambda p: f'DECIMAL({p},0)')}) STORED"] if c.get("calcul") else []
@@ -159,7 +162,7 @@ def _colonne(c: dict) -> str:
         out.append("AUTO_INCREMENT")
     elif c["defaut"]:
         if "fonction" in c["defaut"]:
-            out.append({"uuid": "DEFAULT (UUID_TO_BIN(UUID(), 1))", "uuid_aleatoire": "DEFAULT (RANDOM_BYTES(16))",
+            out.append({"uuid": "DEFAULT (UUID_TO_BIN(UUID(), 1))", "uuid_aleatoire": f"DEFAULT ({UUID_ALEATOIRE})",
                         "maintenant": "DEFAULT (UTC_TIMESTAMP(6))",
                         "aujourd_hui": "DEFAULT (CURRENT_DATE)"}[c["defaut"]["fonction"]])
         else:
@@ -622,13 +625,10 @@ class Base:
 
 @contextmanager
 def base_jetable() -> Iterator[Base]:
-    pilotes = str(Path(__file__).resolve().parents[2] / "pilotes")
-    if pilotes not in sys.path:
-        sys.path.append(pilotes)
     try:
         import pymysql
     except ImportError as exc:
-        raise BaseIndisponible(f"pilote PyMySQL absent : {exc}") from exc
+        raise BaseIndisponible("il manque le paquet Python pymysql : python -m pip install pymysql cryptography") from exc
 
     def ouvrir(c: conteneur.Conteneur, base: str | None = None):
         # TCP : le serveur temporaire de l'initialisation n'écoute que sur son socket

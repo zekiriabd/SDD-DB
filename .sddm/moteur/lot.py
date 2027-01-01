@@ -27,7 +27,7 @@ FICHIERS = ("questions", "dictionnaire", "regles", "ecrans", "mcd", "exemples", 
 CLES = {"ignores": ("element", "source"), "non_traduites": ("phrase",), "preparation": ()}
 # Un premier lot n'a pas à écrire les listes vides.
 VIDES = {"dictionnaire": {"concepts": [], "donnees": [], "ignores": [], "dependances": []}, "mcd": {"entites": [], "associations": [], "contraintes": []},
-         "exemples": {"preparation": [], "cas": []}, "decisions": neutre.DECISIONS}
+         "exemples": {"preparation": [], "cas": []}}
 # Champs qu'un élément nouveau n'a pas à écrire.
 DEFAUTS = {"concepts": {"synonymes": []}, "donnees": {"defaut": None, "calculee": False, "figee": False, "donnee_personnelle": False},
            "regles": {"destination": None}, "questions": {"serie": "metier", "bloquante": False, "statut": "hypothese"},
@@ -52,7 +52,7 @@ def enregistrer(projet: Path) -> dict:
         listes = _sources_longues(_idem(listes))
         if nom == "ecrans":
             _ecrans_longs(projet, listes, actuel)
-        neuf = json.loads(json.dumps(actuel or VIDES.get(nom, {})))
+        neuf = json.loads(json.dumps(actuel or (neutre.par_defaut(projet) if nom == "decisions" else VIDES.get(nom, {}))))
         if nom == "decisions":
             pb += _decider(listes, neuf, bilan)
         else:

@@ -280,6 +280,12 @@ def accord(conversation: Path, repere: str, corrige: bool = False) -> bool:
     return oui
 
 
+def _commande_d_accord(cmd: str) -> re.Match | None:
+    """La commande entière, un `cd` permis devant : c'est la seule forme vérifiée, donc la seule qui reçoit un jeton."""
+    c = re.sub(r"[\"'`^]", "", cmd.replace("\\", "/"))
+    return AVEC_REPERE.fullmatch(re.sub(r"^\s*cd\s+[^;&|\n]+\s*(&&|;)\s*", "", c).strip())
+
+
 def refus_accord(cmd: str, conversation: str | None) -> str | None:
     """Enregistrer un accord : la commande s'écrit en clair, seule, avec le repère auquel l'utilisateur a dit « Oui »."""
     c = re.sub(r"[\"'`^]", "", cmd.replace("\\", "/"))
@@ -287,7 +293,7 @@ def refus_accord(cmd: str, conversation: str | None) -> str | None:
         return "l'action du moteur s'écrit en toutes lettres"
     if not re.search(rf"projet\.py\b[^\n]*\b({ACCORDS})\b", c):
         return None
-    m = AVEC_REPERE.fullmatch(re.sub(r"^\s*cd\s+[^;&|\n]+\s*(&&|;)\s*", "", c).strip())
+    m = _commande_d_accord(cmd)
     if m is None:       # demander un repère, ou relire un fichier de réponses, n'enregistre encore rien
         return "cette commande se lance seule, telle que le moteur l'a rendue" if re.search(r"(?<![\w.])[0-9a-f]{8}(?![\w.])|[$%]\w", c) else None
     if conversation is None:        # harness qui ne donne pas la conversation : le README le dit
@@ -295,6 +301,14 @@ def refus_accord(cmd: str, conversation: str | None) -> str | None:
     if not Path(conversation).is_file() or not accord(Path(conversation), m[1], "accepter" in m[0]):
         return f"l'utilisateur n'a pas répondu « Oui » à la question qui porte le repère {m[1]} : pose-la, et attends sa réponse"
     return None
+
+
+def transmettre_accord(cmd: str, conversation: str | None) -> None:
+    """La commande passe, et la conversation a été lue : le moteur, qui ne la voit pas, reçoit un jeton signé qui sert une fois."""
+    if (m := _commande_d_accord(cmd)) and conversation:
+        sys.path.insert(0, str(RACINE / ".sddm"))
+        from moteur import authenticite
+        authenticite.deposer_accord(m[1])
 
 
 def refus_texte(c: str) -> str | None:
@@ -398,6 +412,8 @@ def main() -> int:
         else:
             raison = (refus_accord(entree["command"], appel.get("transcript_path")) or refus_commande(entree["command"], base)) if "command" in entree else None
             raison = raison or ((refus_ecriture(chemin) or refus_script(chemin, entree)) if chemin else None)
+            if raison is None and "command" in entree:
+                transmettre_accord(entree["command"], appel.get("transcript_path"))
     except Exception as exc:  # noqa: BLE001 : une entrée illisible est refusée
         raison = f"entrée du hook illisible ({type(exc).__name__})"
     if raison:

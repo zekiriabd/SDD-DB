@@ -38,6 +38,8 @@ The tool has changed a lot since: these figures need to be measured again.
 
 ## Known limits
 
+- The security check does not judge the logic, and no outside expert has reviewed it.
+- A booby-trapped sentence inside an image is not detected.
 - The logic of a view or a trigger written by the AI is not checked.
 - For a NoSQL script written by the AI, the check mostly looks for names.
 - The scripts do not create roles or access rights on their own.

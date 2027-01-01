@@ -7,6 +7,7 @@ Projet entièrement NoSQL : le moteur écrit tout, cette fiche ne sert pas. Elle
 - Règles : `rules_version = '2';`, un `match /nom/{id}` par collection. Par défaut, tout est refusé.
 - Contrôle les champs dans une fonction par collection : `request.resource.data.keys().hasOnly([…])` et `hasAll([…])`, le type (`is string`, `is int`, `is timestamp`), la longueur (`.size() <= n`), les valeurs (`in […]`), les bornes.
 - Cycle de vie et verrou : compare `resource.data` et `request.resource.data`. Référence : `exists(/databases/$(database)/documents/…)`, dix lectures au plus par requête.
+- AUTO : la base ne numérote pas. `// NON GARANTI : <clé primaire> : l'application fournit le numéro`.
 - Pas de décimal exact : montant en centimes, dans un entier.
 - Pas d'unicité : la valeur unique sert d'identifiant du document, sinon `// NON GARANTI`.
 - Les règles ne valent pas pour un serveur qui emploie le SDK d'administration : écris-le en commentaire.

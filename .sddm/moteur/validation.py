@@ -2,8 +2,8 @@
 
 `presenter` fige l'empreinte de ce qui est montré et rend une question et son repère. L'agent pose la question. Sur « Oui », il lance
 `valider` avec ce repère : si quoi que ce soit a changé entre les deux, la validation est refusée. Sur Claude Code, le garde-fou
-(hooks/proteger.py) lit la conversation et refuse `valider` sans un vrai « Oui » de l'utilisateur à cette question. Les autres harness n'ont
-pas ce contrôle. Le même mécanisme sert à reconnaître d'anciennes validations (`adopter`) et à importer des réponses.
+(hooks/proteger.py) lit la conversation, refuse `valider` sans un vrai « Oui » de l'utilisateur à cette question, et remet au moteur un jeton
+qui sert une fois : sans lui, rien ne se valide. Les autres harness n'ont pas ce contrôle, et la version le note. Le même mécanisme sert à reconnaître d'anciennes validations (`adopter`) et à importer des réponses.
 """
 from __future__ import annotations
 
@@ -32,13 +32,17 @@ def demander(projet: Path, action: str, sujet: str, question: str, *options: str
             "si_non": "demande quoi corriger, corrige, montre ce qui a changé, puis présente de nouveau"}
 
 
-def confirmer(projet: Path, action: str, sujet: str, repere: str) -> None:
-    """Le repère donné est celui de la dernière présentation, et ce qu'elle montrait n'a pas changé."""
+def confirmer(projet: Path, action: str, sujet: str, repere: str) -> bool:
+    """Le repère donné est celui de la dernière présentation, et ce qu'elle montrait n'a pas changé. Rend vrai si le garde-fou a vu le « Oui »."""
     vu = (charger(projet, "sceaux") or {}).get("presentation") or {}
     if vu.get("action") != action or vu.get("repere") != repere:
         raise ErreurProjet("ce repère n'est pas celui de la dernière présentation : présente de nouveau, puis repose la question")
     if vu["sujet"] != sujet:
         raise ErreurProjet("le modèle a changé depuis la présentation : rien n'est validé ; présente de nouveau, puis repose la question")
+    vu_par_le_garde_fou = authenticite.prendre_accord(repere)
+    if not vu_par_le_garde_fou and authenticite.garde_fou_attendu():
+        raise ErreurProjet("le garde-fou n'a pas vu le « Oui » de l'utilisateur à cette question : pose-la, attends sa réponse, puis lance la commande rendue, telle quelle et seule")
+    return vu_par_le_garde_fou
 
 
 # --- le modèle ---------------------------------------------------------------------------------------
@@ -60,19 +64,20 @@ def valider(projet: Path, repere: str) -> dict:
     attente, contenu, sujet = _sujet(projet)
     if not attente:
         raise ErreurProjet("rien n'attend de validation")
-    confirmer(projet, "valider", sujet, repere)
+    vu = confirmer(projet, "valider", sujet, repere)
     quand = datetime.now().isoformat(timespec="seconds")
     valides = {k: {"sha256": empreinte(contenu[k]), "contenu": contenu[k], "auteur": getpass.getuser(), "date": quand} for k in attente}
     # L'archive d'abord : après une coupure entre les deux, rien n'est approuvé et la validation se refait.
-    numero = archiver(projet, valides)
+    numero = archiver(projet, valides, vu)
     fiche = (charger(projet, "approbations") or {}) | {k: {**x, "version": numero} for k, x in valides.items()}
     versions.deposer(projet / "modele" / "approbations.json", _citer(projet, fiche))
     _garder(projet, None)
-    return {"version": numero, "valide": [QUOI[k] for k in attente], "auteur": getpass.getuser(), "date": quand}
+    return {"version": numero, "valide": [QUOI[k] for k in attente], "auteur": getpass.getuser(), "date": quand,
+            **({} if vu else {"a_savoir": "cet outil ne permet pas de vérifier le « Oui » dans la conversation : la version le note"})}
 
 
 # --- l'historique -------------------------------------------------------------------------------------
-def archiver(projet: Path, valides: dict[str, dict]) -> int:
+def archiver(projet: Path, valides: dict[str, dict], vu: bool = False) -> int:
     """Ajoute une version à l'historique, sans jamais en réécrire une. Rend son numéro."""
     (projet / "versions").mkdir(exist_ok=True)
     connues = versions.toutes(projet)
@@ -82,7 +87,7 @@ def archiver(projet: Path, valides: dict[str, dict]) -> int:
     x = next(iter(valides.values()))
     fichiers = {n: c for n in versions.ARCHIVES if (c := charger(projet, n)) is not None}
     n = len(connues) + 1
-    _deposer(projet, {"version": n, "date": x["date"], "auteur": x["auteur"], "fichiers": fichiers,
+    _deposer(projet, {"version": n, "date": x["date"], "auteur": x["auteur"], "accord": "vu dans la conversation" if vu else "non vérifié", "fichiers": fichiers,
                       "elements": {k: {c: v[c] for c in ("sha256", "contenu")} for k, v in valides.items()}}, connues)
     return n
 

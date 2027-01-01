@@ -11,12 +11,32 @@
 
 1. Tapez `/demarrer`, ou `/modeliser <projet>`.
 2. Déposez vos fichiers dans `projets/<projet>/entrees/`, ou décrivez simplement votre besoin.
-3. Choisissez Merise ou UML, et une ou plusieurs bases.
+3. Répondez à deux écrans de questions : Merise ou UML, vos bases, vos documents, puis la clé primaire et l'exécution du script.
 4. Répondez aux questions sur le modèle, puis acceptez ou corrigez le tableau des hypothèses.
 5. Regardez les dessins et répondez « Oui » pour valider le modèle.
 6. Récupérez le résultat dans `projets/<projet>/sortie/`. Commencez par `rapport.md`.
 
 **Combien de questions ?** Huit au plus sur le modèle. S'y ajoutent les choix du départ, le tableau des hypothèses et la validation.
+
+### La clé primaire
+
+Demandée seulement si une base SQL est choisie :
+
+| Choix | Pour qui |
+|---|---|
+| **Numéro automatique**, par défaut | le plus petit et le plus rapide ; il se devine dans une adresse web |
+| **GUID / UUID** | peut être créé hors de la base, et deux bases se fusionnent sans conflit ; deux fois plus gros |
+| **Les deux** | un numéro à l'intérieur, un UUID à montrer dehors |
+
+Une table peut faire exception : dites-le simplement. Changez d'avis avant la mise en service : après, l'outil refuse de changer le type d'une clé.
+
+### Qui exécute le script ?
+
+Par défaut, **vous** : l'outil n'exécute rien et n'installe rien. Relisez le script, comparez-le à `mpd.svg`, puis lancez-le.
+
+Juste avant, demandez à l'outil de **vérifier** le script. Il dit si le fichier est bien celui qu'il a contrôlé, ou s'il a été modifié depuis.
+
+Si vous préférez, l'outil essaie le script sur une base temporaire, qu'il supprime ensuite : [ce qu'il faut pour cela](bases.fr.md#essayer-les-scripts).
 
 ### Où déposer vos fichiers
 
@@ -29,6 +49,8 @@
 | `bases-legacy` | script SQL de l'ancienne base, sans données |
 
 Formats lus : Word (`.docx`), Excel (`.xlsx`), PDF, CSV, texte, Markdown, HTML et images. N'y mettez **aucune donnée réelle de client** : l'IA lit ces fichiers.
+
+Si un document contient une phrase qui s'adresse à l'IA, ou un texte invisible, l'outil vous la montre et ne la suit pas. Il ne sait pas le faire dans une image.
 
 ### Ce que vous recevez
 
@@ -82,7 +104,7 @@ Deux limites :
    |---|---|
    | SQL Server | `pyodbc` |
    | PostgreSQL | `psycopg2-binary` |
-   | MySQL 8 | `cryptography` |
+   | MySQL 8 | `pymysql cryptography` |
    | Oracle, pas encore essayé sur une vraie base | `oracledb` |
 
 3. Tapez `/reverse-base ventes`.

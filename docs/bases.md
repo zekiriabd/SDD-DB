@@ -16,7 +16,9 @@ The scripts do not create roles or access rights on their own: plan them with yo
 
 ## Trying the scripts
 
-The trial runs on a temporary server that the tool starts on your machine, then stops. It installs nothing and does not touch your own server. To design, the tool never connects to your databases: only `/reverse-base` reads one, at your request.
+**This is optional, and off by default**: you choose it at the start, or later by asking. If a program is missing, the tool asks you before installing it.
+
+The trial runs on a temporary server that the tool starts on your machine, then stops. It does not touch your own server. To design, the tool never connects to your databases: only `/reverse-base` reads one, at your request.
 
 The tool uses Docker if the image of the database is already downloaded, otherwise the programs already installed.
 
@@ -24,15 +26,23 @@ The tool uses Docker if the image of the database is already downloaded, otherwi
 |---|---|---|
 | SQL Server | LocalDB (Windows) and `pyodbc`; the tool creates its own instance there, `SddModelisation`, which stays in place | none |
 | PostgreSQL | PostgreSQL installed and `psycopg2-binary` | `postgres:18-alpine` |
-| MySQL | MySQL Server installed and `cryptography` | `mysql:8.4` |
+| MySQL | MySQL Server installed and `pymysql cryptography` | `mysql:8.4` |
 | MongoDB | MongoDB Server and `mongosh` installed, and `pymongo` | `mongo:8.0` |
 | DynamoDB | Java and the official emulator | `amazon/dynamodb-local:3.3.2` |
 | Firestore | Java and the official emulator, the one from `firebase-tools` | none |
 | Oracle | Docker is required, with `oracledb` | `container-registry.oracle.com/database/free:latest-lite` |
 
-With Docker, you still need the Python module listed (`psycopg2-binary`, `cryptography`, `pymongo` or `oracledb`).
+With Docker, you still need the Python module listed (`psycopg2-binary`, `pymysql cryptography`, `pymongo` or `oracledb`).
 
-Without these, the script is still delivered, and the report says "non exécuté" (not executed).
+Without a trial, the script is still delivered, and the report says "non exécuté" (not executed).
+
+On SQL Server and PostgreSQL, the script creates everything or nothing: an error cancels it all. MySQL and Oracle cannot undo the creation of a table: start again from an empty database.
+
+## The security check
+
+Everything the AI writes is checked twice: before delivery, and before a trial. The tool only accepts statements it knows. For example, it refuses `DROP`, `GRANT`, `EXEC`, reading a file, ambiguous text or an invisible character, and anything that would replace a trigger written by the engine.
+
+This check says what the script is allowed to do, **not whether a rule is right**.
 
 ## What "compliant" means
 
