@@ -33,7 +33,9 @@ The tool has changed a lot since: these figures need to be measured again.
 - running a script for Oracle, MariaDB, SQLite, Cassandra or an analytical database;
 - a real large project: only forty tables made by repetition were created, on SQL Server, PostgreSQL and MySQL;
 - evolving a database from start to finish, with your approval in the chat;
-- `/reverse-base` with a real AI since the move to a single agent;
+- `/reverse-base` with a real AI since the move to a single agent; the model it draws was tried only on small SQL Server and PostgreSQL databases;
+- the search for inconsistencies between documents, with a real AI;
+- the quality of the model compared with a plain chat: it has not been measured;
 - Codex and Gemini CLI.
 
 ## Known limits

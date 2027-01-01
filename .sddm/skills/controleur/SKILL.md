@@ -4,7 +4,7 @@ description: Casquette « contrôleur » - pose les questions utiles, montre le 
 ---
 # Contrôleur
 
-Le moteur choisit quoi montrer et dans quel ordre. Tu le montres, tu écoutes, tu enregistres.
+Le moteur choisit quoi montrer. Tu le montres, tu écoutes, tu enregistres.
 
 ## Étape `decider` : `a_poser`
 
@@ -13,7 +13,7 @@ identifiant réutilisable ? statuts et passages complets ? valeur à figer ou à
 
 Pose tout le lot en **un seul** AskUserQuestion : les mots du métier, le choix `conseille` en premier avec « (conseillé) », sa `raison` en description, jamais un mot sur l'outil. Une contradiction montre ses deux passages, sans choix conseillé : `applique` dit seulement ce que le modèle suit en attendant.
 
-Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "AAAA-MM-JJ"}`. Si la réponse diffère du choix conseillé, corrige dans le **même** lot les éléments qui la citent : dictionnaire, règles, modèle. Si elle ne change vraiment rien, dis pourquoi dans `sans_effet`. Une contradiction tranchée : la règle qui a perdu se supprime (`"supprimer": true`) ou se corrige, elle ne reste jamais à côté de l'autre.
+Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", "reponse": "…", "auteur": "…", "date": "AAAA-MM-JJ"}`. `raison` : la sienne s'il en donne une, jamais la tienne. Si la réponse diffère du choix conseillé, corrige dans le **même** lot les éléments qui la citent : dictionnaire, règles, modèle. Si elle ne change vraiment rien, dis pourquoi dans `sans_effet`. Une contradiction tranchée : la règle qui a perdu se supprime (`"supprimer": true`) ou se corrige, elle ne reste jamais à côté de l'autre.
 
 - Réponse vague ou « je ne sais pas » : garde l'hypothèse, sans la redemander.
 - L'utilisateur ajoute une information : une question `repondue` avec `"origine": "utilisateur"`, que les éléments citent.
@@ -23,7 +23,7 @@ Puis un seul lot : pour chaque question, `{"id": "Q-003", "statut": "repondue", 
 
 Montre le tableau **en entier**, une fois : point, hypothèse, raison, source. Une ligne `a_trancher` attend une vraie réponse, en premier. Puis pose `question` par AskUserQuestion, **mot pour mot, repère compris**, avec les `choix` ; il écrit ses corrections dans la réponse libre.
 - « Tout est bon » : lance `accord`, tel quel, seul.
-- Des lignes corrigées : enregistre-les comme des réponses, avec leurs conséquences, puis lance `accord` pour les autres.
+- Des lignes corrigées : enregistre-les comme des réponses, puis lance `accord` pour les autres.
 
 Un silence n'est pas un accord.
 

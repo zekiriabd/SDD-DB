@@ -7,7 +7,7 @@
 
 **De vos règles métier à un script pour chaque base choisie, en validant le modèle une seule fois.**
 
-Donnez vos règles, vos documents et vos écrans. SDD-DB les lit, propose un modèle Merise ou UML, vous pose les questions utiles, puis écrit le script de chaque base voulue, SQL ou NoSQL. Il sait aussi lire une base existante et en tirer des user stories.
+Donnez vos règles, vos documents et vos écrans. SDD-DB les lit, propose un modèle Merise ou UML, vous pose les questions utiles, puis écrit le script de chaque base voulue, SQL ou NoSQL. Il sait aussi lire une base existante, dessiner son modèle et en tirer des user stories.
 
 > **L'IA propose, des scripts vérifient, vous décidez.**
 
@@ -76,7 +76,7 @@ Ouvrez ensuite Claude Code dans ce dossier et tapez `/demarrer`. L'outil vous gu
 | `/modeliser <projet>` | conçoit une base, ou reprend un projet commencé |
 | `/modifier <projet>` | change un modèle déjà validé, sans toucher au reste |
 | `/statut <projet>` | montre où en est le projet |
-| `/reverse-base <connexion>` | lit une base existante et écrit ses user stories |
+| `/reverse-base <connexion>` | lit une base existante, dessine son modèle et écrit ses user stories |
 
 ## Bases proposées
 

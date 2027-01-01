@@ -1,4 +1,4 @@
-"""Reverse d'une base existante : de la connexion aux user stories. Sortie JSON.
+"""Reverse d'une base existante : de la connexion au modèle et aux user stories. Sortie JSON.
 
     reverse_base.py connexions                       noms déclarés dans ~/.sddm/connexions.env, sans rien d'autre
     reverse_base.py lire <nom>                       lit la base, en lecture seule, et prépare projets/<base>/
@@ -8,7 +8,7 @@
 
 Options de lire : --type, --schema, --inclure, --exclure, --limite, --sans-structure, et --accepter-disparitions si l'utilisateur le demande.
 La base n'est jamais modifiée : seules des lectures de catalogue passent la garde (sdd_reverse/readonly_guard.py).
-Les user stories sont dans projets/<base>/us/. Le reste, dans projets/<base>/.sys/, sert au moteur et aux preuves.
+Le modèle conceptuel est dans projets/<base>/modele-existant.md, les user stories dans projets/<base>/us/. Le reste, dans projets/<base>/.sys/, sert au moteur et aux preuves.
 """
 from __future__ import annotations
 
@@ -25,6 +25,7 @@ ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[1]
 sys.path.insert(0, str(ICI))
 
+import modele_existant  # noqa: E402
 from sdd_reverse import db_introspect as dbi  # noqa: E402
 from sdd_reverse.atomic_write_local import atomic_write_text  # noqa: E402
 from sdd_reverse.conn_string import ConnStringError, parse_connection_string  # noqa: E402
@@ -309,7 +310,8 @@ def lire(cfg, filtre: ObjectFilter, structure: bool, accepter: bool = False) -> 
     if not actuels:
         avertir.append("aucune procédure, fonction, vue ni trigger : il n'y aura aucune user story. Le moteur en écrit une par "
                        "objet qui contient du code ; les règles de cette base sont sans doute dans l'application")
-    return r | ({"mis_de_cote": mis_de_cote} if mis_de_cote else {}) | ({"avertissements": avertir} if avertir else {}) | {
+    modele = modele_existant.rendre(p, schema, avertir)
+    return r | ({"modele": modele} if modele else {}) | ({"mis_de_cote": mis_de_cote} if mis_de_cote else {}) | ({"avertissements": avertir} if avertir else {}) | {
         "suite": f"python .sddm/reverse/reverse_base.py avancer {commande(p.name)}"}
 
 
@@ -570,7 +572,7 @@ def avancer(nom: str, sans_architecte: bool = False, lot: int = LOT) -> dict:
 
 def fin(p: Path, tous: list[dict], ctx: dict, etat: dict) -> dict:
     if not tous:
-        return etape("fin", "fin", "Aucun objet SQL qui contient du code : aucune user story à écrire.", dossier=f"projets/{p.name}/us/")
+        return etape("fin", "fin", "Aucun objet SQL qui contient du code : aucune user story à écrire.", dossier=f"projets/{p.name}/us/", modele=modele_existant.lien(p))
     pb = {x["fichier"]: q for x in tous if (q := controler_us(p, x))}
     prevus = {x["fichier"] for x in tous}
     en_trop = sorted(f.name for f in (p / "us").glob("*.md") if f.name not in prevus)
@@ -579,7 +581,7 @@ def fin(p: Path, tous: list[dict], ctx: dict, etat: dict) -> dict:
                 for x in tous if x["confidence"] != "high"]
     h = ctx["hypotheses"]
     return etape("fin", "fin", f"Terminé : {len(tous)} user stories, {len(tous) - sans_ia} analysées et {sans_ia} écrites sans IA, car triviales.",
-                 dossier=f"projets/{p.name}/us/", a_relire=a_relire, questions_ouvertes=h.get("openQuestions"), risques=h.get("risks"),
+                 dossier=f"projets/{p.name}/us/", modele=modele_existant.lien(p), a_relire=a_relire, questions_ouvertes=h.get("openQuestions"), risques=h.get("risks"),
                  problemes=pb, fichiers_en_trop=en_trop, packs_tronques=etat["tronques"], sans_resume=etat.get("sans_resume"))
 
 

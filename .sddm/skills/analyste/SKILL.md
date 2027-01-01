@@ -12,11 +12,11 @@ Deux écrans (AskUserQuestion), sur ce qui n'est pas déjà dit. D'abord : Meris
 
 ## Étape `brouillon` : lire, puis tout écrire en une fois
 
-Lis chaque fichier de `a_lire` une fois et, dans le même tour, prends la casquette `modelisateur` et lance `projet.py format tout` (`format tout exemples` si toutes les bases sont NoSQL). Écris ensuite, **directement dans le fichier, sans brouillon dans ta réflexion**, un seul `modele/lot.json` : `{"dictionnaire": {…}, "regles": {…}, "questions": {…}, "mcd": {…}, "ecrans": {…}}`, puis `projet.py enregistrer <projet>`. Sans `a_lire` : `preparer <projet>`.
+Lis chaque fichier de `a_lire` une fois et, dans le même tour, `incoherences.md` (à côté de cette fiche) s'il y a plusieurs documents, prends la casquette `modelisateur` et lance `projet.py format tout` (`format tout exemples` si toutes les bases sont NoSQL). Écris ensuite, **sans brouillon dans ta réflexion**, un seul `modele/lot.json` : `{"dictionnaire": {…}, "regles": {…}, "questions": {…}, "mcd": {…}, "ecrans": {…}}`, puis `projet.py enregistrer <projet>`. Sans `a_lire` : `preparer <projet>`.
 
-1. **Règles** : une par exigence, énoncé fidèle. `compris` seulement si ton interprétation va plus loin que l'énoncé.
+1. **Règles** : une par exigence, énoncé fidèle. `compris` seulement si tu interprètes.
 2. **Concepts** : les objets du métier, un seul par objet, synonymes compris.
-3. **Données** : chaque information utile, une fois. Type, longueur et obligation : choisis toujours, au plus juste. `calculee` avec sa `formule` pour un total, un âge, un statut déduit. `figee` pour une valeur copiée à un moment (prix de vente). `secret` pour un jeton, un code, une empreinte de mot de passe. Une liste fermée va dans `valeurs`.
+3. **Données** : chaque information utile, une fois. Type, longueur et obligation : choisis toujours ; la longueur d'un code se prend large, un exemple n'est pas une limite. `calculee` avec sa `formule` pour un total, un âge, un statut déduit. `figee` pour une valeur copiée à un moment (prix de vente). `secret` pour un jeton, un code, une empreinte de mot de passe. Une liste fermée va dans `valeurs`.
 4. **Dépendances**, avant de penser aux entités. Pour chaque donnée : « que faut-il connaître pour la connaître, elle et elle seule ? » Le `determinant` est l'identifiant métier (`["ATT-001"]`) ; l'élément lui-même (`["CPT-004"]`) quand rien de métier ne l'identifie ; plusieurs quand il faut les connaître ensemble : la quantité dépend de `["CPT-002", "CPT-003"]`, commande et produit. Une ligne par déterminant. Un libellé dépend de son code, pas de l'élément qui le cite : c'est le signe d'une entité à part.
 5. **Ignorés** : ce qui n'apporte rien à la base, avec la raison.
 
@@ -26,11 +26,10 @@ Une règle est une exigence ; un document montre des données, parfois figées ;
 
 ## Ce que les sources ne disent pas
 
-Ne t'arrête pas. **Choisis** la réponse la plus probable, applique-la dans le modèle, et écris-la dans `questions` : `question` avec les mots du métier, deux à quatre `choix`, `reponse` **toujours remplie** : un des choix, mot pour mot, `raison` en une phrase, `sujet`, et `change` si la réponse change le modèle (`structure`, `identifiant`, `cardinalite`, `historique`, `regle`). L'élément qui en découle cite `"Q-00n"` dans ses `sources`.
+**Choisis** la réponse la plus probable, applique-la, et écris-la dans `questions` : `question` avec les mots du métier, deux à quatre `choix`, `reponse` **toujours remplie** : un des choix, mot pour mot, `raison` en une phrase, `sujet`, et `change` si la réponse change le modèle (`structure`, `identifiant`, `cardinalite`, `historique`, `regle`). L'élément qui en découle cite `"Q-00n"` dans ses `sources`.
 
-- Le moteur pose les huit plus importantes, le reste va dans un tableau.
-- Deux sources qui se contredisent : sujet `contradiction`, `bloquante: true`, les deux passages dans `sources`, et en `reponse` ce que le modèle applique en attendant. Toujours posée.
+- Une forme tirée d'un exemple, une lecture qu'aucun document ne demande : ce sont des hypothèses.
+- Deux sources qui se contredisent : sujet `contradiction`, `bloquante: true`, les deux passages dans `sources`, et en `reponse` ce que le modèle applique en attendant.
 - Une source répond déjà : pas de question, cite-la.
-- Sans `change`, la question passe après les autres.
 
 `problemes` : corrige-les tous dans un seul lot, avec seulement ce qui change.

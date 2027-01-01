@@ -33,7 +33,9 @@ L'outil a beaucoup changé depuis : ces chiffres sont à remesurer.
 - l'exécution d'un script Oracle, MariaDB, SQLite, Cassandra ou d'une base analytique ;
 - un vrai gros projet : seules quarante tables fabriquées par répétition ont été créées, sur SQL Server, PostgreSQL et MySQL ;
 - l'évolution d'une base du début à la fin, avec votre accord dans le chat ;
-- `/reverse-base` avec une vraie IA depuis le passage à un seul agent ;
+- `/reverse-base` avec une vraie IA depuis le passage à un seul agent ; le modèle qu'il dessine n'a été essayé que sur de petites bases SQL Server et PostgreSQL ;
+- la recherche des incohérences entre documents, avec une vraie IA ;
+- la qualité du modèle, comparée à celle d'un simple chat : elle n'a pas été mesurée ;
 - Codex et Gemini CLI.
 
 ## Limites connues

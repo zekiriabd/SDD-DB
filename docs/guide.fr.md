@@ -108,11 +108,13 @@ Deux limites :
    | Oracle, pas encore essayé sur une vraie base | `oracledb` |
 
 3. Tapez `/reverse-base ventes`.
-4. Lisez les user stories dans `projets/<nom de la base>/us/`.
+4. Lisez le modèle de la base dans `projets/<nom de la base>/modele-existant.md`, puis les user stories dans `projets/<nom de la base>/us/`.
+
+Le modèle est tiré des tables et des clés étrangères, sans IA. Il montre ce que la base **impose** et signale ce qui mérite un regard : table sans clé primaire, lien probable sans clé étrangère, table isolée.
 
 Chaque procédure, fonction, vue ou trigger donne une user story, dont chaque critère cite les lignes SQL qui le prouvent. Seuls les objets les plus simples (une liste sans condition) sont décrits sans IA. Le parcours s'arrête là : il ne produit pas de features.
 
 - **La base n'est jamais modifiée** : seules des lectures de catalogue sont envoyées. Aucune donnée de vos tables n'est lue.
 - **Le code SQL de vos objets est envoyé à l'IA** que vous utilisez. Vérifiez que vous en avez le droit.
-- Une base qui n'a que des tables ne donne aucune user story : ses règles sont dans l'application.
+- Une base qui n'a que des tables donne son modèle, mais aucune user story : ses règles sont dans l'application.
 - Relancée plus tard, la commande ne refait que les objets modifiés.

@@ -294,6 +294,7 @@ def importer(projet: Path, repere: str) -> dict:
     jour, neuves = date.today().isoformat(), x["reponses"]
     neuf = {"questions": [{**q, "statut": "repondue", "reponse": neuves[q["id"]], "auteur": x["auteur"], "date": jour}
                           if q["id"] in neuves else q for q in _questions(projet)]}
+    hypotheses.raisons_a_jour(_questions(projet), neuf["questions"])
     if pb := controles.schema("questions", neuf):
         raise ErreurProjet(f"rien n'a été enregistré : {pb[0]}")
     versions.deposer(projet / "modele" / "questions.json", neuf)

@@ -6,6 +6,7 @@
     ".claude/commands/statut.md",
     ".claude/settings.json",
     ".claude/skills/analyste/SKILL.md",
+    ".claude/skills/analyste/incoherences.md",
     ".claude/skills/controleur/SKILL.md",
     ".claude/skills/controleur/relecture.md",
     ".claude/skills/dba/SKILL.md",
@@ -37,6 +38,7 @@
   ],
   "codex": [
     ".agents/skills/analyste/SKILL.md",
+    ".agents/skills/analyste/incoherences.md",
     ".agents/skills/controleur/SKILL.md",
     ".agents/skills/controleur/relecture.md",
     ".agents/skills/dba/SKILL.md",
@@ -78,6 +80,7 @@
     ".gemini/commands/statut.toml",
     ".gemini/settings.json",
     ".gemini/skills/analyste/SKILL.md",
+    ".gemini/skills/analyste/incoherences.md",
     ".gemini/skills/controleur/SKILL.md",
     ".gemini/skills/controleur/relecture.md",
     ".gemini/skills/dba/SKILL.md",

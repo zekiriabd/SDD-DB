@@ -110,11 +110,13 @@ Two limits:
    | Oracle, not yet tried on a real database | `oracledb` |
 
 3. Type `/reverse-base ventes`.
-4. Read the user stories in `projets/<database name>/us/`.
+4. Read the database model in `projets/<database name>/modele-existant.md`, then the user stories in `projets/<database name>/us/`.
+
+The model is built from the tables and foreign keys, without AI. It shows what the database **enforces** and points out what deserves a look: a table without a primary key, a likely link without a foreign key, an isolated table.
 
 Each procedure, function, view or trigger gives one user story, and each of its criteria cites the SQL lines that prove it. Only the simplest objects (a list without conditions) are described without AI. The process stops there: it does not produce features.
 
 - **The database is never modified**: only catalog reads are sent. No data from your tables is read.
 - **The SQL code of your objects is sent to the AI** you use. Check that you are allowed to do so.
-- A database with only tables gives no user story: its rules live in the application.
+- A database with only tables gives its model but no user story: its rules live in the application.
 - Run again later, the command only redoes the objects that changed.

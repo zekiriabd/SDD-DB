@@ -358,6 +358,11 @@
             "type": "string",
             "pattern": "^(SRC|RG|Q)-[0-9]{3,}$"
           },
+          "citation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Le passage exact du document qui la demande. `\"source\": \"SRC-001: passage\"` l'écrit aussi."
+          },
           "depuis": {
             "type": "string",
             "pattern": "^(ENT|REL)-[0-9]{3,}$"
@@ -604,6 +609,11 @@
           "source": {
             "type": "string",
             "pattern": "^(SRC|RG|Q)-[0-9]{3,}$"
+          },
+          "citation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Le passage exact du document qui la demande. `\"source\": \"SRC-001: passage\"` l'écrit aussi."
           },
           "type": {
             "enum": [

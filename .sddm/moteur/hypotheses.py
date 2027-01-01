@@ -21,7 +21,7 @@ CONTRADICTION, DETAIL = 0, 5
 RANGS = {"structure": 1, "identifiant": 1, "cardinalite": 2, "historique": 3, "regle": 4}
 # Sans `change`, le sujet dit ce que la réponse change. Tout autre sujet est un détail.
 SUJETS = {"sous_types": 1, "valeurs_multiples": 1, "perimetre": 1, "identification": 1, "reprise_existant": 1, "imbrication": 1, "cardinalite": 2,
-          "historisation": 3, "cycle_de_vie": 4, "suppression": 4, "calcul": 4}
+          "historisation": 3, "cycle_de_vie": 4, "suppression": 4, "calcul": 4, "incoherence": 4}
 DECOUPES = ("COMPOSE:", "LISTE:")       # alertes tirées d'un seul nom de donnée : faut-il la découper ?
 # L'utilisateur parle de son métier, pas de l'outil.
 OUTIL = re.compile(r"\b(sdd-?db|le moteur (de contrôle|python)|lot\.json|\w+\.json|projet\.py|schéma neutre|casquette|skill)\b", re.I)
@@ -79,6 +79,26 @@ def corrigee(q: dict, c: Contexte) -> str | None:
     """Ce que l'outil proposait, si l'utilisateur a répondu autre chose."""
     vu = c.presentees.get(q["id"])
     return vu["reponse"] if vu and vu["reponse"] and vu["reponse"] != q.get("reponse") else None
+
+
+def raison_du_choix(avant: str) -> str:
+    return f"Choisi par l'utilisateur, au lieu de « {avant} »."
+
+
+def raisons_a_jour(avant: list[dict], neuves: list[dict]) -> None:
+    """Une réponse qui change perd la raison de l'ancienne : elle justifierait le contraire de ce qui est décidé. Une raison neuve, écrite avec la réponse, reste."""
+    connues = {q["id"]: q for q in avant}
+    for q in neuves:
+        a = connues.get(q["id"])
+        if a and q["statut"] == "repondue" and a.get("reponse") and a["reponse"] != q.get("reponse") and a.get("raison") and q.get("raison") == a["raison"]:
+            q["raison"] = raison_du_choix(a["reponse"])
+
+
+def raison_lisible(q: dict, c: Contexte) -> str | None:
+    """Un projet validé avant ce contrôle garde son fichier : seule la raison périmée ne s'affiche plus."""
+    propose = corrigee(q, c) if q["statut"] == "repondue" else None
+    perimee = propose is not None and q.get("raison") and q["raison"] == c.presentees[q["id"]].get("raison")
+    return raison_du_choix(propose) if perimee else q.get("raison")
 
 
 # --- classement -------------------------------------------------------------------------------------

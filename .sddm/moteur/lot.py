@@ -50,6 +50,8 @@ def enregistrer(projet: Path) -> dict:
             pb.append(f"{nom} : un objet est attendu, comme dans {nom}.json")
             continue
         listes = _sources_longues(_idem(listes))
+        if nom == "exemples":
+            _demandes_longues(listes)
         if nom == "ecrans":
             _ecrans_longs(projet, listes, actuel)
         neuf = json.loads(json.dumps(actuel or (neutre.par_defaut(projet) if nom == "decisions" else VIDES.get(nom, {}))))
@@ -58,6 +60,8 @@ def enregistrer(projet: Path) -> dict:
         else:
             for cle, elements in listes.items():
                 pb += _reporter(nom, cle, elements, neuf, bilan)
+        if nom == "questions" and not controles.schema(nom, neuf):
+            hypotheses.raisons_a_jour((actuel or {"questions": []})["questions"], neuf["questions"])
         controles.retablir_accents(projet, neuf)
         try:
             _completer(nom, neuf)
@@ -226,6 +230,13 @@ def _sources_longues(x: Any, cle: str | None = None) -> Any:
             s = {"type": "regle" if m[1] == "RG" else "question", "ref": s.strip()}
         out.append(s)
     return out
+
+
+def _demandes_longues(listes: dict) -> None:
+    """Une lecture ou une écriture n'a qu'une source : « SRC-001: passage exact » se range en deux champs."""
+    for e in [*(listes.get("lectures") or []), *(listes.get("ecritures") or [])]:
+        if isinstance(e, dict) and isinstance(e.get("source"), str) and (m := SOURCE.fullmatch(e["source"].strip())) and m[3]:
+            e["source"], e["citation"] = m[1], m[3].strip()
 
 
 def _sources_des_dependances(d: dict) -> None:

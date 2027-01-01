@@ -7,7 +7,7 @@
 
 **From business rules to a script for every database you choose, with a single approval of the model.**
 
-Provide your rules, documents and screens. SDD-DB reads them, proposes a Merise or UML model, asks you the questions that matter, then writes the script for each database you want, SQL or NoSQL. It can also read an existing database and turn it into user stories.
+Provide your rules, documents and screens. SDD-DB reads them, proposes a Merise or UML model, asks you the questions that matter, then writes the script for each database you want, SQL or NoSQL. It can also read an existing database, draw its model and turn it into user stories.
 
 > **The AI proposes, scripts verify, you decide.**
 
@@ -78,7 +78,7 @@ Then open Claude Code in this folder and type `/demarrer`. The tool guides you.
 | `/modeliser <project>` | designs a database, or resumes a project already started |
 | `/modifier <project>` | changes an approved model without touching the rest |
 | `/statut <project>` | shows where the project stands |
-| `/reverse-base <connection>` | reads an existing database and writes its user stories |
+| `/reverse-base <connection>` | reads an existing database, draws its model and writes its user stories |
 
 ## Supported databases
 

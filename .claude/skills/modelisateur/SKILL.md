@@ -20,7 +20,7 @@ Ce que la base doit refuser devient une contrainte, avec ses règles dans `justi
 
 | Type | Pour |
 |---|---|
-| `valeurs`, `intervalle`, `format` | une liste fermée, des bornes, la forme d'un texte (`"FA-{chiffre:4}"`) |
+| `valeurs`, `intervalle`, `format` | une liste fermée, des bornes, la forme d'un texte (`"FA-{chiffre:4}"`), dite par une règle |
 | `comparaison` | deux données du même élément |
 | `unique` | une unicité de plus ; `si` la limite à certains cas : un seul prêt en cours |
 | `condition` | obligatoire ou vide selon une autre donnée |
@@ -33,7 +33,7 @@ Ce que la base doit refuser devient une contrainte, avec ses règles dans `justi
 
 Règle hors de ces types, mais que la base peut tenir : `destination` `["trigger"]`, avec son `explication`. « Ne change jamais », ou des périodes qui ne se chevauchent pas : `trigger` aussi. Règle qui dépend du jour, d'un écran ou d'une personne : `["application"]`, expliquée.
 
-À ne pas oublier : fin après début, statut dans sa liste, montants jamais négatifs (le moteur borne seul compteurs et prix).
+N'oublie pas : fin après début, statut dans sa liste, montants jamais négatifs (le moteur borne seul compteurs et prix).
 
 ## Choix physiques
 
@@ -44,4 +44,4 @@ Tous ont une valeur par défaut : n'écris `decisions` que pour s'en écarter su
 - `guide.md` : sous-types, historique d'une valeur, deux chemins, liens en boucle, donnée calculée par la base, et le sens de chaque code d'alerte (`HISTORIQUE:`, `CHEMINS:`…).
 - `nosql.md` : obligatoire quand toutes les bases choisies sont NoSQL ; les lectures décident alors de la forme des documents.
 
-Une alerte de `problemes` se corrige, ou se justifie par une hypothèse avec son code dans `alerte`. Un modèle fourni se transcrit tel quel ; corriger se demande. Relis chaque lien.
+Une alerte de `problemes` se corrige, ou se justifie par une hypothèse avec son code dans `alerte`. Un modèle fourni se transcrit tel quel ; corriger se demande.

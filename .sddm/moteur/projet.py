@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from moteur import (alertes, authenticite, bases, coherence, controles, conversion, dependances, dessin, dialectes, documents, dossier,  # noqa: E402
                     ecrans, evolution, fiche_documents, generation, generation_documents, hypotheses, lectures, legacy, lot, migration, modification,
-                    neutre, notation, preparation, questionnaire, remise, resume, securite, validation, versions)
+                    neutre, notation, preparation, questionnaire, remise, resume, securite, suppositions, validation, versions)
 from moteur.commun import (DOCUMENTS, RACINE, VERSION, ErreurProjet, a_approuver, charger, console_utf8, dossier_projet, famille,  # noqa: E402
                            methode, parcours)
 
@@ -97,6 +97,8 @@ def statut(projet: Path) -> dict:
     f = remise.rapport(projet)
     return _etape("fin", "fin", None, f"Terminé. {remise.bilan(projet)}", **({"essayer": f"{COMMANDE} essayer {projet.name}"} if remise.a_essayer(projet) else {}),
                   **({"ne_pas_lancer": x} if (x := {b: v["raisons"] for b, v in remise.verifier(projet).items() if not v["pret"]}) else {}),
+                  **({"a_signaler": {"dire": "le modèle validé reste valable, mais ces points méritent une relecture ; rien ne change sans une demande de l'utilisateur", "points": x[:10],
+                                     **({"autres": len(x) - 10} if len(x) > 10 else {})}} if (x := _rappels(projet)) else {}),
                   rapport=f.relative_to(projet.parents[1]).as_posix())
 
 
@@ -117,7 +119,12 @@ def _modele(projet: Path, ancien: bool) -> list[str]:
 def _alertes(projet: Path) -> list[str]:
     m, d, q = (charger(projet, n) for n in ("mcd", "dictionnaire", "questions"))
     return (coherence.contradictions(m, d, charger(projet, "exemples") or neutre.EXEMPLES) + alertes.a_confirmer(m, d, q["questions"])
-            + hypotheses.non_reportees(projet) + (legacy.tables_oubliees(projet) if parcours(projet) == 2 else []))
+            + hypotheses.non_reportees(projet) + suppositions.controler(projet) + (legacy.tables_oubliees(projet) if parcours(projet) == 2 else []))
+
+
+def _rappels(projet: Path) -> list[str]:
+    """Ce que l'outil d'aujourd'hui dirait d'un modèle validé hier. La validation tient : l'utilisateur est prévenu, et décide."""
+    return _sans_casser(controles.mcd, projet) + _sans_casser(_alertes, projet) + _sans_casser(neutre.non_tenues, projet)
 
 
 def _sans_casser(controle, *args) -> list[str]:
@@ -163,6 +170,7 @@ def _presenter(projet: Path) -> dict:
     a_voir = lectures.avertissements(projet) + controles.avertissements(projet) + (dependances.orphelines(dico, charger(projet, "mcd")) if parcours(projet) == 2 else [])
     a_voir += [f"{x['fichier']}, ligne {x['ligne']} : passage qui semble s'adresser à une IA, non suivi : « {x['extrait']} »"
                for x in securite.consignes(projet, charger(projet, "cadrage")["sources"])[:10]]
+    a_voir += suppositions.rien_releve(projet)
     a_voir += hypotheses.alertes_ecartees((charger(projet, "questions") or {"questions": []})["questions"])
     if mpd:
         a_voir += mpd["avertissements"]

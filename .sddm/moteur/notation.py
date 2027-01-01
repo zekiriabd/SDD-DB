@@ -18,6 +18,8 @@ HERITAGE = {(True, True): ("XT", "{disjoint, complete}", "exactement un"), (True
             (False, True): ("T", "{overlapping, complete}", "au moins un"),
             (False, False): ("", "{overlapping, incomplete}", "aucun, un ou plusieurs")}
 
+SANS_CLE = {"herite": "identifiant hérité", "absent": "aucun identifiant"}        # « absent » : base existante, table sans clé primaire
+
 
 def _nombre(patte: dict) -> tuple[int, str]:
     return patte["min"], patte["max"]
@@ -82,7 +84,7 @@ def graphe(mcd: dict, dico: dict, methode: str) -> dict:
     for e in mcd["entites"]:
         cles = e["identifiant"]["attributs"]
         # UML n'impose pas d'identifiant, une base si : il est toujours montré, même technique.
-        lignes = [] if cles else [[("identifiant hérité" if e["identifiant"]["nature"] == "herite" else "identifiant technique") + (" {id}" if est_uml else ""), True]]
+        lignes = [] if cles else [[SANS_CLE.get(e["identifiant"]["nature"], "identifiant technique") + (" {id}" if est_uml else ""), True]]
         noeuds.append({"id": e["id"], "nom": e["nom"], "forme": "classe" if est_uml else "entite",
                        "lignes": lignes + [ligne(a, a in cles) for a in e["attributs"]]})
     for a in mcd["associations"]:

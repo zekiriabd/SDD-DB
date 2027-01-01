@@ -416,14 +416,18 @@ def reponse(p: Projet, q: dict) -> tuple[str, str]:
             "repondue": lambda: (p.libre(q["reponse"]), qui)}[q["statut"]]()
 
 
+def _contexte(p: Projet) -> hypotheses.Contexte:
+    return hypotheses.Contexte(p.chemin, p.questions, lambda _, n: p.f[n] if n in p.f else p._lire(n))
+
+
 def _questions(p: Projet) -> list[str]:
     groupes = p.par_concept([q for q in p.questions if q["serie"] == "metier"])
     if technique := [q for q in p.questions if q["serie"] == "technique"]:
         groupes["Questions techniques"] = technique
-    L = []
+    L, ctx = [], _contexte(p)
     for titre, qs in groupes.items():
         L += [f"### {cellule(titre)}", ""] + tableau(("Question", "Réponse", "Par qui"), [
-            (p.plein(q["id"]) + (f" (raison : {cellule(q['raison'])})" if q.get("raison") else "") + "".join(f" (portait aussi sur {x['id']}, abandonné : {cellule(x['raison'])})" for x in q.get("concernait", [])), (r := reponse(p, q))[0] + (f" (sans effet sur le modèle : {cellule(q['sans_effet'])})" if q.get("sans_effet") else ""),
+            (p.plein(q["id"]) + (f" (raison : {cellule(dite)})" if (dite := hypotheses.raison_lisible(q, ctx)) else "") + "".join(f" (portait aussi sur {x['id']}, abandonné : {cellule(x['raison'])})" for x in q.get("concernait", [])), (r := reponse(p, q))[0] + (f" (sans effet sur le modèle : {cellule(q['sans_effet'])})" if q.get("sans_effet") else ""),
              *r[1:]) for q in qs])
     return L or ["Aucune question.", ""]
 
@@ -435,10 +439,10 @@ def _hypotheses(p: Projet) -> list[str]:
                                                                          "raison non enregistrée"),
                p.refs([*q.get("concerne", []), *p.cite_par.get(q["id"], [])]), "oui : réponse à confirmer")
               for q in p.questions if q["statut"] == "hypothese"]
-    ctx = hypotheses.Contexte(p.chemin, p.questions, lambda _, n: p.f[n] if n in p.f else p._lire(n))
+    ctx = _contexte(p)
     for q in filter(hypotheses.acceptee, p.questions):
         propose = hypotheses.corrigee(q, ctx)
-        lignes.append((f"{p.ref(q['id'])} : {p.libre(q['reponse'])}", f"{p.libre(q.get('raison'))} (source : {hypotheses.source_lisible(q, p.ref)})",
+        lignes.append((f"{p.ref(q['id'])} : {p.libre(q['reponse'])}", f"{p.libre(hypotheses.raison_lisible(q, ctx))} (source : {hypotheses.source_lisible(q, p.ref)})",
                        p.refs([*q.get("concerne", []), *p.cite_par.get(q["id"], [])]),
                        (f"non : corrigée, l'outil proposait « {p.libre(propose)} »" if propose else "non : hypothèse de l'outil, acceptée") + f" par {q['auteur']}, le {jour(q['date'])}"))
     if p.documents:

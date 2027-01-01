@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from moteur import bases, controles, conversion, neutre, securite, versions
+from moteur import bases, controles, conversion, neutre, securite, suppositions, versions
 from moteur.commun import DOSSIERS, ErreurProjet, charger
 
 DEMANDE = "entrees/regles/demande.md"
@@ -78,7 +78,8 @@ def preparer(projet: Path, methode: str | None, choix: str | None, objectif: str
     lire = [{"id": s["id"], "nature": s["nature"], "lire": _ou_lire(projet, s["chemin"])} for s in c["sources"]]
     return {"methode": c["methode"], "bases": c.get("bases") or c["type_base"], "a_lire": lire,
             **{k: v for k, v in (("sources_retirees", perdues), ("sources_changees", changees), ("illisibles", conversion.refus(projet)),
-                                 ("pertes", r["pertes"]), ("passages_suspects", suspects(projet, c["sources"]))) if v}}
+                                 ("pertes", r["pertes"]), ("a_verifier", suppositions.a_verifier(projet, c["sources"])),
+                                 ("passages_suspects", suspects(projet, c["sources"]))) if v}}
 
 
 def suspects(projet: Path, sources: list[dict]) -> dict | None:

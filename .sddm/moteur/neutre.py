@@ -356,13 +356,17 @@ def immuables(regles: dict, mcd: dict, figees: set[str] = frozenset()) -> list[s
             if IMMUABLE.search(r["enonce"]) and r["id"] not in tenues and not {"trigger", "application"} & set(r["destination"] or [])]
 
 
-def calculer(projet: Path) -> list[str]:
-    """Écrit le schéma neutre et les décisions complètes si quelque chose a changé. Rend ce qui empêche de le calculer."""
-    from moteur import controles, traduction
+def non_tenues(projet: Path) -> list[str]:
     mcd, exceptions = charger(projet, "mcd"), decisions(projet)["cle_primaire"]["exceptions"]
     # Dans un document, une clé tirée du métier ne change jamais : la base le garantit.
     figees = {s["ref"] for e in mcd["entites"] if famille(projet) in DOCUMENTS and exceptions.get(e["id"]) == "metier" for s in e.get("sources") or []}
-    if pb := immuables(charger(projet, "regles"), mcd, figees):
+    return immuables(charger(projet, "regles"), mcd, figees)
+
+
+def calculer(projet: Path) -> list[str]:
+    """Écrit le schéma neutre et les décisions complètes si quelque chose a changé. Rend ce qui empêche de le calculer."""
+    from moteur import controles, traduction
+    if pb := non_tenues(projet):
         return pb
     try:
         mpd, dec = construire(projet)
