@@ -13,7 +13,9 @@ Choisis, écris ton choix en hypothèse avec `change`, et le moteur le fera conf
 | un nom avec plusieurs informations propres | entité |
 | un nom avec une seule valeur | attribut |
 
-Un indice n'est pas une preuve : ce que la phrase ne dit pas devient une question.
+Un indice n'est pas une preuve : ce que la phrase ne dit pas devient une question. « Une commande est passée par un client » donne le côté COMMANDE, pas l'autre : un client sans commande est une hypothèse. Une seule question suffit pour tous ces liens.
+
+« Au moins un » du côté « plusieurs » (une commande a au moins une ligne) : aucune clé ne le garantit, car la commande se crée avant ses lignes. PostgreSQL le vérifie à la fin de la transaction : `destination` `["cardinalite", "trigger"]`, avec son `explication`. Ailleurs, le moteur le dit laissé à l'application.
 
 ## Chaque donnée à sa place
 

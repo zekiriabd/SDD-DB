@@ -510,6 +510,8 @@ def _decisions(p: Projet) -> list[str]:
         L += ["Autres réponses techniques :", ""] + [f"- {cellule(p.ref(q['id']))} : {cellule(reponse(p, q)[0])}" for q in autres] + [""]
     if p.documents:
         L += dossier_documents.decisions(p, selon) + dossier_documents.collections(p)
+    elif p.mpd and p.mpd["hors_base"]:
+        L += ["### Laissé à l'application", "", "La base ne garantit pas ces points.", "", *(f"- {cellule(x)}" for x in p.mpd["hors_base"]), ""]
     return L + _choix_du_moteur(p, m) + ["### Index", "", "Un index accélère une recherche, et ralentit un peu les écritures.", ""] + _index(p, d)
 
 

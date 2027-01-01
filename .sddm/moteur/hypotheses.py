@@ -26,6 +26,10 @@ DECOUPES = ("COMPOSE:", "LISTE:")       # alertes tirées d'un seul nom de donn�
 # L'utilisateur parle de son métier, pas de l'outil.
 OUTIL = re.compile(r"\b(sdd-?db|le moteur (de contrôle|python)|lot\.json|\w+\.json|projet\.py|schéma neutre|casquette|skill)\b", re.I)
 
+# « Faut-il garder le tarif appliqué ? Non » : suivre ce conseil perd les anciens prix, et cela ne se rattrape pas.
+PRIX = re.compile(r"\b(prix|tarifs?|taux|montants?|co[uû]ts?|remises?)\b", re.I)
+GARDER = re.compile(r"\b(gard\w+|conserv\w+|fig(er|é\w*)|copi\w+|retrouv\w+|m[eé]moris\w+|historis\w+)\b", re.I)
+
 
 class Contexte:
     """Les fichiers du modèle, lus une fois. `questions` remplace celles du projet, pour un essai sans rien écrire."""
@@ -159,6 +163,9 @@ def refus(questions: list[dict]) -> list[str]:
             pb.append(f"{q['id']} : la question parle de l'outil (« {x[0]} »), pas du métier ; reformule-la ou retire-la en `non_applicable`")
         if not q.get("reponse"):
             pb.append(f"{q['id']} : choisis toi-même la `reponse` la plus probable, avec sa `raison` et le statut `hypothese` ; l'utilisateur la corrigera")
+        elif PRIX.search(q["question"]) and GARDER.search(q["question"]) and re.match(r"non\b", q["reponse"], re.I):
+            pb.append(f"{q['id']} : ne conseille pas de perdre un prix déjà appliqué, il ne se retrouverait plus. Conseille de le garder sur l'opération, donnée `figee`, "
+                      "et adapte le modèle ; l'utilisateur peut répondre non")
         elif not q.get("raison"):
             pb.append(f"{q['id']} : dis pourquoi cette réponse, dans `raison`")
     return pb

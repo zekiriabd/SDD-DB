@@ -12,8 +12,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-from moteur import coherence, dialectes, documents, ecrans, mld, versions
-from moteur.commun import DOCUMENTS, ErreurProjet, charger, famille
+from moteur import bases, coherence, dialectes, documents, ecrans, mld, versions
+from moteur.commun import DOCUMENTS, ErreurProjet, charger, famille, parcours
 from moteur.dialectes.reserves import bases_reservant
 from moteur.mld import ARTICLES, VIDES
 
@@ -144,6 +144,7 @@ def construire(projet: Path, base: str | None = None) -> tuple[dict, dict]:
         mpd = json.loads(json.dumps(c.construire()))
         pb = coherence.fidelite(connues, dico, mpd, dec)
         _completer(mpd, c, dico, regles, mcd)
+        mpd["hors_base"] = _minimums_dits(mpd, regles, mcd, charger(projet, "cadrage").get("bases") or [])
     if mpd["type"] == "documents":
         mpd["avertissements"] = _regrouper(mpd["avertissements"])
     if pb:
@@ -356,11 +357,58 @@ def immuables(regles: dict, mcd: dict, figees: set[str] = frozenset()) -> list[s
             if IMMUABLE.search(r["enonce"]) and r["id"] not in tenues and not {"trigger", "application"} & set(r["destination"] or [])]
 
 
+def _minimums(mcd: dict) -> list[tuple[dict, dict]]:
+    """(association, patte) des « au moins un » qu'aucune clé ne garantit : l'élément se crée avant ses liens."""
+    out = []
+    for r in mcd["associations"]:
+        cotes = mld.porteur(r["pattes"])
+        out += [(r, x) for x in ([cotes[1]] if cotes else r["pattes"]) if x["min"] == 1]
+    return out
+
+
+def _regles_du_minimum(r: dict, patte: dict, regles: dict) -> list[dict]:
+    """Les règles que la patte cite, ou à défaut celles de l'association."""
+    de_cardinalite = {x["id"]: x for x in regles["regles"] if "cardinalite" in (x["destination"] or [])}
+    for porteur in (patte, r):
+        if siennes := [de_cardinalite[s["ref"]] for s in porteur.get("sources") or [] if s["ref"] in de_cardinalite]:
+            return siennes
+    return []
+
+
+def _minimums_dits(mpd: dict, regles: dict, mcd: dict, choisies: list[str]) -> list[str]:
+    """Seul PostgreSQL vérifie « au moins un » à la fin d'une transaction. Le schéma ne dit pas à la fois « trigger » et « non garanti »."""
+    hors, noms = list(mpd["hors_base"]), {t["origine"]: t["nom"] for t in mpd["tables"]}
+    if "postgresql" not in choisies:
+        return hors
+    autres = ", ".join(bases.nom(b) for b in choisies if b != "postgresql")
+    for r, x in _minimums(mcd):
+        if any("trigger" in y["destination"] for y in _regles_du_minimum(r, x, regles)):
+            debut = f"{r['nom']} : le minimum de 1 côté {noms.get(x['entite'])} "
+            hors = [f"{debut}est vérifié par PostgreSQL, mais pas par {autres} : à contrôler aussi dans l'application" if h.startswith(debut) else h
+                    for h in hors if autres or not h.startswith(debut)]
+    return hors
+
+
+def _minimums_oublies(projet: Path) -> list[str]:
+    """PostgreSQL sait tenir « au moins un » : ne pas le faire est un choix, il s'écrit."""
+    c, regles, mcd = charger(projet, "cadrage"), charger(projet, "regles"), charger(projet, "mcd")
+    if parcours(projet) != 2 or famille(projet) in DOCUMENTS or "postgresql" not in (c.get("bases") or []):
+        return []
+    noms, oublies = {e["id"]: e["nom"] for e in mcd["entites"]}, []
+    for r, x in _minimums(mcd):
+        siennes = _regles_du_minimum(r, x, regles)
+        if not any({"trigger", "application"} & set(y["destination"]) for y in siennes):
+            oublies.append(f"{r['id']} {r['nom']} côté {noms.get(x['entite'], x['entite'])} ("
+                           + (", ".join(y["id"] for y in siennes) or "aucune règle `cardinalite` citée par cette patte : écris-la") + ")")
+    return [f"« au moins un » que rien ne garantit : {' ; '.join(oublies)}. PostgreSQL sait le vérifier à la fin de la transaction : ajoute `trigger` à la destination de la règle, "
+            "à côté de `cardinalite`, avec son `explication` ; ou `application`, et l'`explication` dit pourquoi la base ne le vérifie pas"] if oublies else []
+
+
 def non_tenues(projet: Path) -> list[str]:
     mcd, exceptions = charger(projet, "mcd"), decisions(projet)["cle_primaire"]["exceptions"]
     # Dans un document, une clé tirée du métier ne change jamais : la base le garantit.
     figees = {s["ref"] for e in mcd["entites"] if famille(projet) in DOCUMENTS and exceptions.get(e["id"]) == "metier" for s in e.get("sources") or []}
-    return immuables(charger(projet, "regles"), mcd, figees)
+    return immuables(charger(projet, "regles"), mcd, figees) + _minimums_oublies(projet)
 
 
 def calculer(projet: Path) -> list[str]:

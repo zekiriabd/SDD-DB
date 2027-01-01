@@ -1,8 +1,8 @@
 """Ce que l'agent a supposé sans le dire, et ce que les documents ne disent pas jusqu'au bout. Sans IA.
 
-Trois façons de supposer en silence, vues dans de vrais projets : une règle de forme tirée d'un seul exemple (« V-0231 » devient « V- et quatre
-chiffres »), une lecture NoSQL attribuée à un document qui n'en parle pas, et un tarif dont il manque des lignes. Chacune se ferme par une citation
-ou par une question, que l'utilisateur voit. Ces contrôles ne portent que sur un modèle pas encore validé.
+Quatre façons de supposer en silence, vues dans de vrais projets : une règle de forme tirée d'un seul exemple (« V-0231 » devient « V- et quatre
+chiffres »), un lien facultatif que personne n'a dit facultatif, une lecture NoSQL attribuée à un document qui n'en parle pas, et un tarif dont il
+manque des lignes. Chacune se ferme par une citation ou par une question, que l'utilisateur voit. Ces contrôles ne portent que sur un modèle pas encore validé.
 """
 from __future__ import annotations
 
@@ -18,6 +18,12 @@ from moteur.commun import DOCUMENTS, charger, famille, parcours
 # Une règle qui dit une forme emploie l'un de ces mots. Un exemple entre parenthèses n'en est pas une.
 FORME = re.compile(r"\b(chiffres?|lettres?|caract[eè]res?|formats?|pr[eé]fixes?|commen(ce|cent|çant) par|"
                    r"alphanum[eé]riques?|norme|iso|A{4}|N{3,}|X{3,}|9{3,}|#{3,})\b", re.I)
+# Ce qui dit qu'un lien peut manquer. « Ne peut pas », « peut avoir plusieurs » et « peut être différent » ne le disent pas : retirés avant de chercher.
+SANS_LIEN = r"[eé]ventuel\w*|facultati\w*|optionnel\w*|z[eé]ro|0(?=\s*(?:à|ou|,|\.\.))|aucune?|sans|jamais|pas encore|pas toujours|parfois|le cas [eé]ch[eé]ant|ou non|s['’]il"
+FACULTATIF = re.compile(rf"\b(peut|peuvent|{SANS_LIEN})\b", re.I)
+# Dans une question, « peut-il » ne dit rien : il y en a partout.
+QUESTION_FACULTATIF = re.compile(rf"\b({SANS_LIEN})\b", re.I)
+AUTRE_SENS = re.compile(r"\bne\s+(peut|peuvent)\b(\s+jamais\b)?|\b(peut|peuvent)\s+((avoir|contenir|comporter|comprendre|porter)\s+(plusieurs|une? ou plusieurs)|[eê]tre\s+diff[eé]rent\w*)", re.I)
 RIEN_DIT = ("incoherence", "contradiction")
 # Un tableau croisé : deux à quatre colonnes de quelques valeurs chacune.
 VALEURS_MAX, COLONNES_MAX, CASES_MAX, LIGNES_MIN, COUVERT_MIN = 12, 4, 200, 4, 0.2
@@ -28,7 +34,7 @@ DATE = re.compile(r"\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}([ T]\d{1,2}[:h]\d{2}.*)?")
 def controler(projet: Path) -> list[str]:
     if parcours(projet) != 2:
         return []
-    return _formes(projet) + _demandes(projet) + _croisements_sans_suite(projet)
+    return _formes(projet) + _liens_facultatifs(projet) + _demandes(projet) + _croisements_sans_suite(projet)
 
 
 # --- une forme tirée d'un exemple ---------------------------------------------------------------------
@@ -45,6 +51,26 @@ def _formes(projet: Path) -> list[str]:
             "la base refuserait tout le reste. Écris une hypothèse, sujet `formats`, dont la question dit ce qui serait refusé, et ajoute-la "
             "à `justifie_par` ; ou retire la contrainte"
             for c in m["contraintes"] if c["type"] == "format" and not any(dite(c, j) for j in c["justifie_par"])]
+
+
+# --- un lien que personne n'a dit facultatif -----------------------------------------------------------
+def _liens_facultatifs(projet: Path) -> list[str]:
+    """« Une commande est passée par un client » ne dit pas qu'un client sans commande existe. Une seule question suffit pour tous ces liens."""
+    m, regles = charger(projet, "mcd"), {r["id"]: r for r in charger(projet, "regles")["regles"]}
+    noms, questions = {e["id"]: e["nom"] for e in m["entites"]}, {q["id"]: q for q in charger(projet, "questions")["questions"]}
+
+    def dit(s: dict, directe: bool = True) -> bool:
+        """Une question ne compte que si elle parle de ce lien ; et l'énoncé d'une règle, écrit par l'agent, que si aucun passage n'est cité."""
+        if q := questions.get(s["ref"]):
+            return directe and q["sujet"] == "cardinalite" or bool(QUESTION_FACULTATIF.search(q["question"]))
+        r = regles.get(s["ref"])
+        siennes = r["sources"] if r else []
+        textes = [x["citation"] for x in (s, *siennes) if x.get("citation")] or ([r["enonce"]] if r else [])
+        return any(FACULTATIF.search(AUTRE_SENS.sub(" ", t)) for t in textes) or any(dit(x, False) for x in siennes if x["ref"] in questions)
+    sans = [f"{noms.get(p['entite'], p['entite'])} sans {r['nom']} ({r['id']})" for r in m["associations"] for p in r["pattes"]
+            if p["min"] == 0 and not any(dit(s) for s in p.get("sources") or [])]
+    return [f"minimum 0 que rien ne dit : {_liste(sans, 12)}. Écris une seule hypothèse pour tous, sujet `cardinalite`, qui les nomme avec les mots du métier "
+            "(« Peut-on enregistrer un client sans commande, un produit jamais vendu ? »), et ajoute-la aux `sources` de ces pattes ; ou cite le passage qui le dit"] if sans else []
 
 
 # --- une lecture que rien ne demande -------------------------------------------------------------------

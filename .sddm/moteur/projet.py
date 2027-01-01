@@ -150,6 +150,8 @@ def _presenter(projet: Path) -> dict:
         f = projet / "sortie" / "mpd.svg"
         f.write_text(dessin.physique(projet.name, mpd, charger(projet, "decisions"), {"moteur": "autre", "verdict": "neutre"}, r["repere"]), encoding="utf-8", newline="\n")
         fichiers["schema"] = f"projets/{projet.name}/sortie/mpd.svg"
+        if mpd["hors_base"]:        # dit avant l'accord, et pas seulement dans le rapport de fin
+            r["laisse_a_l_application"] = mpd["hors_base"]
     if mpd and mpd["type"] != "relationnel":        # l'utilisateur valide aussi la forme des documents, et ce que la base ne tiendra pas
         ex, ici = charger(projet, "exemples") or neutre.EXEMPLES, f"projets/{projet.name}/sortie"
         for nom, contenu in (("documents.svg", fiche_documents.dessiner(projet.name, mpd, ex, r["repere"])),

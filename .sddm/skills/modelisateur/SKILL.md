@@ -4,11 +4,11 @@ description: Casquette « modélisateur » - construit le modèle conceptuel (MC
 ---
 # Modélisateur
 
-Le modèle se déduit des dépendances. Le fichier `mcd` est le même en Merise et en UML.
+Le modèle se déduit des dépendances. Même fichier `mcd` en Merise et en UML.
 
-1. **Entité** : un déterminant et tout ce qu'il détermine. Donne son `concept`. Une donnée qui dépend d'une autre, et pas de l'identifiant, part dans sa propre entité (3FN). Une liste de valeurs simple reste une donnée.
+1. **Entité** : un déterminant et tout ce qu'il détermine. Donne son `concept`. Une donnée qui dépend d'une autre que l'identifiant part dans sa propre entité (3FN). Une liste de valeurs simple reste une donnée.
 2. **Identifiant** : `metier` s'il est stable et toujours connu ; `relatif` s'il n'est unique que dans une autre entité (ligne n° 2 de la facture) ; `herite` pour un sous-type ; sinon `technique`. Le moteur ajoute la clé physique : pas de donnée « id ». N'écris jamais une clé étrangère : c'est l'association.
-3. **Association** : un verbe entre deux entités. Une donnée qui dépend des deux va dans l'association. Pour chaque patte : « pour UN élément de cette entité, combien de liens ? » → `min` 0 ou 1, `max` "1" ou "n". Place Merise, **même en UML**. `verbe` se lit depuis son entité : CLIENT « passe », COMMANDE « est passée par ». `role` seulement si une entité y vient deux fois, ou si deux associations relient les mêmes : un nom court et différent (« départ », « retour ») sur la patte de l'entité répétée.
+3. **Association** : un verbe entre deux entités. Une donnée qui dépend des deux va dans l'association. Pour chaque patte : « pour UN élément, combien de liens ? » → `min` 0 ou 1, `max` "1" ou "n". Un `min` que rien ne dit est une hypothèse. Place Merise, même en UML. `verbe` se lit depuis son entité : CLIENT « passe », COMMANDE « est passée par ». `role` seulement si une entité y vient deux fois, ou si deux associations relient les mêmes : un nom court (« départ », « retour ») sur la patte de l'entité répétée.
 4. **La même combinaison peut revenir** (emprunter deux fois le même livre) : fais-en une entité, reliée à chacune.
 5. **Trois entités** ensemble seulement si le fait a besoin des trois ; un côté à 1 : deux associations à deux.
 6. **Chaque donnée une seule fois.** Une donnée calculée ne se place pas, le moteur en fait une vue ; sauf si elle est `figee`, ou si elle a un `calcul`.
@@ -30,17 +30,17 @@ Ce que la base doit refuser devient une contrainte, avec ses règles dans `justi
 | `exclut` | un texte qui ne doit jamais contenir certains mots |
 | `meme_lien` | deux chemins qui doivent mener au même élément : `lien` direct, `via` les deux autres |
 
-Règle hors de ces types, mais que la base peut tenir : `destination` `["trigger"]`, avec son `explication`. « Ne change jamais », ou des périodes qui ne se chevauchent pas : `trigger` aussi. Règle qui dépend du jour, d'un écran ou d'une personne : `["application"]`, expliquée.
+Autre règle que la base peut tenir : `destination` `["trigger"]`, avec son `explication`. « Ne change jamais », périodes qui ne se chevauchent pas : `trigger` aussi. « Au moins un » : `["cardinalite", "trigger"]` en PostgreSQL. Règle qui dépend du jour, d'un écran ou d'une personne : `["application"]`, expliquée.
 
-N'oublie pas : fin après début, statut dans sa liste, montants jamais négatifs (le moteur borne seul compteurs et prix).
+Pense à : fin après début, statut dans sa liste, montants jamais négatifs (le moteur borne seul compteurs et prix).
 
 ## Choix physiques
 
-Tous ont une valeur par défaut : n'écris `decisions` que pour s'en écarter sur demande des sources ou de l'utilisateur (`format decisions`). `suppressions` : `cascade` seulement pour ce qui n'existe pas sans l'autre (les lignes d'une commande) ; sinon elle est refusée.
+N'écris `decisions` que pour s'écarter des valeurs par défaut, si les sources ou l'utilisateur le demandent (`format decisions`). `suppressions` : `cascade` seulement pour ce qui n'existe pas sans l'autre (les lignes d'une commande) ; sinon elle est refusée.
 
 ## Fiches à lire au besoin, dans `.sddm/skills/modelisateur/`
 
 - `guide.md` : sous-types, historique d'une valeur, deux chemins, liens en boucle, donnée calculée par la base, et le sens de chaque code d'alerte (`HISTORIQUE:`, `CHEMINS:`…).
 - `nosql.md` : obligatoire quand toutes les bases choisies sont NoSQL ; les lectures décident alors de la forme des documents.
 
-Une alerte de `problemes` se corrige, ou se justifie par une hypothèse avec son code dans `alerte`. Un modèle fourni se transcrit tel quel ; corriger se demande.
+Une alerte de `problemes` se corrige, ou devient une hypothèse avec son code dans `alerte`. Un modèle fourni se transcrit tel quel ; le corriger se demande.

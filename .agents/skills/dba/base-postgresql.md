@@ -15,4 +15,5 @@
 - Tout dans `BEGIN; … COMMIT;`.
 - Trigger : une fonction `LANGUAGE plpgsql` qui fait `RAISE EXCEPTION 'nom : message'`, puis `CREATE TRIGGER nom BEFORE … ON t FOR EACH ROW EXECUTE FUNCTION …`. `RETURN OLD` pour une suppression.
 - `MAXIMUM` : verrouille la ligne parent, `SELECT … FOR UPDATE`, avant de compter.
+- « Au moins un » (une commande a au moins une ligne) : `CREATE CONSTRAINT TRIGGER nom AFTER … DEFERRABLE INITIALLY DEFERRED FOR EACH ROW`, vérifié au `COMMIT`. Un sur l'élément (`INSERT`), un sur la table du lien (`DELETE OR UPDATE`), qui laisse passer si l'élément n'existe plus.
 - Une clé étrangère ne crée pas d'index : ceux du schéma sont à écrire.
