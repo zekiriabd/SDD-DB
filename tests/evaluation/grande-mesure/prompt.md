@@ -30,7 +30,7 @@ Cherche la vérité, pas un bon score. Un résultat défavorable à SDD-DB est u
 
 ## Règles de sécurité
 
-- Ne modifie rien dans `.sddm/` ni dans les fichiers générés, du début à la fin : on mesure la version `6e871c7` de `main`. Vérifie-la au départ, et note la version réelle si elle diffère. Un défaut trouvé va dans le rapport, pas dans le code.
+- Ne modifie rien dans `.sddm/` ni dans les fichiers générés, du début à la fin : on mesure la version de `main` au départ. Note son numéro dans le protocole, et vérifie qu'aucune modification n'est en attente. Un défaut trouvé va dans le rapport, pas dans le code.
 - N'ouvre jamais `~/.sddm/` ni un fichier `connexions*.env`. Les seules bases sont celles que `base_jetable()` crée puis supprime.
 - Ne touche pas à `projets/`. Tout est fictif, sans nom réel de personne ni d'entreprise.
 - Un garde-fou peut refuser une commande qui cite un fichier protégé. Écris alors ton script avec l'outil Write, ou lis avec Read. Si l'action elle-même est refusée, n'insiste pas.
