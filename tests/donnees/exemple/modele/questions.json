@@ -1,0 +1,19 @@
+{
+  "questions": [
+    {
+      "serie": "metier",
+      "bloquante": false,
+      "statut": "hypothese",
+      "id": "Q-001",
+      "sujet": "historisation",
+      "question": "Gardez-vous les emprunts terminés ?",
+      "choix": [
+        "Oui, tous",
+        "Non, on les efface au retour"
+      ],
+      "reponse": "Oui, tous",
+      "raison": "Le règlement parle d'emprunts en cours, donc d'autres sont terminés",
+      "change": "historique"
+    }
+  ]
+}

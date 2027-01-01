@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1336 929" width="1336" height="929" font-family="'Segoe UI',Arial,sans-serif" role="img">
+<title>MPD : projet-essai</title>
+<rect width="100%" height="100%" fill="#f3f5f9"/>
+<text x="30.0" y="42.0" font-size="21" fill="#172033" font-weight="650">MPD : projet-essai</text>
+<text x="30.0" y="66.0" font-size="13" fill="#5b677d">SQL Server  |  script testé sur une base jetable, 32 cas conformes</text>
+<text x="30.0" y="84.0" font-size="13" fill="#5b677d">5 tables  |  repère 80c67853</text>
+<g transform="translate(95.0 490.5)">
+<g data-lien="fk_commande_client_id"><title>commande.client_id vers client, obligatoire, suppression refusée</title><path d="M274.0 -77.0C335.0 -77.0 335.0 -186.0 396.0 -186.0" fill="none" stroke="#3457d5" stroke-width="1.9"/><path d="M260.0 -77.0h14M269.0 -83.0v12M410.0 -186.0h-14M410.0 -193.0L397.0 -186.0L410.0 -179.0" fill="none" stroke="#3457d5" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_facture_commande_id"><title>facture.commande_id vers commande, obligatoire, suppression refusée</title><path d="M708.9 -301.0C769.9 -301.0 769.9 -22.0 830.9 -22.0" fill="none" stroke="#0b7d74" stroke-width="1.9"/><path d="M694.9 -301.0h14M703.9 -307.0v12M844.9 -22.0h-14M835.9 -28.0v12" fill="none" stroke="#0b7d74" stroke-width="1.9"/>
+</g>
+<g data-lien="fk_contenir_commande_id"><title>contenir.commande_id vers commande, obligatoire, suppression en cascade</title><path d="M708.9 -301.0C774.8 -301.0 774.8 141.0 840.7 141.0" fill="none" stroke="#0b7d74" stroke-width="1.9"/><path d="M694.9 -301.0h14M703.9 -307.0v12M854.7 141.0h-14M854.7 134.0L841.7 141.0L854.7 148.0" fill="none" stroke="#0b7d74" stroke-width="1.9"/>
+<text x="837.7" y="134.0" font-size="11" fill="#b3261e" text-anchor="end" paint-order="stroke" stroke="#f3f5f9" stroke-width="4">cascade</text>
+</g>
+<g data-lien="fk_contenir_produit_id"><title>contenir.produit_id vers produit, obligatoire, suppression refusée</title><path d="M696.4 137.0C768.6 137.0 768.6 164.0 840.7 164.0" fill="none" stroke="#7a3fc0" stroke-width="1.9"/><path d="M682.4 137.0h14M691.4 131.0v12M854.7 164.0h-14M854.7 157.0L841.7 164.0L854.7 171.0" fill="none" stroke="#7a3fc0" stroke-width="1.9"/>
+</g>
+<g data-table="client"><title>client</title>
+<rect x="0.0" y="-122.5" width="260.0" height="245.0" rx="8" fill="#fff" stroke="#3457d5" stroke-width="1.5"/>
+<path d="M0.0 -88.5V-114.5q0 -8 8 -8H252.0q8 0 8 8V-88.5Z" fill="#3457d5"/>
+<text x="12.0" y="-100.5" font-size="15" fill="#fff" font-weight="700">client</text>
+<rect x="10.0" y="-84.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="21.5" y="-73.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="41.0" y="-72.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="250.0" y="-73.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="1.0" y="-65.5" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="10.0" y="-61.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="17.5" y="-50.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="41.0" y="-49.5" font-size="13" fill="#172033" font-weight="650">numero_client</text>
+<text x="250.0" y="-50.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="41.0" y="-26.5" font-size="13" fill="#172033" font-weight="650">nom</text>
+<text x="250.0" y="-27.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(150)</text>
+<rect x="1.0" y="-19.5" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="-3.5" font-size="13" fill="#172033" font-weight="650">email</text>
+<text x="250.0" y="-4.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(254)</text>
+<text x="41.0" y="19.5" font-size="13" fill="#172033" font-weight="650">rue</text>
+<text x="250.0" y="19.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(200)</text>
+<rect x="1.0" y="26.5" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="42.5" font-size="13" fill="#172033" font-weight="650">code_postal</text>
+<text x="250.0" y="42.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="41.0" y="65.5" font-size="13" fill="#172033" font-weight="650">ville</text>
+<text x="250.0" y="65.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<rect x="1.0" y="72.5" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="41.0" y="88.5" font-size="13" fill="#172033" font-weight="650">pays</text>
+<text x="250.0" y="88.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(60)</text>
+<text x="41.0" y="111.5" font-size="13" fill="#5b677d">archive_le</text>
+<text x="250.0" y="111.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">datetime2(7)</text>
+</g>
+<g data-table="commande"><title>commande</title>
+<rect x="410.0" y="-346.5" width="284.9" height="392.0" rx="8" fill="#fff" stroke="#0b7d74" stroke-width="1.5"/>
+<path d="M410.0 -312.5V-338.5q0 -8 8 -8H686.9q8 0 8 8V-312.5Z" fill="#0b7d74"/>
+<text x="422.0" y="-324.5" font-size="15" fill="#fff" font-weight="700">commande</text>
+<rect x="420.0" y="-308.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="431.5" y="-297.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="451.0" y="-296.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="684.9" y="-297.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="411.0" y="-289.5" width="282.9" height="23" fill="#f3f5f9"/>
+<rect x="420.0" y="-285.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="427.5" y="-274.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="451.0" y="-273.5" font-size="13" fill="#172033" font-weight="650">numero_commande</text>
+<text x="684.9" y="-274.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="451.0" y="-250.5" font-size="13" fill="#172033" font-weight="650">date_commande</text>
+<text x="684.9" y="-251.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="411.0" y="-243.5" width="282.9" height="23" fill="#f3f5f9"/>
+<text x="451.0" y="-227.5" font-size="13" fill="#172033" font-weight="650">statut</text>
+<text x="684.9" y="-228.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20) = brouillon</text>
+<text x="451.0" y="-204.5" font-size="13" fill="#172033" font-weight="650">taux_remise</text>
+<text x="684.9" y="-205.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(5,2) = 0</text>
+<rect x="411.0" y="-197.5" width="282.9" height="23" fill="#f3f5f9"/>
+<rect x="420.0" y="-193.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="431.5" y="-182.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="451.0" y="-181.5" font-size="13" fill="#172033" font-weight="650">client_id</text>
+<text x="684.9" y="-182.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<path d="M410.0 -172.5h284.9" stroke="#cfd7e4"/>
+<text x="422.0" y="-157.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : taux_remise &gt;= 0 et</text>
+<text x="422.0" y="-141.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   taux_remise &lt;= 20</text>
+<text x="422.0" y="-125.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : statut parmi : brouillon,</text>
+<text x="422.0" y="-109.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   validée, annulée, expédiée</text>
+<text x="422.0" y="-93.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Cycle de statut : départ brouillon ;</text>
+<text x="422.0" y="-77.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   brouillon → validée, brouillon →</text>
+<text x="422.0" y="-61.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   annulée, validée → expédiée, validée</text>
+<text x="422.0" y="-45.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   → annulée</text>
+<text x="422.0" y="-29.5" font-size="11.5" fill="#5b677d" xml:space="preserve">annulée interdit si facture.statut =</text>
+<text x="422.0" y="-13.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   validée</text>
+<text x="422.0" y="2.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut = validée ou</text>
+<text x="422.0" y="18.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   expédiée ou annulée, sauf statut</text>
+<text x="422.0" y="34.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : client_id</text>
+</g>
+<g data-table="facture"><title>facture</title>
+<rect x="844.9" y="-343.5" width="300.8" height="393.0" rx="8" fill="#fff" stroke="#a8461b" stroke-width="1.5"/>
+<path d="M844.9 -309.5V-335.5q0 -8 8 -8H1137.6q8 0 8 8V-309.5Z" fill="#a8461b"/>
+<text x="856.9" y="-321.5" font-size="15" fill="#fff" font-weight="700">facture</text>
+<rect x="854.9" y="-305.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="866.4" y="-294.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="904.9" y="-293.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="1135.6" y="-294.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="845.9" y="-286.5" width="298.8" height="23" fill="#f3f5f9"/>
+<rect x="854.9" y="-282.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="862.4" y="-271.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="904.9" y="-270.5" font-size="13" fill="#5b677d">numero_facture</text>
+<text x="1135.6" y="-271.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<text x="904.9" y="-247.5" font-size="13" fill="#5b677d">date_facture</text>
+<text x="1135.6" y="-248.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">date</text>
+<rect x="845.9" y="-240.5" width="298.8" height="23" fill="#f3f5f9"/>
+<text x="904.9" y="-224.5" font-size="13" fill="#172033" font-weight="650">statut</text>
+<text x="1135.6" y="-225.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20) = brouillon</text>
+<text x="904.9" y="-201.5" font-size="13" fill="#5b677d">nom_client_fige</text>
+<text x="1135.6" y="-202.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(150)</text>
+<rect x="845.9" y="-194.5" width="298.8" height="23" fill="#f3f5f9"/>
+<text x="904.9" y="-178.5" font-size="13" fill="#5b677d">rue_figee</text>
+<text x="1135.6" y="-179.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(200)</text>
+<text x="904.9" y="-155.5" font-size="13" fill="#5b677d">code_postal_fige</text>
+<text x="1135.6" y="-156.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(20)</text>
+<rect x="845.9" y="-148.5" width="298.8" height="23" fill="#f3f5f9"/>
+<text x="904.9" y="-132.5" font-size="13" fill="#5b677d">ville_figee</text>
+<text x="1135.6" y="-133.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(100)</text>
+<text x="904.9" y="-109.5" font-size="13" fill="#5b677d">pays_fige</text>
+<text x="1135.6" y="-110.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(60)</text>
+<rect x="845.9" y="-102.5" width="298.8" height="23" fill="#f3f5f9"/>
+<text x="904.9" y="-86.5" font-size="13" fill="#5b677d">total_ht</text>
+<text x="1135.6" y="-87.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(14,2)</text>
+<text x="904.9" y="-63.5" font-size="13" fill="#5b677d">total_tva</text>
+<text x="1135.6" y="-64.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(14,2)</text>
+<rect x="845.9" y="-56.5" width="298.8" height="23" fill="#f3f5f9"/>
+<text x="904.9" y="-40.5" font-size="13" fill="#5b677d">total_ttc</text>
+<text x="1135.6" y="-41.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(14,2)</text>
+<rect x="854.9" y="-29.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="866.4" y="-18.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<rect x="881.9" y="-29.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="889.4" y="-18.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="904.9" y="-17.5" font-size="13" fill="#172033" font-weight="650">commande_id</text>
+<text x="1135.6" y="-18.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<path d="M844.9 -8.5h300.8" stroke="#cfd7e4"/>
+<text x="856.9" y="6.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : statut parmi : brouillon,</text>
+<text x="856.9" y="22.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   validée</text>
+<text x="856.9" y="38.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si facture.statut = validée</text>
+</g>
+<g data-table="produit"><title>produit</title>
+<rect x="422.4" y="91.5" width="260.0" height="255.0" rx="8" fill="#fff" stroke="#7a3fc0" stroke-width="1.5"/>
+<path d="M422.4 125.5V99.5q0 -8 8 -8H674.4q8 0 8 8V125.5Z" fill="#7a3fc0"/>
+<text x="434.4" y="113.5" font-size="15" fill="#fff" font-weight="700">produit</text>
+<rect x="432.4" y="130.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="443.9" y="140.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<text x="463.4" y="141.5" font-size="13" fill="#172033" font-weight="650">id</text>
+<text x="672.4" y="141.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint auto</text>
+<rect x="423.4" y="148.5" width="258.0" height="23" fill="#f3f5f9"/>
+<rect x="432.4" y="153.0" width="15" height="14" rx="3" fill="#e0f5ea"/>
+<text x="439.9" y="163.5" font-size="10" fill="#0f7a4d" font-weight="700" text-anchor="middle">U</text>
+<text x="463.4" y="164.5" font-size="13" fill="#172033" font-weight="650">reference</text>
+<text x="672.4" y="164.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(30)</text>
+<text x="463.4" y="187.5" font-size="13" fill="#172033" font-weight="650">libelle</text>
+<text x="672.4" y="187.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(200)</text>
+<rect x="423.4" y="194.5" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="463.4" y="210.5" font-size="13" fill="#172033" font-weight="650">prix_ht</text>
+<text x="672.4" y="210.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(12,2)</text>
+<text x="463.4" y="233.5" font-size="13" fill="#172033" font-weight="650">taux_tva</text>
+<text x="672.4" y="233.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(5,2)</text>
+<rect x="423.4" y="240.5" width="258.0" height="23" fill="#f3f5f9"/>
+<text x="463.4" y="256.5" font-size="13" fill="#172033" font-weight="650">stock_physique</text>
+<text x="672.4" y="256.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">int = 0</text>
+<text x="463.4" y="279.5" font-size="13" fill="#172033" font-weight="650">stock_reserve</text>
+<text x="672.4" y="279.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">int = 0</text>
+<path d="M422.4 288.5h260.0" stroke="#cfd7e4"/>
+<text x="434.4" y="303.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : stock_reserve &gt;= 0</text>
+<text x="434.4" y="319.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : stock_reserve &lt;=</text>
+<text x="434.4" y="335.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   stock_physique</text>
+</g>
+<g data-table="contenir"><title>Association CONTENIR</title>
+<rect x="854.7" y="95.5" width="281.0" height="248.0" rx="8" fill="#fff" stroke="#a82c62" stroke-width="1.5"/>
+<path d="M854.7 129.5V103.5q0 -8 8 -8H1127.7q8 0 8 8V129.5Z" fill="#a82c62"/>
+<text x="866.7" y="117.5" font-size="15" fill="#fff" font-weight="700">contenir</text>
+<text x="1123.7" y="117.5" font-size="11.5" fill="#fff" text-anchor="end">association</text>
+<rect x="864.7" y="134.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="876.2" y="144.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<rect x="891.7" y="134.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="903.2" y="144.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="922.7" y="145.5" font-size="13" fill="#172033" font-weight="650">commande_id</text>
+<text x="1125.7" y="145.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<rect x="855.7" y="152.5" width="279.0" height="23" fill="#f3f5f9"/>
+<rect x="864.7" y="157.0" width="23" height="14" rx="3" fill="#fff1d6"/>
+<text x="876.2" y="167.5" font-size="10" fill="#8a5300" font-weight="700" text-anchor="middle">PK</text>
+<rect x="891.7" y="157.0" width="23" height="14" rx="3" fill="#e8edfd"/>
+<text x="903.2" y="167.5" font-size="10" fill="#3457d5" font-weight="700" text-anchor="middle">FK</text>
+<text x="922.7" y="168.5" font-size="13" fill="#172033" font-weight="650">produit_id</text>
+<text x="1125.7" y="168.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">bigint</text>
+<text x="922.7" y="191.5" font-size="13" fill="#172033" font-weight="650">quantite</text>
+<text x="1125.7" y="191.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">int</text>
+<rect x="855.7" y="198.5" width="279.0" height="23" fill="#f3f5f9"/>
+<text x="922.7" y="214.5" font-size="13" fill="#5b677d">libelle_fige</text>
+<text x="1125.7" y="214.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">nvarchar(200)</text>
+<text x="922.7" y="237.5" font-size="13" fill="#5b677d">prix_ht_fige</text>
+<text x="1125.7" y="237.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(12,2)</text>
+<rect x="855.7" y="244.5" width="279.0" height="23" fill="#f3f5f9"/>
+<text x="922.7" y="260.5" font-size="13" fill="#5b677d">taux_tva_fige</text>
+<text x="1125.7" y="260.0" font-size="11.5" fill="#5b677d" text-anchor="end" font-family="Consolas,Menlo,monospace">decimal(5,2)</text>
+<path d="M854.7 269.5h281.0" stroke="#cfd7e4"/>
+<text x="866.7" y="284.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Contrôle : quantite &gt; 0</text>
+<text x="866.7" y="300.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Figée si commande.statut = validée ou</text>
+<text x="866.7" y="316.5" font-size="11.5" fill="#5b677d" xml:space="preserve">   expédiée ou annulée</text>
+<text x="866.7" y="332.5" font-size="11.5" fill="#5b677d" xml:space="preserve">Index : produit_id</text>
+</g>
+</g>
+<text x="30.0" y="895.0" font-size="12" fill="#5b677d">PK clé primaire, FK clé étrangère, U unique.  Gras : obligatoire, gris : facultatif.</text>
+<text x="30.0" y="913.0" font-size="12" fill="#5b677d">Fourche : plusieurs lignes, barre : une seule, rond et pointillé : lien facultatif.</text>
+</svg>

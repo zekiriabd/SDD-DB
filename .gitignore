@@ -26,5 +26,5 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
-# Tests : ils restent sur le poste, jamais publiés
-/tests/
+# Audits : ils décrivent des projets de travail
+/tests/evaluation/audit-*/

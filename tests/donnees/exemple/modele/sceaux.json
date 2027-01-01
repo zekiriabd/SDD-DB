@@ -1,0 +1,14 @@
+{
+  "posees": {
+    "Q-001": 0
+  },
+  "hypotheses": {
+    "Q-001": {
+      "question": "Gardez-vous les emprunts terminés ?",
+      "reponse": "Oui, tous",
+      "raison": "Le règlement parle d'emprunts en cours, donc d'autres sont terminés",
+      "sources": null,
+      "touche": "d48d4f5bdcfb75c6d48ec571a07895ec92d3856e9c238422c113cdde96ab834c"
+    }
+  }
+}

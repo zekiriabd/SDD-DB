@@ -1,0 +1,24 @@
+{
+  "hors_perimetre": null,
+  "moteur_evoque": null,
+  "exigence": "rapide",
+  "mode": "rapide",
+  "parcours": 2,
+  "noms_longs": true,
+  "objectif": "Gérer les prêts d'une bibliothèque",
+  "anonymisation_confirmee": true,
+  "methode": "merise",
+  "bases": [
+    "postgresql",
+    "sqlserver"
+  ],
+  "type_base": "relationnelle",
+  "sources": [
+    {
+      "id": "SRC-001",
+      "chemin": "entrees/regles/regles.md",
+      "nature": "regle",
+      "sha256": "516664748af3f507adf21a1b6c15d46fe8f1190d8e2aa5cf9a9650ecb33c24ef"
+    }
+  ]
+}

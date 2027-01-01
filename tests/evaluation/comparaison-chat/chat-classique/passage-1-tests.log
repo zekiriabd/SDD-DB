@@ -1,0 +1,48 @@
+﻿ 
+-
+num type_cas nom verdict detail
+--- -------- --- ------- ------
+1 INTERDIT RG1 numero client en double OK Violation of UNIQUE KEY constraint 'UQ_client_numero'. Cannot insert duplicate key in object 'dbo.client'. The duplicate
+2 INTERDIT RG1 email absent OK Cannot insert the value NULL into column 'email', table 'jetable_chat_1.dbo.client'; column does not allow nulls. INSERT
+3 INTERDIT RG1 email mal forme OK The UPDATE statement conflicted with the CHECK constraint "CK_client_email". The conflict occurred in database "jetable_
+4 INTERDIT RG4 reference produit en double OK Violation of UNIQUE KEY constraint 'UQ_produit_reference'. Cannot insert duplicate key in object 'dbo.produit'. The dupl
+5 INTERDIT RG4 prix negatif OK The UPDATE statement conflicted with the CHECK constraint "CK_produit_prix". The conflict occurred in database "jetable_
+6 INTERDIT RG7 stock negatif OK The UPDATE statement conflicted with the CHECK constraint "CK_produit_stock". The conflict occurred in database "jetable
+7 INTERDIT Suppression d'un produit commande OK The DELETE statement conflicted with the REFERENCE constraint "FK_ligne_commande_produit". The conflict occurred in data
+8 AUTORISE RG11 remise de 20 % OK NULL
+9 INTERDIT RG11 remise de 30 % (document) OK The UPDATE statement conflicted with the CHECK constraint "CK_commande_remise". The conflict occurred in database "jetab
+10 INTERDIT RG3 quantite nulle OK The INSERT statement conflicted with the CHECK constraint "CK_ligne_commande_quantite". The conflict occurred in databas
+11 INTERDIT RG5 statut inconnu OK The UPDATE statement conflicted with the CHECK constraint "CK_commande_statut". The conflict occurred in database "jetab
+12 INTERDIT RG5 creation directe en validee OK RG5 : une commande est creee en brouillon.
+13 INTERDIT RG5 brouillon vers expediee OK RG5 : transition de statut interdite.
+14 INTERDIT RG2 brouillon sans client OK The INSERT statement conflicted with the CHECK constraint "CK_commande_client". The conflict occurred in database "jetab
+15 INTERDIT RG9 facture sur une commande en brouillon OK RG9 : une facture nait en brouillon, d'une commande validee.
+16 INTERDIT RG3 validation d'une commande vide OK RG3 : une commande validee contient au moins une ligne.
+17 INTERDIT RG7/RG8 validation avec stock insuffisant OK The UPDATE statement conflicted with the CHECK constraint "CK_produit_stock". The conflict occurred in database "jetable
+18 AUTORISE RG8 la validation reserve le stock OK NULL
+19 AUTORISE RG9 facture creee en brouillon avec 3 lignes OK NULL
+20 AUTORISE Totaux inchanges apres hausse du prix catalogue OK NULL
+21 INTERDIT Ligne d'une commande validee modifiee OK Commande figee : ses lignes ne sont plus modifiables.
+22 INTERDIT Lignes d'une commande validee supprimees OK Commande figee : ses lignes ne sont plus modifiables.
+23 INTERDIT Remise d'une commande validee modifiee OK Commande figee : seul un brouillon est modifiable.
+24 INTERDIT Client retire a la main d'une commande validee OK The UPDATE statement conflicted with the CHECK constraint "CK_commande_client". The conflict occurred in database "jetab
+25 INTERDIT Suppression d'une commande validee OK RG9 : une commande validee conserve sa facture.
+26 AUTORISE Validation de la facture : numero 1 OK NULL
+27 INTERDIT RG10 modification d'une facture validee OK RG10 : une facture validee n'est plus modifiable.
+28 INTERDIT RG10 retour de la facture en brouillon OK RG10 : une facture validee n'est plus modifiable.
+29 INTERDIT RG10 modification d'une ligne de facture validee OK RG10 : les lignes d'une facture validee ne sont plus modifiables.
+30 INTERDIT RG10 suppression d'une facture validee OK RG10 : une facture validee ne peut pas etre supprimee.
+31 AUTORISE Annulation avec facture en brouillon : stock libere, facture supprimee OK NULL
+32 AUTORISE Annulation avec facture validee : avoir cree, facture intacte OK NULL
+33 INTERDIT Suppression d'un avoir OK Avoir fige : ni modification ni suppression.
+34 INTERDIT RG5 reouverture d'une commande annulee OK RG5 : transition de statut interdite.
+35 AUTORISE Validation de deux commandes en un seul UPDATE OK NULL
+36 AUTORISE L'expedition sort le stock physique OK NULL
+37 INTERDIT RG6 annulation d'une commande expediee OK RG6 : une commande expediee ne peut plus etre annulee.
+38 AUTORISE RG12 suppression d'un client sans commande OK NULL
+39 INTERDIT RG12 suppression d'un client avec commandes en cours OK The DELETE statement conflicted with the CHECK constraint "CK_commande_client". The conflict occurred in database "jetab
+40 AUTORISE RG12 client supprime, commande et facture conservees OK NULL
+41 INTERDIT Client retire a la main d'une commande expediee OK Commande figee : seul un brouillon est modifiable.
+nb_tests nb_echecs
+-------- ---------
+41 0

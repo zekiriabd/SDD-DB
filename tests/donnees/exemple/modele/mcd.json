@@ -1,0 +1,297 @@
+{
+  "entites": [
+    {
+      "attributs": [
+        "ATT-001",
+        "ATT-002",
+        "ATT-003"
+      ],
+      "id": "ENT-001",
+      "nom": "ADHERENT",
+      "definition": "Personne inscrite à la bibliothèque",
+      "concept": "CPT-001",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-001"
+        ]
+      },
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a un numéro, un nom et une adresse mail"
+        }
+      ]
+    },
+    {
+      "attributs": [
+        "ATT-004",
+        "ATT-005",
+        "ATT-006"
+      ],
+      "id": "ENT-002",
+      "nom": "LIVRE",
+      "definition": "Ouvrage au catalogue",
+      "concept": "CPT-002",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-004"
+        ]
+      },
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un livre a un ISBN, un titre et un auteur"
+        }
+      ]
+    },
+    {
+      "attributs": [
+        "ATT-007",
+        "ATT-008"
+      ],
+      "id": "ENT-003",
+      "nom": "EXEMPLAIRE",
+      "definition": "Copie d'un livre",
+      "concept": "CPT-003",
+      "identifiant": {
+        "nature": "metier",
+        "attributs": [
+          "ATT-007"
+        ]
+      },
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Chaque exemplaire porte un code-barres et un état"
+        }
+      ]
+    },
+    {
+      "attributs": [
+        "ATT-009",
+        "ATT-010",
+        "ATT-011"
+      ],
+      "id": "ENT-004",
+      "nom": "EMPRUNT",
+      "definition": "Prêt d'un exemplaire à un adhérent",
+      "concept": "CPT-004",
+      "identifiant": {
+        "nature": "technique",
+        "attributs": []
+      },
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent emprunte un exemplaire à une date"
+        },
+        {
+          "type": "question",
+          "ref": "Q-001"
+        }
+      ]
+    }
+  ],
+  "associations": [
+    {
+      "attributs": [],
+      "id": "REL-001",
+      "nom": "POSSEDER",
+      "sources": [
+        {
+          "type": "regle",
+          "ref": "RG-006"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-002",
+          "min": 0,
+          "max": "n",
+          "verbe": "existe en",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-006"
+            },
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un livre peut être au catalogue sans exemplaire, un exemplaire n'avoir jamais été emprunté, et un adhérent n'avoir aucun emprunt"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-003",
+          "min": 1,
+          "max": "1",
+          "verbe": "est une copie de",
+          "sources": [
+            {
+              "type": "regle",
+              "ref": "RG-006"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "attributs": [],
+      "id": "REL-002",
+      "nom": "EMPRUNTER",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent emprunte un exemplaire à une date"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-001",
+          "min": 0,
+          "max": "n",
+          "verbe": "fait",
+          "sources": [
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un adhérent emprunte un exemplaire à une date"
+            },
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un livre peut être au catalogue sans exemplaire, un exemplaire n'avoir jamais été emprunté, et un adhérent n'avoir aucun emprunt"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-004",
+          "min": 1,
+          "max": "1",
+          "verbe": "est fait par",
+          "sources": [
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un adhérent emprunte un exemplaire à une date"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "attributs": [],
+      "id": "REL-003",
+      "nom": "CONCERNER",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent emprunte un exemplaire à une date"
+        }
+      ],
+      "pattes": [
+        {
+          "entite": "ENT-004",
+          "min": 1,
+          "max": "1",
+          "verbe": "concerne",
+          "sources": [
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un adhérent emprunte un exemplaire à une date"
+            }
+          ]
+        },
+        {
+          "entite": "ENT-003",
+          "min": 0,
+          "max": "n",
+          "verbe": "est prêté par",
+          "sources": [
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un adhérent emprunte un exemplaire à une date"
+            },
+            {
+              "type": "source",
+              "ref": "SRC-001",
+              "citation": "Un livre peut être au catalogue sans exemplaire, un exemplaire n'avoir jamais été emprunté, et un adhérent n'avoir aucun emprunt"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "contraintes": [
+    {
+      "id": "CTR-001",
+      "justifie_par": [
+        "RG-001"
+      ],
+      "type": "unique",
+      "attributs": [
+        "ATT-003"
+      ]
+    },
+    {
+      "id": "CTR-002",
+      "justifie_par": [
+        "RG-002"
+      ],
+      "type": "valeurs",
+      "attribut": "ATT-008",
+      "valeurs": [
+        "bon",
+        "abîmé",
+        "retiré"
+      ]
+    },
+    {
+      "id": "CTR-003",
+      "justifie_par": [
+        "RG-003"
+      ],
+      "type": "comparaison",
+      "gauche": "ATT-010",
+      "operateur": ">",
+      "droite": "ATT-009"
+    },
+    {
+      "id": "CTR-004",
+      "justifie_par": [
+        "RG-004"
+      ],
+      "type": "unique",
+      "attributs": [
+        "REL-003"
+      ],
+      "si": {
+        "attribut": "ATT-011",
+        "vide": true
+      }
+    },
+    {
+      "id": "CTR-005",
+      "justifie_par": [
+        "RG-005"
+      ],
+      "type": "maximum",
+      "association": "REL-002",
+      "max": 5,
+      "si": {
+        "attribut": "ATT-011",
+        "vide": true
+      }
+    }
+  ]
+}

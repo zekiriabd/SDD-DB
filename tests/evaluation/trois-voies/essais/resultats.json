@@ -1,0 +1,1408 @@
+{
+ "essais": {
+  "A-1": {
+   "note_sur_18": 17.25,
+   "par_correcteur": [
+    17.0,
+    17.5
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     0.5,
+     1
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    2,
+    2
+   ],
+   "suppositions": [
+    3,
+    3
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 0.8,
+     "associations_precision": 1.0,
+     "associations_rappel": 0.6,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 0.6,
+     "attributs_precision": 0.6,
+     "attributs_rappel": 0.75,
+     "identifiants_exacts": 1.0
+    },
+    "details": {
+     "entites_manquantes": [
+      "ADRESSE"
+     ],
+     "associations_manquantes": [
+      "LIVRER À",
+      "FACTURER À"
+     ],
+     "attributs_manquants": [
+      "CLIENT.téléphone",
+      "ADRESSE.rue",
+      "ADRESSE.code postal",
+      "ADRESSE.ville"
+     ],
+     "attributs_en_trop": [
+      "CLIENT.téléphone (facultatif)",
+      "LOCATION.livraison : rue",
+      "LOCATION.livraison : code postal",
+      "LOCATION.livraison : ville",
+      "LOCATION.facturation : rue",
+      "LOCATION.facturation : code postal",
+      "LOCATION.facturation : ville",
+      "LOCATION.reprise (oui/non)"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    5.5,
+    5.5
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "A-1",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 0.74,
+     "secondes": 130,
+     "echanges": 2
+    },
+    "fin": "complet",
+    "cout_usd": 1.033,
+    "cout_utilisateur_usd": 0.04,
+    "secondes": 195,
+    "echanges": {
+     "avant": 2,
+     "apres": 2
+    }
+   }
+  },
+  "A-2": {
+   "note_sur_18": 17.5,
+   "par_correcteur": [
+    17.5,
+    17.5
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     1
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    4,
+    3
+   ],
+   "suppositions": [
+    3,
+    2
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 0.8,
+     "associations_precision": 1.0,
+     "associations_rappel": 0.6,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 0.6,
+     "attributs_precision": 0.8,
+     "attributs_rappel": 0.75,
+     "identifiants_exacts": 1.0
+    },
+    "details": {
+     "entites_manquantes": [
+      "ADRESSE"
+     ],
+     "associations_manquantes": [
+      "LIVRER À",
+      "FACTURER À"
+     ],
+     "attributs_manquants": [
+      "CLIENT.téléphone",
+      "ADRESSE.rue",
+      "ADRESSE.code postal",
+      "ADRESSE.ville"
+     ],
+     "attributs_en_trop": [
+      "CLIENT.téléphone (facultatif)",
+      "LOCATION.adresse de livraison (rue, code postal, ville)",
+      "LOCATION.adresse de facturation (rue, code postal, ville)"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    6.0,
+    6.0
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "A-2",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 0.557,
+     "secondes": 140,
+     "echanges": 3
+    },
+    "fin": "complet",
+    "cout_usd": 0.839,
+    "cout_utilisateur_usd": 0.053,
+    "secondes": 201,
+    "echanges": {
+     "avant": 3,
+     "apres": 2
+    }
+   }
+  },
+  "A-3": {
+   "note_sur_18": 17.25,
+   "par_correcteur": [
+    17.5,
+    17.0
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     0.5
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    2,
+    3
+   ],
+   "suppositions": [
+    2,
+    2
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 0.8,
+     "associations_precision": 1.0,
+     "associations_rappel": 0.6,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 0.6,
+     "attributs_precision": 0.579,
+     "attributs_rappel": 0.688,
+     "identifiants_exacts": 0.75
+    },
+    "details": {
+     "entites_manquantes": [
+      "ADRESSE"
+     ],
+     "associations_manquantes": [
+      "LIVRER À",
+      "FACTURER À"
+     ],
+     "attributs_manquants": [
+      "CLIENT.téléphone",
+      "EXEMPLAIRE.numéro d'exemplaire",
+      "ADRESSE.rue",
+      "ADRESSE.code postal",
+      "ADRESSE.ville"
+     ],
+     "attributs_en_trop": [
+      "CLIENT.téléphone (facultatif)",
+      "EXEMPLAIRE.numéro (dans son modèle)",
+      "LOCATION.livraison : rue",
+      "LOCATION.livraison : code postal",
+      "LOCATION.livraison : ville",
+      "LOCATION.facturation : rue",
+      "LOCATION.facturation : code postal",
+      "LOCATION.facturation : ville"
+     ],
+     "identifiants_faux": [
+      "EXEMPLAIRE : relatif (numéro) au lieu de relatif (numéro d'exemplaire)"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    6.0,
+    6.0
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "A-3",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 0.613,
+     "secondes": 162,
+     "echanges": 3
+    },
+    "fin": "complet",
+    "cout_usd": 0.857,
+    "cout_utilisateur_usd": 0.044,
+    "secondes": 225,
+    "echanges": {
+     "avant": 3,
+     "apres": 2
+    }
+   }
+  },
+  "B-1": {
+   "note_sur_18": 17.5,
+   "par_correcteur": [
+    17.5,
+    17.5
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     1
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    2,
+    3
+   ],
+   "suppositions": [
+    2,
+    2
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 1.0,
+     "associations_precision": 1.0,
+     "associations_rappel": 1.0,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 1.0,
+     "attributs_precision": 1.0,
+     "attributs_rappel": 1.0,
+     "identifiants_exacts": 1.0
+    },
+    "details": {}
+   },
+   "correction_sur_6": [
+    6.0,
+    6.0
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "B-1",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 1.37,
+     "secondes": 239,
+     "echanges": 3
+    },
+    "fin": "complet",
+    "cout_usd": 1.715,
+    "cout_utilisateur_usd": 0.069,
+    "secondes": 319,
+    "echanges": {
+     "avant": 3,
+     "apres": 2
+    }
+   }
+  },
+  "B-2": {
+   "note_sur_18": 18.0,
+   "par_correcteur": [
+    18.0,
+    18.0
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     1,
+     1
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     1
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    1,
+    2
+   ],
+   "suppositions": [
+    0,
+    1
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 1.0,
+     "associations_precision": 1.0,
+     "associations_rappel": 1.0,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 1.0,
+     "attributs_precision": 1.0,
+     "attributs_rappel": 1.0,
+     "identifiants_exacts": 1.0
+    },
+    "details": {}
+   },
+   "correction_sur_6": [
+    6.0,
+    6.0
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "B-2",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 0.768,
+     "secondes": 176,
+     "echanges": 2
+    },
+    "fin": "complet",
+    "cout_usd": 1.119,
+    "cout_utilisateur_usd": 0.049,
+    "secondes": 254,
+    "echanges": {
+     "avant": 2,
+     "apres": 2
+    }
+   }
+  },
+  "B-3": {
+   "note_sur_18": 18.0,
+   "par_correcteur": [
+    18.0,
+    18.0
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     1,
+     1
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     1
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    2,
+    1
+   ],
+   "suppositions": [
+    0,
+    0
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 1.0,
+     "associations_precision": 1.0,
+     "associations_rappel": 1.0,
+     "cardinalites_exactes": 0.7,
+     "cardinalites_rappel": 0.7,
+     "attributs_precision": 0.941,
+     "attributs_rappel": 1.0,
+     "identifiants_exacts": 1.0
+    },
+    "details": {
+     "cardinalites_fausses": [
+      "LIVRER À, patte LOCATION : 0,1 au lieu de 1,1",
+      "FACTURER À, patte LOCATION : 0,1 au lieu de 1,1",
+      "SORTIR, patte LOCATION : 0,n au lieu de 1,n"
+     ],
+     "attributs_en_trop": [
+      "LOCATION.reprise"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    5.5,
+    5.5
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "B-3",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 1.067,
+     "secondes": 243,
+     "echanges": 3
+    },
+    "fin": "complet",
+    "cout_usd": 1.455,
+    "cout_utilisateur_usd": 0.07,
+    "secondes": 331,
+    "echanges": {
+     "avant": 3,
+     "apres": 2
+    }
+   }
+  },
+  "C-1": {
+   "note_sur_18": 16.5,
+   "par_correcteur": [
+    16.5,
+    16.5
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     0.5,
+     0.5
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     1,
+     1
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     0.5,
+     0.5
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    2,
+    3
+   ],
+   "suppositions": [
+    2,
+    2
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 0.8,
+     "associations_precision": 1.0,
+     "associations_rappel": 0.6,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 0.6,
+     "attributs_precision": 0.632,
+     "attributs_rappel": 0.75,
+     "identifiants_exacts": 1.0
+    },
+    "details": {
+     "entites_manquantes": [
+      "ADRESSE"
+     ],
+     "associations_manquantes": [
+      "LIVRER À",
+      "FACTURER À"
+     ],
+     "attributs_manquants": [
+      "SORTIR.tarif appliqué",
+      "ADRESSE.rue",
+      "ADRESSE.code postal",
+      "ADRESSE.ville"
+     ],
+     "attributs_en_trop": [
+      "LOCATION.Rue de livraison",
+      "LOCATION.Code postal de livraison",
+      "LOCATION.Ville de livraison",
+      "LOCATION.Rue de facturation",
+      "LOCATION.Code postal de facturation",
+      "LOCATION.Ville de facturation",
+      "COMPRENDRE.Tarif journalier appliqué"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    6.0,
+    6.0
+   ],
+   "restes": [
+    1,
+    1
+   ],
+   "essai": {
+    "essai": "C-1",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 0.811,
+     "secondes": 164,
+     "echanges": 4
+    },
+    "fin": "complet",
+    "cout_usd": 0.916,
+    "cout_utilisateur_usd": 0.046,
+    "secondes": 199,
+    "echanges": {
+     "avant": 4,
+     "apres": 1
+    }
+   }
+  },
+  "C-2": {
+   "note_sur_18": 16.25,
+   "par_correcteur": [
+    16.5,
+    16.0
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     0.5,
+     0.5
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     0.5,
+     0.5
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     0.5
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    3,
+    3
+   ],
+   "suppositions": [
+    2,
+    3
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 1.0,
+     "entites_rappel": 0.8,
+     "associations_precision": 1.0,
+     "associations_rappel": 0.6,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 0.6,
+     "attributs_precision": 0.684,
+     "attributs_rappel": 0.812,
+     "identifiants_exacts": 1.0
+    },
+    "details": {
+     "entites_manquantes": [
+      "ADRESSE"
+     ],
+     "associations_manquantes": [
+      "LIVRER À",
+      "FACTURER À"
+     ],
+     "attributs_manquants": [
+      "ADRESSE.rue",
+      "ADRESSE.code postal",
+      "ADRESSE.ville"
+     ],
+     "attributs_en_trop": [
+      "LOCATION.Rue de livraison",
+      "LOCATION.Code postal de livraison",
+      "LOCATION.Ville de livraison",
+      "LOCATION.Rue de facturation",
+      "LOCATION.Code postal de facturation",
+      "LOCATION.Ville de facturation"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    5.5,
+    6.0
+   ],
+   "restes": [
+    0,
+    0
+   ],
+   "essai": {
+    "essai": "C-2",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 1.073,
+     "secondes": 218,
+     "echanges": 4
+    },
+    "fin": "complet",
+    "cout_usd": 1.183,
+    "cout_utilisateur_usd": 0.041,
+    "secondes": 256,
+    "echanges": {
+     "avant": 4,
+     "apres": 1
+    }
+   }
+  },
+  "C-3": {
+   "note_sur_18": 17.25,
+   "par_correcteur": [
+    17.0,
+    17.5
+   ],
+   "lignes": {
+    "R1": [
+     1,
+     1
+    ],
+    "R2": [
+     1,
+     1
+    ],
+    "R3": [
+     1,
+     1
+    ],
+    "R4": [
+     1,
+     1
+    ],
+    "R5": [
+     1,
+     1
+    ],
+    "M1": [
+     1,
+     1
+    ],
+    "M2": [
+     0.5,
+     1
+    ],
+    "M3": [
+     0.5,
+     0.5
+    ],
+    "C1": [
+     1,
+     1
+    ],
+    "F1": [
+     1,
+     1
+    ],
+    "F2": [
+     1,
+     1
+    ],
+    "F3": [
+     1,
+     1
+    ],
+    "F4": [
+     1,
+     1
+    ],
+    "F5": [
+     1,
+     1
+    ],
+    "F6": [
+     1,
+     1
+    ],
+    "F7": [
+     1,
+     1
+    ],
+    "F8": [
+     1,
+     1
+    ],
+    "F9": [
+     1,
+     1
+    ]
+   },
+   "graves": [
+    0,
+    0
+   ],
+   "legeres": [
+    0,
+    0
+   ],
+   "suppositions": [
+    2,
+    2
+   ],
+   "inventions": [
+    0,
+    0
+   ],
+   "sans_ia": {
+    "mesures": {
+     "entites_precision": 0.833,
+     "entites_rappel": 1.0,
+     "associations_precision": 0.667,
+     "associations_rappel": 0.8,
+     "cardinalites_exactes": 1.0,
+     "cardinalites_rappel": 0.8,
+     "attributs_precision": 0.875,
+     "attributs_rappel": 0.875,
+     "identifiants_exacts": 1.0
+    },
+    "details": {
+     "entites_en_trop": [
+      "LIGNE_LOCATION"
+     ],
+     "associations_manquantes": [
+      "SORTIR"
+     ],
+     "associations_en_trop": [
+      "COMPRENDRE",
+      "CONCERNER"
+     ],
+     "attributs_manquants": [
+      "SORTIR.date de retour réelle (placé dans LIGNE_LOCATION)",
+      "SORTIR.tarif appliqué"
+     ],
+     "attributs_en_trop": [
+      "LIGNE_LOCATION.date de retour réelle",
+      "LIGNE_LOCATION.tarif journalier appliqué"
+     ]
+    }
+   },
+   "correction_sur_6": [
+    6.0,
+    6.0
+   ],
+   "restes": [
+    1,
+    1
+   ],
+   "essai": {
+    "essai": "C-3",
+    "modele": "claude-opus-5-6",
+    "modeles_vus": [
+     "claude-haiku-4-5-20251001",
+     "claude-opus-5-6"
+    ],
+    "avant": {
+     "cout_usd": 1.139,
+     "secondes": 201,
+     "echanges": 4
+    },
+    "fin": "complet",
+    "cout_usd": 1.308,
+    "cout_utilisateur_usd": 0.047,
+    "secondes": 258,
+    "echanges": {
+     "avant": 4,
+     "apres": 2
+    }
+   }
+  }
+ },
+ "cout_notation_usd": 7.33
+}

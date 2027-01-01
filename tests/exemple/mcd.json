@@ -1,0 +1,409 @@
+{
+ "entites": [
+  {
+   "id": "ENT-001",
+   "nom": "ADHÉRENT",
+   "definition": "ADHÉRENT de l'exemple",
+   "identifiant": {
+    "nature": "metier",
+    "attributs": [
+     "ATT-001"
+    ]
+   },
+   "attributs": [
+    "ATT-001",
+    "ATT-002",
+    "ATT-003"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ENT-002",
+   "nom": "PRÊT",
+   "definition": "PRÊT de l'exemple",
+   "identifiant": {
+    "nature": "metier",
+    "attributs": [
+     "ATT-010"
+    ]
+   },
+   "attributs": [
+    "ATT-010",
+    "ATT-011",
+    "ATT-012",
+    "ATT-013"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ENT-003",
+   "nom": "LIVRE",
+   "definition": "LIVRE de l'exemple",
+   "identifiant": {
+    "nature": "metier",
+    "attributs": [
+     "ATT-020"
+    ]
+   },
+   "attributs": [
+    "ATT-020",
+    "ATT-021",
+    "ATT-022",
+    "ATT-023",
+    "ATT-024",
+    "ATT-025"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ENT-004",
+   "nom": "REÇU",
+   "definition": "REÇU de l'exemple",
+   "identifiant": {
+    "nature": "technique",
+    "attributs": []
+   },
+   "attributs": [
+    "ATT-030",
+    "ATT-031",
+    "ATT-032",
+    "ATT-033"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ENT-005",
+   "nom": "EXEMPLAIRE",
+   "definition": "EXEMPLAIRE de l'exemple",
+   "identifiant": {
+    "nature": "relatif",
+    "attributs": [
+     "ATT-050"
+    ],
+    "relatif_a": [
+     "ENT-003"
+    ]
+   },
+   "attributs": [
+    "ATT-050",
+    "ATT-051",
+    "ATT-052",
+    "ATT-053"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  }
+ ],
+ "associations": [
+  {
+   "id": "REL-001",
+   "nom": "PARRAINER",
+   "pattes": [
+    {
+     "entite": "ENT-001",
+     "min": 0,
+     "max": "1",
+     "role": "filleul"
+    },
+    {
+     "entite": "ENT-001",
+     "min": 0,
+     "max": "n",
+     "role": "parrain"
+    }
+   ],
+   "attributs": [],
+   "phrases": [
+    "a",
+    "b"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "REL-002",
+   "nom": "DEMANDER",
+   "pattes": [
+    {
+     "entite": "ENT-001",
+     "min": 0,
+     "max": "n"
+    },
+    {
+     "entite": "ENT-002",
+     "min": 1,
+     "max": "1"
+    }
+   ],
+   "attributs": [],
+   "phrases": [
+    "a",
+    "b"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "REL-003",
+   "nom": "CONTENIR",
+   "pattes": [
+    {
+     "entite": "ENT-002",
+     "min": 1,
+     "max": "n"
+    },
+    {
+     "entite": "ENT-003",
+     "min": 0,
+     "max": "n"
+    }
+   ],
+   "attributs": [
+    "ATT-040"
+   ],
+   "phrases": [
+    "a",
+    "b"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "REL-004",
+   "nom": "ATTESTER",
+   "pattes": [
+    {
+     "entite": "ENT-002",
+     "min": 0,
+     "max": "1"
+    },
+    {
+     "entite": "ENT-004",
+     "min": 1,
+     "max": "1"
+    }
+   ],
+   "attributs": [],
+   "phrases": [
+    "a",
+    "b"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "REL-005",
+   "nom": "EXISTER",
+   "pattes": [
+    {
+     "entite": "ENT-003",
+     "min": 0,
+     "max": "n"
+    },
+    {
+     "entite": "ENT-005",
+     "min": 1,
+     "max": "1"
+    }
+   ],
+   "attributs": [],
+   "phrases": [
+    "a",
+    "b"
+   ],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  }
+ ],
+ "contraintes": [
+  {
+   "id": "CTR-001",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "intervalle",
+   "attribut": "ATT-013",
+   "min": 0,
+   "max": 20
+  },
+  {
+   "id": "CTR-002",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "intervalle",
+   "attribut": "ATT-040",
+   "min": 0,
+   "max": null,
+   "min_exclu": true
+  },
+  {
+   "id": "CTR-003",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "intervalle",
+   "attribut": "ATT-024",
+   "min": 0,
+   "max": null
+  },
+  {
+   "id": "CTR-004",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "comparaison",
+   "gauche": "ATT-024",
+   "operateur": "<=",
+   "droite": "ATT-023"
+  },
+  {
+   "id": "CTR-005",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "unique",
+   "attributs": [
+    "ATT-030"
+   ]
+  },
+  {
+   "id": "CTR-006",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "valeurs",
+   "attribut": "ATT-031",
+   "valeurs": [
+    "brouillon",
+    "validé"
+   ]
+  },
+  {
+   "id": "CTR-007",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "transitions",
+   "attribut": "ATT-012",
+   "initiales": [
+    "brouillon"
+   ],
+   "transitions": [
+    [
+     "brouillon",
+     "validé"
+    ],
+    [
+     "brouillon",
+     "annulé"
+    ],
+    [
+     "validé",
+     "rendu"
+    ],
+    [
+     "validé",
+     "annulé"
+    ]
+   ],
+   "interdit_si": [
+    {
+     "vers": "annulé",
+     "association": "REL-004",
+     "attribut": "ATT-031",
+     "valeurs": [
+      "validé"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CTR-008",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "verrou",
+   "attribut": "ATT-031",
+   "valeurs": [
+    "validé"
+   ],
+   "cible": "ENT-004"
+  },
+  {
+   "id": "CTR-009",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "verrou",
+   "attribut": "ATT-012",
+   "valeurs": [
+    "validé",
+    "rendu",
+    "annulé"
+   ],
+   "cible": "ENT-002",
+   "sauf": [
+    "ATT-012"
+   ]
+  },
+  {
+   "id": "CTR-010",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "type": "verrou",
+   "attribut": "ATT-012",
+   "valeurs": [
+    "validé",
+    "rendu",
+    "annulé"
+   ],
+   "cible": "REL-003"
+  }
+ ]
+}

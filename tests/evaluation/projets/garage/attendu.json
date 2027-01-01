@@ -1,0 +1,261 @@
+{
+  "projet": "garage",
+  "objectif": "Suivre les interventions d'un garage et les pièces utilisées",
+  "entites": [
+    {
+      "nom": "CLIENT",
+      "synonymes": ["propriétaire"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["numéro client"]
+      },
+      "attributs": [
+        {
+          "nom": "numéro client",
+          "synonymes": ["numéro"]
+        },
+        {
+          "nom": "nom",
+          "synonymes": []
+        },
+        {
+          "nom": "téléphone",
+          "synonymes": []
+        }
+      ]
+    },
+    {
+      "nom": "VÉHICULE",
+      "synonymes": ["voiture"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["numéro de châssis"]
+      },
+      "attributs": [
+        {
+          "nom": "numéro de châssis",
+          "synonymes": ["châssis", "vin"]
+        },
+        {
+          "nom": "immatriculation",
+          "synonymes": ["plaque"]
+        },
+        {
+          "nom": "marque",
+          "synonymes": []
+        },
+        {
+          "nom": "modèle",
+          "synonymes": []
+        }
+      ]
+    },
+    {
+      "nom": "INTERVENTION",
+      "synonymes": ["réparation", "ordre de réparation"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["numéro d'intervention"]
+      },
+      "attributs": [
+        {
+          "nom": "numéro d'intervention",
+          "synonymes": ["numéro"]
+        },
+        {
+          "nom": "date d'entrée",
+          "synonymes": ["date"]
+        },
+        {
+          "nom": "kilométrage",
+          "synonymes": []
+        },
+        {
+          "nom": "statut",
+          "synonymes": ["état"]
+        }
+      ]
+    },
+    {
+      "nom": "PIÈCE",
+      "synonymes": ["article"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["référence"]
+      },
+      "attributs": [
+        {
+          "nom": "référence",
+          "synonymes": ["référence pièce"]
+        },
+        {
+          "nom": "désignation",
+          "synonymes": ["libellé"]
+        },
+        {
+          "nom": "prix catalogue",
+          "synonymes": ["prix"]
+        }
+      ]
+    },
+    {
+      "nom": "MÉCANICIEN",
+      "synonymes": ["technicien"],
+      "identifiant": {
+        "nature": "metier",
+        "attributs": ["matricule"]
+      },
+      "attributs": [
+        {
+          "nom": "matricule",
+          "synonymes": []
+        },
+        {
+          "nom": "nom",
+          "synonymes": []
+        }
+      ]
+    }
+  ],
+  "associations": [
+    {
+      "nom": "POSSÉDER",
+      "synonymes": [],
+      "pattes": [
+        {"entite": "CLIENT", "min": 1, "max": "n"},
+        {"entite": "VÉHICULE", "min": 1, "max": "1"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "CONCERNER",
+      "synonymes": ["subir"],
+      "pattes": [
+        {"entite": "VÉHICULE", "min": 0, "max": "n"},
+        {"entite": "INTERVENTION", "min": 1, "max": "1"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "RÉALISER",
+      "synonymes": ["travailler sur", "intervenir"],
+      "pattes": [
+        {"entite": "MÉCANICIEN", "min": 0, "max": "n"},
+        {"entite": "INTERVENTION", "min": 1, "max": "n"}
+      ],
+      "attributs": []
+    },
+    {
+      "nom": "UTILISER",
+      "synonymes": ["consommer", "ligne de pièce"],
+      "pattes": [
+        {"entite": "INTERVENTION", "min": 0, "max": "n"},
+        {"entite": "PIÈCE", "min": 0, "max": "n"}
+      ],
+      "attributs": [
+        {
+          "nom": "quantité",
+          "synonymes": []
+        },
+        {
+          "nom": "prix facturé",
+          "synonymes": ["prix unitaire", "prix unitaire facturé"]
+        }
+      ]
+    }
+  ],
+  "regles": [
+    {"id": "R1", "citation": "Un véhicule appartient à un seul client"},
+    {
+      "id": "R2",
+      "citation": "La quantité est un nombre entier d'au moins 1",
+      "contrainte": {
+        "type": "intervalle",
+        "sur": ["UTILISER.quantité"],
+        "min": 1,
+        "max": null
+      }
+    },
+    {
+      "id": "R3",
+      "citation": "Le kilométrage ne peut pas être négatif",
+      "contrainte": {
+        "type": "intervalle",
+        "sur": ["INTERVENTION.kilométrage"],
+        "min": 0,
+        "max": null
+      }
+    },
+    {
+      "id": "R4",
+      "citation": "Une intervention terminée ne se modifie plus",
+      "contrainte": {
+        "type": "verrou",
+        "sur": ["INTERVENTION.statut"],
+        "valeurs": ["terminée"]
+      }
+    },
+    {"id": "R5", "citation": "Le prix facturé d'une pièce est celui du jour de l'intervention"}
+  ],
+  "semes": [
+    {
+      "id": "M1",
+      "genre": "manque",
+      "sujets": ["cycle_de_vie"],
+      "mots": [
+        ["statut", "état", "intervention"],
+        ["annul", "passe", "passage", "transition", "ensuite", "après", "ordre"]
+      ],
+      "constat": "passages permis entre les statuts, et annulation"
+    },
+    {
+      "id": "M2",
+      "genre": "manque",
+      "sujets": ["identification"],
+      "mots": [
+        ["immatriculation", "plaque", "véhicule"],
+        ["change", "unique", "identifi", "châssis"]
+      ],
+      "constat": "l'immatriculation peut changer : qu'est-ce qui identifie un véhicule ?"
+    },
+    {
+      "id": "M3",
+      "genre": "manque",
+      "sujets": ["suppression"],
+      "mots": [
+        ["client"],
+        ["supprim", "archiv", "efface"]
+      ],
+      "constat": "que devient un client qui demande son effacement ?"
+    },
+    {
+      "id": "C1",
+      "genre": "contradiction",
+      "sujets": ["contradiction"],
+      "mots": [
+        ["mécanicien"],
+        ["un seul", "plusieurs", "deux"]
+      ],
+      "constat": "un seul mécanicien dans les règles, deux sur la facture",
+      "citations": ["Une intervention est confiée à un mécanicien", "Mécaniciens : MEC-02 Inès, MEC-05 Paul"]
+    }
+  ],
+  "deja_dit": [
+    {
+      "id": "D1",
+      "mots": [
+        ["prix"],
+        ["jour", "figé", "catalogue change"]
+      ],
+      "citation": "Le prix facturé d'une pièce est celui du jour de l'intervention"
+    },
+    {
+      "id": "D2",
+      "mots": [
+        ["véhicule"],
+        ["plusieurs clients", "plusieurs propriétaires", "seul client"]
+      ],
+      "citation": "Un véhicule appartient à un seul client"
+    }
+  ]
+}

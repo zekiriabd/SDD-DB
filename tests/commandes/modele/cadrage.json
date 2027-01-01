@@ -1,0 +1,35 @@
+{
+  "objectif": "Gestion de commandes B2B complète : clients, produits avec gestion de stock, commandes et leurs lignes, factures.",
+  "hors_perimetre": "Paiements, livraison et transport, comptabilité.",
+  "methode": "merise",
+  "type_base": "relationnelle",
+  "moteur_evoque": null,
+  "mode": "complet",
+  "anonymisation_confirmee": true,
+  "sources": [
+    {
+      "id": "SRC-001",
+      "chemin": "entrees/regles/regles.md",
+      "nature": "regle",
+      "sha256": "84d41ed688165eed56b55b1af65b2780eff5ff0689f5a699e4ea2bae408df0f0"
+    },
+    {
+      "id": "SRC-002",
+      "chemin": "entrees/documents/bon-de-commande.md",
+      "nature": "document",
+      "sha256": "3df56df3084af114c64bfc26b4e76c447a686df1ca3bc89d0d824bce2e9e4d3f"
+    },
+    {
+      "id": "SRC-003",
+      "chemin": "entrees/ecrans-cibles/saisie-commande.html",
+      "nature": "ecran-cible",
+      "sha256": "d4b2c695c2dfed72089aade0fa0315cc5863400ce1925cf51cd7fa94fd4d428d"
+    },
+    {
+      "id": "SRC-004",
+      "chemin": "entrees/ecrans-legacy/fiche-client.png",
+      "nature": "ecran-legacy",
+      "sha256": "1057b23967dfd606ca2623793adfde1a8e9ffea1ed6fb9bee76d15189b2a4a39"
+    }
+  ]
+}

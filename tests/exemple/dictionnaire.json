@@ -1,0 +1,529 @@
+{
+ "concepts": [
+  {
+   "id": "CPT-001",
+   "nom": "adhérent",
+   "definition": "adhérent",
+   "synonymes": [],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "CPT-002",
+   "nom": "prêt",
+   "definition": "prêt",
+   "synonymes": [],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "CPT-003",
+   "nom": "livre",
+   "definition": "livre",
+   "synonymes": [],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "CPT-004",
+   "nom": "reçu",
+   "definition": "reçu",
+   "synonymes": [],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "CPT-005",
+   "nom": "exemplaire",
+   "definition": "exemplaire",
+   "synonymes": [],
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  }
+ ],
+ "donnees": [
+  {
+   "id": "ATT-001",
+   "nom": "numéro",
+   "definition": "numéro : l'attribut",
+   "concept": "CPT-001",
+   "type": "texte",
+   "longueur": 20,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-002",
+   "nom": "nom",
+   "definition": "nom : l'attribut",
+   "concept": "CPT-001",
+   "type": "texte",
+   "longueur": 100,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-003",
+   "nom": "email",
+   "definition": "email : l'attribut",
+   "concept": "CPT-001",
+   "type": "texte",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": false,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-010",
+   "nom": "référence",
+   "definition": "référence : l'attribut",
+   "concept": "CPT-002",
+   "type": "texte",
+   "longueur": 20,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-011",
+   "nom": "date prêt",
+   "definition": "date prêt : l'attribut",
+   "concept": "CPT-002",
+   "type": "date",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-012",
+   "nom": "statut",
+   "definition": "statut : l'attribut",
+   "concept": "CPT-002",
+   "type": "texte",
+   "longueur": 20,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": "brouillon",
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-013",
+   "nom": "remise",
+   "definition": "remise : l'attribut",
+   "concept": "CPT-002",
+   "type": "decimal",
+   "longueur": null,
+   "precision": 5,
+   "echelle": 2,
+   "obligatoire": true,
+   "defaut": 0,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-020",
+   "nom": "isbn",
+   "definition": "isbn : l'attribut",
+   "concept": "CPT-003",
+   "type": "texte",
+   "longueur": 20,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-021",
+   "nom": "titre",
+   "definition": "titre : l'attribut",
+   "concept": "CPT-003",
+   "type": "texte",
+   "longueur": 200,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-022",
+   "nom": "prix",
+   "definition": "prix : l'attribut",
+   "concept": "CPT-003",
+   "type": "decimal",
+   "longueur": null,
+   "precision": 12,
+   "echelle": 2,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-023",
+   "nom": "total",
+   "definition": "total : l'attribut",
+   "concept": "CPT-003",
+   "type": "entier",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": 0,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-024",
+   "nom": "réservé",
+   "definition": "réservé : l'attribut",
+   "concept": "CPT-003",
+   "type": "entier",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": 0,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-025",
+   "nom": "visible",
+   "definition": "visible : l'attribut",
+   "concept": "CPT-003",
+   "type": "booleen",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": true,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-030",
+   "nom": "numéro",
+   "definition": "numéro : l'attribut",
+   "concept": "CPT-004",
+   "type": "texte",
+   "longueur": 20,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": false,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-031",
+   "nom": "statut",
+   "definition": "statut : l'attribut",
+   "concept": "CPT-004",
+   "type": "texte",
+   "longueur": 20,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": "brouillon",
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-032",
+   "nom": "montant",
+   "definition": "montant : l'attribut",
+   "concept": "CPT-004",
+   "type": "decimal",
+   "longueur": null,
+   "precision": 12,
+   "echelle": 2,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-033",
+   "nom": "validé le",
+   "definition": "validé le : l'attribut",
+   "concept": "CPT-004",
+   "type": "date_heure",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": false,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-040",
+   "nom": "quantité",
+   "definition": "quantité : l'attribut",
+   "concept": "CPT-002",
+   "type": "entier",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-050",
+   "nom": "rang",
+   "definition": "rang : l'attribut",
+   "concept": "CPT-005",
+   "type": "entier",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": true,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-051",
+   "nom": "ouverture",
+   "definition": "ouverture : l'attribut",
+   "concept": "CPT-005",
+   "type": "heure",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": false,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-052",
+   "nom": "image",
+   "definition": "image : l'attribut",
+   "concept": "CPT-005",
+   "type": "binaire",
+   "longueur": null,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": false,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  },
+  {
+   "id": "ATT-053",
+   "nom": "order",
+   "definition": "order : l'attribut",
+   "concept": "CPT-005",
+   "type": "texte",
+   "longueur": 30,
+   "precision": null,
+   "echelle": null,
+   "obligatoire": false,
+   "defaut": null,
+   "calculee": false,
+   "figee": false,
+   "donnee_personnelle": false,
+   "sources": [
+    {
+     "type": "question",
+     "ref": "Q-001"
+    }
+   ]
+  }
+ ],
+ "ignores": []
+}

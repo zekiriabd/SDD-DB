@@ -1,0 +1,179 @@
+{
+  "type": "documents",
+  "famille": "document",
+  "garanties": {
+    "moteur": "mongodb",
+    "obligation": "base", "type": "base", "longueur": "base", "structure_fermee": "base",
+    "minimum_imbrique": "base", "maximum_imbrique": "base",
+    "reference": "application", "suppression": "application", "defaut": "application",
+    "copie": "application", "transaction": "sous_condition"
+  },
+  "collections": [
+    {
+      "nom": "client",
+      "origine": "ENT-001",
+      "commentaire": "Tiers qui passe des commandes.",
+      "cle": {"champ": "id", "nature": "uuid", "origines": []},
+      "champs": [
+        {"nom": "numero_client", "nature": "donnee", "origine": "ATT-001", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 10, "precision": null, "echelle": null}, "commentaire": "Numéro unique du client"},
+        {"nom": "nom_client", "nature": "donnee", "origine": "ATT-002", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 100, "precision": null, "echelle": null}, "commentaire": "Nom du client"},
+        {"nom": "email_client", "nature": "donnee", "origine": "ATT-003", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 254, "precision": null, "echelle": null}, "commentaire": "Adresse électronique"},
+        {"nom": "adresse_client", "nature": "donnee", "origine": "ATT-004", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 400, "precision": null, "echelle": null}, "commentaire": "Adresse postale"}
+      ],
+      "uniques": [
+        {"nom": "uq_client_numero_client", "champs": ["numero_client"], "ignore_absents": false, "justifie_par": ["ENT-001"], "garantie": "base"}
+      ],
+      "index": [],
+      "regles": [],
+      "taille": {"octets": 3184, "limite": 16777216, "inconnue": []}
+    },
+    {
+      "nom": "commande",
+      "origine": "ENT-002",
+      "commentaire": "Demande passée par un client, composée d'au moins une ligne.",
+      "cle": {"champ": "id", "nature": "uuid", "origines": []},
+      "champs": [
+        {"nom": "numero_commande", "nature": "donnee", "origine": "ATT-014", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 20, "precision": null, "echelle": null}, "commentaire": "Numéro de la commande"},
+        {"nom": "date_commande", "nature": "donnee", "origine": "ATT-015", "obligatoire": true, "defaut": null,
+         "type": {"base": "date", "longueur": null, "precision": null, "echelle": null}, "commentaire": "Date de la commande"},
+        {"nom": "statut_commande", "nature": "donnee", "origine": "ATT-010", "obligatoire": true, "defaut": {"valeur": "brouillon"},
+         "type": {"base": "texte", "longueur": 20, "precision": null, "echelle": null}, "commentaire": "État de la commande"},
+        {"nom": "remise", "nature": "donnee", "origine": "ATT-011", "obligatoire": false, "defaut": null,
+         "type": {"base": "decimal", "longueur": null, "precision": 5, "echelle": 2}, "commentaire": "Remise, en pourcentage"},
+        {"nom": "client_id", "nature": "reference", "origine": "REL-001", "obligatoire": true, "multiple": false, "max": null,
+         "type": {"base": "uuid", "longueur": null, "precision": null, "echelle": null},
+         "reference": {"collection": "client", "patte": "ENT-001", "suppression": "interdire"}, "commentaire": "Association PASSER"},
+        {"nom": "nom_client", "nature": "copie", "origine": "ATT-002", "obligatoire": true,
+         "type": {"base": "texte", "longueur": 100, "precision": null, "echelle": null},
+         "copie": {"collection": "client", "champ": "nom_client", "par": "client_id", "mise_a_jour": "differee"},
+         "commentaire": "Nom du client, recopié"},
+        {"nom": "lignes", "nature": "objets", "origine": "ENT-003", "via": "REL-002", "obligatoire": true,
+         "multiple": true, "min": 1, "max": 200, "cle": ["rang"], "commentaire": "Lignes de la commande",
+         "champs": [
+           {"nom": "rang", "nature": "donnee", "origine": "ATT-018", "obligatoire": true, "defaut": null,
+            "type": {"base": "entier", "longueur": null, "precision": null, "echelle": null}, "commentaire": "Rang de la ligne"},
+           {"nom": "quantite", "nature": "donnee", "origine": "ATT-012", "obligatoire": true, "defaut": null,
+            "type": {"base": "entier", "longueur": null, "precision": null, "echelle": null}, "commentaire": "Quantité commandée"},
+           {"nom": "prix_unitaire", "nature": "donnee", "origine": "ATT-016", "obligatoire": true, "defaut": null,
+            "type": {"base": "decimal", "longueur": null, "precision": 12, "echelle": 2}, "commentaire": "Prix figé à la commande"},
+           {"nom": "produit_id", "nature": "reference", "origine": "REL-003", "obligatoire": true, "multiple": false, "max": null,
+            "type": {"base": "uuid", "longueur": null, "precision": null, "echelle": null},
+            "reference": {"collection": "produit", "patte": "ENT-004", "suppression": "interdire"}, "commentaire": "Association PORTER SUR"},
+           {"nom": "libelle_produit", "nature": "copie", "origine": "ATT-006", "obligatoire": true,
+            "type": {"base": "texte", "longueur": 200, "precision": null, "echelle": null},
+            "copie": {"collection": "produit", "champ": "libelle_produit", "par": "produit_id", "mise_a_jour": "differee"},
+            "commentaire": "Libellé du produit, recopié"}
+         ]}
+      ],
+      "uniques": [
+        {"nom": "uq_commande_numero_commande", "champs": ["numero_commande"], "ignore_absents": false, "justifie_par": ["ENT-002"], "garantie": "base"}
+      ],
+      "index": [
+        {"nom": "ix_commande_client_id_date_commande",
+         "champs": [{"chemin": "client_id", "sens": "croissant"}, {"chemin": "date_commande", "sens": "decroissant"}],
+         "justification": "LEC-002 : commandes d'un client, les plus récentes d'abord", "lectures": ["LEC-002"]}
+      ],
+      "regles": [
+        {"nom": "ck_commande_remise", "type": "intervalle", "origine": "CTR-001", "justifie_par": ["RG-011"], "garantie": "base",
+         "chemin": "remise", "min": 0, "max": 20, "min_exclu": false, "max_exclu": false},
+        {"nom": "ck_commande_statut_commande", "type": "valeurs", "origine": "CTR-003", "justifie_par": ["RG-005"], "garantie": "base",
+         "chemin": "statut_commande", "valeurs": ["brouillon", "validée", "annulée", "expédiée"]},
+        {"nom": "tr_commande_statut_commande", "type": "transitions", "origine": "CTR-003", "justifie_par": ["RG-005", "RG-006"], "garantie": "application",
+         "chemin": "statut_commande", "initiales": ["brouillon"],
+         "transitions": [["brouillon", "validée"], ["brouillon", "annulée"], ["validée", "expédiée"], ["validée", "annulée"]], "interdit_si": []},
+        {"nom": "ck_commande_lignes_quantite", "type": "intervalle", "origine": "CTR-005", "justifie_par": ["RG-003"], "garantie": "base",
+         "chemin": "lignes.quantite", "min": 0, "max": null, "min_exclu": true, "max_exclu": false},
+        {"nom": "ct_commande_lignes", "type": "cle_tableau", "origine": "ENT-003", "justifie_par": ["ENT-003"], "garantie": "base",
+         "chemin": "lignes", "champs": ["rang"]}
+      ],
+      "taille": {"octets": 190384, "limite": 16777216, "inconnue": []}
+    },
+    {
+      "nom": "facture",
+      "origine": "ENT-005",
+      "commentaire": "Document émis à la suite de la validation d'une commande.",
+      "cle": {"champ": "id", "nature": "uuid", "origines": []},
+      "champs": [
+        {"nom": "numero_facture", "nature": "donnee", "origine": "ATT-017", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 20, "precision": null, "echelle": null}, "commentaire": "Numéro de la facture"},
+        {"nom": "statut_facture", "nature": "donnee", "origine": "ATT-013", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 20, "precision": null, "echelle": null}, "commentaire": "État de la facture"},
+        {"nom": "commande_id", "nature": "reference", "origine": "REL-004", "obligatoire": true, "multiple": false, "max": null,
+         "type": {"base": "uuid", "longueur": null, "precision": null, "echelle": null},
+         "reference": {"collection": "commande", "patte": "ENT-002", "suppression": "interdire"}, "commentaire": "Association FACTURER"}
+      ],
+      "uniques": [
+        {"nom": "uq_facture_numero_facture", "champs": ["numero_facture"], "ignore_absents": false, "justifie_par": ["ENT-005"], "garantie": "base"},
+        {"nom": "uq_facture_commande_id", "champs": ["commande_id"], "ignore_absents": false, "justifie_par": ["REL-004"], "garantie": "base"}
+      ],
+      "index": [],
+      "regles": [
+        {"nom": "vr_facture_1", "type": "verrou", "origine": "CTR-004", "justifie_par": ["RG-010"], "garantie": "application",
+         "condition": {"collection": "facture", "chemin": "statut_facture", "valeurs": ["validée"]}, "cible": "facture", "libres": []}
+      ],
+      "taille": {"octets": 307, "limite": 16777216, "inconnue": []}
+    },
+    {
+      "nom": "produit",
+      "origine": "ENT-004",
+      "commentaire": "Article vendu, identifié par une référence unique.",
+      "cle": {"champ": "id", "nature": "uuid", "origines": []},
+      "champs": [
+        {"nom": "reference_produit", "nature": "donnee", "origine": "ATT-005", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 20, "precision": null, "echelle": null}, "commentaire": "Référence du produit"},
+        {"nom": "libelle_produit", "nature": "donnee", "origine": "ATT-006", "obligatoire": true, "defaut": null,
+         "type": {"base": "texte", "longueur": 200, "precision": null, "echelle": null}, "commentaire": "Libellé du produit"},
+        {"nom": "prix_hors_taxe", "nature": "donnee", "origine": "ATT-007", "obligatoire": true, "defaut": null,
+         "type": {"base": "decimal", "longueur": null, "precision": 12, "echelle": 2}, "commentaire": "Prix hors taxe"},
+        {"nom": "taux_tva", "nature": "donnee", "origine": "ATT-008", "obligatoire": true, "defaut": null,
+         "type": {"base": "decimal", "longueur": null, "precision": 5, "echelle": 2}, "commentaire": "Taux de TVA"},
+        {"nom": "stock", "nature": "donnee", "origine": "ATT-009", "obligatoire": true, "defaut": null,
+         "type": {"base": "entier", "longueur": null, "precision": null, "echelle": null}, "commentaire": "Quantité en stock"}
+      ],
+      "uniques": [
+        {"nom": "uq_produit_reference_produit", "champs": ["reference_produit"], "ignore_absents": false, "justifie_par": ["ENT-004"], "garantie": "base"}
+      ],
+      "index": [],
+      "regles": [
+        {"nom": "ck_produit_stock", "type": "intervalle", "origine": "CTR-002", "justifie_par": ["RG-007"], "garantie": "base",
+         "chemin": "stock", "min": 0, "max": null, "min_exclu": false, "max_exclu": false}
+      ],
+      "taille": {"octets": 1050, "limite": 16777216, "inconnue": []}
+    }
+  ],
+  "lectures": [
+    {"id": "LEC-001", "collection": "commande", "acces": "index", "par": "uq_commande_numero_commande", "requetes": 1, "suit": [],
+     "filtre": [{"chemin": "numero_commande", "operateur": "=", "valeur": "C1"}], "tri": [], "tri_par": null,
+     "remarque": "Le nom du client et le libellé des produits sont lus dans leurs copies."},
+    {"id": "LEC-002", "collection": "commande", "acces": "index", "par": "ix_commande_client_id_date_commande", "requetes": 2,
+     "suit": [{"reference": "client_id", "collection": "client", "pour": ["ATT-001"], "de": 0, "avant": true, "acces": "index", "par": "uq_client_numero_client",
+               "filtre": [{"chemin": "numero_client", "operateur": "=", "valeur": "1"}]}],
+     "filtre": [], "tri": [{"chemin": "date_commande", "sens": "decroissant", "de": 0}], "tri_par": "base",
+     "remarque": "Le filtre porte sur une donnée du client : le client est lu d'abord."},
+    {"id": "LEC-003", "collection": "produit", "acces": "index", "par": "uq_produit_reference_produit", "requetes": 1, "suit": [],
+     "filtre": [], "tri": [{"chemin": "reference_produit", "sens": "croissant", "de": 0}], "tri_par": "base", "remarque": null},
+    {"id": "LEC-004", "collection": "client", "acces": "index", "par": "uq_client_numero_client", "requetes": 1, "suit": [],
+     "filtre": [{"chemin": "numero_client", "operateur": "=", "valeur": "1"}], "tri": [], "tri_par": null, "remarque": null}
+  ],
+  "avertissements": [
+    "commande.date_commande : MongoDB n'a pas de date sans heure ; elle est gardée à minuit UTC.",
+    "commande.remise, commande.lignes.prix_unitaire, produit.prix_hors_taxe, produit.taux_tva : MongoDB contrôle le type décimal, pas le nombre de chiffres.",
+    "Un compte qui a le droit de passer outre la validation peut écrire un document non conforme."
+  ],
+  "hors_base": [
+    "tr_commande_statut_commande (CTR-003, RG-005, RG-006) : MongoDB ne compare pas l'ancien état au nouveau. À programmer : changer l'état par une mise à jour conditionnelle, qui nomme l'état de départ attendu.",
+    "vr_facture_1 (CTR-004, RG-010) : pour la base, une facture validée reste modifiable. À programmer : refuser toute écriture quand statut_facture vaut « validée ».",
+    "commande.client_id, commande.lignes.produit_id, facture.commande_id : la base ne vérifie pas que l'élément désigné existe. À programmer : le lire dans la même opération que l'écriture.",
+    "Suppression d'un client, d'un produit ou d'une commande facturée : refusée tant qu'un élément le désigne (aucune décision : choix le plus prudent). La base ne le vérifie pas.",
+    "commande.nom_client recopie client.nom_client : à mettre à jour dans les commandes du client quand son nom change ; un retard est accepté.",
+    "commande.lignes.libelle_produit recopie produit.libelle_produit : à mettre à jour dans les lignes quand le libellé change ; un retard est accepté.",
+    "commande.statut_commande : la valeur par défaut « brouillon » est posée par l'application ; la base l'exige, elle ne la remplit pas.",
+    "RG-008 La validation d'une commande réserve le stock : deux documents changent ensemble. Une transaction MongoDB demande un jeu de réplicas, pas un serveur seul.",
+    "RG-009 Une commande validée donne lieu à une facture : à programmer."
+  ]
+}

@@ -1,0 +1,757 @@
+{
+ "preparation": [
+  {
+   "inserer": "ENT-001",
+   "alias": "c1",
+   "valeurs": {
+    "ATT-001": "C1",
+    "ATT-002": "Dupont",
+    "ATT-003": "a@exemple.test",
+    "ATT-004": "1 rue de l'Essai",
+    "ATT-005": "75000",
+    "ATT-006": "Paris",
+    "ATT-007": "France"
+   }
+  },
+  {
+   "inserer": "ENT-003",
+   "alias": "p1",
+   "valeurs": {
+    "ATT-020": "P1",
+    "ATT-021": "Stylo",
+    "ATT-022": 2.5,
+    "ATT-023": 20,
+    "ATT-024": 10
+   }
+  },
+  {
+   "inserer": "ENT-003",
+   "alias": "p2",
+   "valeurs": {
+    "ATT-020": "P2",
+    "ATT-021": "Stylo",
+    "ATT-022": 2.5,
+    "ATT-023": 20,
+    "ATT-024": 10
+   }
+  },
+  {
+   "inserer": "ENT-002",
+   "alias": "o1",
+   "valeurs": {
+    "ATT-010": "O1",
+    "ATT-011": "2026-01-15",
+    "REL-001": "c1"
+   }
+  },
+  {
+   "inserer": "REL-002",
+   "alias": "l1",
+   "valeurs": {
+    "ENT-002": "o1",
+    "ENT-003": "p1",
+    "ATT-050": 2
+   }
+  }
+ ],
+ "cas": [
+  {
+   "id": "CAS-001",
+   "phrase": "Deux clients avec le même numéro : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-001",
+     "alias": "c2",
+     "valeurs": {
+      "ATT-001": "C1",
+      "ATT-002": "Dupont",
+      "ATT-003": "a@exemple.test",
+      "ATT-004": "1 rue de l'Essai",
+      "ATT-005": "75000",
+      "ATT-006": "Paris",
+      "ATT-007": "France"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-002",
+   "phrase": "Un client sans email : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-001"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-001",
+     "alias": "c2",
+     "valeurs": {
+      "ATT-001": "C2",
+      "ATT-002": "Dupont",
+      "ATT-003": null,
+      "ATT-004": "1 rue de l'Essai",
+      "ATT-005": "75000",
+      "ATT-006": "Paris",
+      "ATT-007": "France"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-003",
+   "phrase": "Deux clients avec le même email : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-015"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-001",
+     "alias": "c2",
+     "valeurs": {
+      "ATT-001": "C2",
+      "ATT-002": "Dupont",
+      "ATT-003": "a@exemple.test",
+      "ATT-004": "1 rue de l'Essai",
+      "ATT-005": "75000",
+      "ATT-006": "Paris",
+      "ATT-007": "France"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-004",
+   "phrase": "Une commande sans client : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-002"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-002",
+     "alias": "o2",
+     "valeurs": {
+      "ATT-010": "O2",
+      "ATT-011": "2026-01-15",
+      "REL-001": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-005",
+   "phrase": "Une quantité nulle : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-003"
+   ],
+   "etapes": [
+    {
+     "inserer": "REL-002",
+     "alias": "l2",
+     "valeurs": {
+      "ENT-002": "o1",
+      "ENT-003": "p2",
+      "ATT-050": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-006",
+   "phrase": "Le même produit deux fois dans une commande : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-014"
+   ],
+   "etapes": [
+    {
+     "inserer": "REL-002",
+     "alias": "l2",
+     "valeurs": {
+      "ENT-002": "o1",
+      "ENT-003": "p1",
+      "ATT-050": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-007",
+   "phrase": "Un brouillon vide : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-016"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-002",
+     "alias": "o2",
+     "valeurs": {
+      "ATT-010": "O2",
+      "ATT-011": "2026-01-15",
+      "REL-001": "c1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-008",
+   "phrase": "Deux produits avec la même référence : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-004"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-003",
+     "alias": "p3",
+     "valeurs": {
+      "ATT-020": "P1",
+      "ATT-021": "Stylo",
+      "ATT-022": 2.5,
+      "ATT-023": 20,
+      "ATT-024": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-009",
+   "phrase": "Un statut inconnu : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-005"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "perdue"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-010",
+   "phrase": "Une commande créée directement validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-005"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-002",
+     "alias": "o2",
+     "valeurs": {
+      "ATT-010": "O2",
+      "ATT-011": "2026-01-15",
+      "REL-001": "c1",
+      "ATT-012": "validée"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-011",
+   "phrase": "Valider puis expédier : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-010"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "expédiée"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-012",
+   "phrase": "Expédier un brouillon : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-010"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "expédiée"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-013",
+   "phrase": "Annuler une commande expédiée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-006"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "expédiée"
+     }
+    },
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "annulée"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-014",
+   "phrase": "Annuler une commande validée : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-010"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "annulée"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-015",
+   "phrase": "Annuler une commande dont la facture est validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-011"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "inserer": "ENT-004",
+     "alias": "f1",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    },
+    {
+     "modifier": "f1",
+     "valeurs": {
+      "ATT-032": "validée",
+      "ATT-030": "F1",
+      "ATT-038": 10
+     }
+    },
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "annulée"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-016",
+   "phrase": "Un stock négatif : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-007"
+   ],
+   "etapes": [
+    {
+     "modifier": "p1",
+     "valeurs": {
+      "ATT-024": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-017",
+   "phrase": "Réserver plus que le stock : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-007",
+    "Q-009"
+   ],
+   "etapes": [
+    {
+     "modifier": "p1",
+     "valeurs": {
+      "ATT-025": 11
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-018",
+   "phrase": "Réserver tout le stock : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "RG-008"
+   ],
+   "etapes": [
+    {
+     "modifier": "p1",
+     "valeurs": {
+      "ATT-025": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-019",
+   "phrase": "Deux factures pour une commande : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-009",
+    "Q-006"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "inserer": "ENT-004",
+     "alias": "f1",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    },
+    {
+     "inserer": "ENT-004",
+     "alias": "f2",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-020",
+   "phrase": "Deux factures en brouillon sans numéro : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-017"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-004",
+     "alias": "f1",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    },
+    {
+     "inserer": "ENT-002",
+     "alias": "o2",
+     "valeurs": {
+      "ATT-010": "O2",
+      "ATT-011": "2026-01-15",
+      "REL-001": "c1"
+     }
+    },
+    {
+     "inserer": "ENT-004",
+     "alias": "f2",
+     "valeurs": {
+      "REL-003": "o2"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-021",
+   "phrase": "Supprimer une facture en brouillon : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-017"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-004",
+     "alias": "f1",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    },
+    {
+     "supprimer": "f1"
+    }
+   ]
+  },
+  {
+   "id": "CAS-022",
+   "phrase": "Modifier une facture validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-010"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-004",
+     "alias": "f1",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    },
+    {
+     "modifier": "f1",
+     "valeurs": {
+      "ATT-032": "validée",
+      "ATT-030": "F1",
+      "ATT-038": 10
+     }
+    },
+    {
+     "modifier": "f1",
+     "valeurs": {
+      "ATT-038": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-023",
+   "phrase": "Supprimer une facture validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-010"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-004",
+     "alias": "f1",
+     "valeurs": {
+      "REL-003": "o1"
+     }
+    },
+    {
+     "modifier": "f1",
+     "valeurs": {
+      "ATT-032": "validée",
+      "ATT-030": "F1",
+      "ATT-038": 10
+     }
+    },
+    {
+     "supprimer": "f1"
+    }
+   ]
+  },
+  {
+   "id": "CAS-024",
+   "phrase": "Une remise de 20 % : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "RG-011"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-013": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-025",
+   "phrase": "Une remise de 30 % : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "RG-011",
+    "Q-001"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-013": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-026",
+   "phrase": "Changer la remise d'une commande validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-019"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-013": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-027",
+   "phrase": "Ajouter une ligne à une commande validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-019"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "inserer": "REL-002",
+     "alias": "l2",
+     "valeurs": {
+      "ENT-002": "o1",
+      "ENT-003": "p2",
+      "ATT-050": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-028",
+   "phrase": "Modifier une ligne d'une commande validée : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-019"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "modifier": "l1",
+     "valeurs": {
+      "ATT-050": 9
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-029",
+   "phrase": "Supprimer un client qui a des commandes : refusé",
+   "attendu": "refuse",
+   "justifie_par": [
+    "Q-003"
+   ],
+   "etapes": [
+    {
+     "supprimer": "c1"
+    }
+   ]
+  },
+  {
+   "id": "CAS-030",
+   "phrase": "Supprimer un client sans commande : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "RG-012"
+   ],
+   "etapes": [
+    {
+     "inserer": "ENT-001",
+     "alias": "c2",
+     "valeurs": {
+      "ATT-001": "C2",
+      "ATT-002": "Dupont",
+      "ATT-003": "a@exemple.test",
+      "ATT-004": "1 rue de l'Essai",
+      "ATT-005": "75000",
+      "ATT-006": "Paris",
+      "ATT-007": "France"
+     }
+    },
+    {
+     "supprimer": "c2"
+    }
+   ]
+  },
+  {
+   "id": "CAS-031",
+   "phrase": "Archiver un client qui a des commandes : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-003"
+   ],
+   "etapes": [
+    {
+     "modifier": "c1",
+     "valeurs": {
+      "ATT-008": "2026-02-01 10:00:00"
+     }
+    }
+   ]
+  },
+  {
+   "id": "CAS-032",
+   "phrase": "Changer le prix d'un produit déjà commandé : accepté",
+   "attendu": "accepte",
+   "justifie_par": [
+    "Q-005"
+   ],
+   "etapes": [
+    {
+     "modifier": "o1",
+     "valeurs": {
+      "ATT-012": "validée"
+     }
+    },
+    {
+     "modifier": "p1",
+     "valeurs": {
+      "ATT-022": 3
+     }
+    }
+   ]
+  }
+ ]
+}

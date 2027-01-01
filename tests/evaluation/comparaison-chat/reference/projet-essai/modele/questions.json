@@ -1,0 +1,339 @@
+{
+ "questions": [
+  {
+   "id": "Q-001",
+   "serie": "metier",
+   "sujet": "contradiction",
+   "question": "Remise maximale : 20 % (RG11) ou 30 % (bon de commande) ?",
+   "bloquante": true,
+   "statut": "repondue",
+   "reponse": "20 %, sans exception",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-002",
+   "serie": "metier",
+   "sujet": "calcul",
+   "question": "Remise sur la ligne ou sur la commande ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Sur la commande",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-003",
+   "serie": "metier",
+   "sujet": "suppression",
+   "question": "Que devient un client supprimé qui a des commandes ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Il est archivé et n'apparaît plus. Sans commande, il est réellement supprimé",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-004",
+   "serie": "metier",
+   "sujet": "synonymes",
+   "question": "Client, tiers et compte ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Un seul concept : le client. « Compte n° » est son numéro",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-005",
+   "serie": "metier",
+   "sujet": "historisation",
+   "question": "Quelles valeurs sont figées ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Libellé, prix et TVA à la validation de la commande ; nom et adresse du client à la validation de la facture",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-006",
+   "serie": "metier",
+   "sujet": "cardinalite",
+   "question": "Combien de factures par commande, et l'inverse ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Une facture au plus par commande, une seule commande par facture",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-007",
+   "serie": "metier",
+   "sujet": "perimetre",
+   "question": "Un ou plusieurs dépôts ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Un seul stock par produit",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-008",
+   "serie": "metier",
+   "sujet": "cycle_de_vie",
+   "question": "Que devient le stock réservé en cas d'annulation ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Il est libéré",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-009",
+   "serie": "metier",
+   "sujet": "acces_simultanes",
+   "question": "Deux commandes pour le dernier article ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "La première validée l'obtient, la seconde est refusée",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-010",
+   "serie": "metier",
+   "sujet": "cycle_de_vie",
+   "question": "Transitions de statut ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "brouillon → validée ou annulée ; validée → expédiée ou annulée. Expédiée et annulée sont définitifs",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-011",
+   "serie": "metier",
+   "sujet": "cycle_de_vie",
+   "question": "Annuler une commande dont la facture est validée ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Interdit. L'avoir est hors périmètre",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-012",
+   "serie": "metier",
+   "sujet": "calcul",
+   "question": "Totaux calculés ou enregistrés ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Calculés pour la commande, enregistrés sur la facture à sa validation",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-013",
+   "serie": "metier",
+   "sujet": "identification",
+   "question": "Qu'est-ce qui identifie une commande ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Un numéro de commande unique (absent des règles)",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-014",
+   "serie": "metier",
+   "sujet": "cardinalite",
+   "question": "Le même produit deux fois dans une commande ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Non, on augmente la quantité",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-015",
+   "serie": "metier",
+   "sujet": "identification",
+   "question": "Deux clients peuvent-ils avoir le même email ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Oui, aucune règle ne l'interdit",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-016",
+   "serie": "metier",
+   "sujet": "cardinalite",
+   "question": "Un brouillon peut-il être vide ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Oui. Au moins une ligne est exigée à la validation",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-017",
+   "serie": "metier",
+   "sujet": "cycle_de_vie",
+   "question": "Cycle de vie de la facture ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Créée en brouillon à la validation de la commande, puis validée : elle reçoit alors son numéro et sa date. Si la commande est annulée avant, la facture en brouillon est supprimée",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-018",
+   "serie": "metier",
+   "sujet": "calcul",
+   "question": "Effet de l'expédition sur le stock ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Le stock physique et le stock réservé baissent de la quantité expédiée",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-019",
+   "serie": "metier",
+   "sujet": "historisation",
+   "question": "Que peut-on modifier après la validation d'une commande ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Son statut seulement : client, date, remise et lignes sont figés",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-020",
+   "serie": "metier",
+   "sujet": "suppression",
+   "question": "Un client archivé peut-il commander ?",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "Non",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-021",
+   "serie": "metier",
+   "sujet": "droits",
+   "question": "droits",
+   "bloquante": false,
+   "statut": "non_applicable",
+   "justification": "cas pilote fictif, hors du sujet mesuré"
+  },
+  {
+   "id": "Q-022",
+   "serie": "metier",
+   "sujet": "donnees_personnelles",
+   "question": "donnees_personnelles",
+   "bloquante": false,
+   "statut": "non_applicable",
+   "justification": "cas pilote fictif, hors du sujet mesuré"
+  },
+  {
+   "id": "Q-023",
+   "serie": "metier",
+   "sujet": "formats",
+   "question": "formats",
+   "bloquante": false,
+   "statut": "non_applicable",
+   "justification": "cas pilote fictif, hors du sujet mesuré"
+  },
+  {
+   "id": "Q-050",
+   "serie": "technique",
+   "sujet": "cle_primaire",
+   "question": "cle_primaire",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "BIGINT auto",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-051",
+   "serie": "technique",
+   "sujet": "nommage",
+   "question": "nommage",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "snake_case",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-052",
+   "serie": "technique",
+   "sujet": "transactions",
+   "question": "transactions",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "validation et réservation du stock",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-053",
+   "serie": "technique",
+   "sujet": "tracabilite",
+   "question": "tracabilite",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "aucune",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-054",
+   "serie": "technique",
+   "sujet": "volumes",
+   "question": "volumes",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "faibles",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-055",
+   "serie": "technique",
+   "sujet": "moteur",
+   "question": "moteur",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "à chaque essai",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-056",
+   "serie": "technique",
+   "sujet": "version",
+   "question": "version",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "courante",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "Q-057",
+   "serie": "technique",
+   "sujet": "exports",
+   "question": "exports",
+   "bloquante": false,
+   "statut": "repondue",
+   "reponse": "tous",
+   "auteur": "référence",
+   "date": "2026-12-28"
+  }
+ ]
+}

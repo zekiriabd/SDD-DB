@@ -1,0 +1,94 @@
+{
+  "regles": [
+    {
+      "destination": [
+        "unique"
+      ],
+      "compris": "Deux adhérents n'ont jamais la même adresse mail.",
+      "id": "RG-001",
+      "enonce": "Deux adhérents n'ont jamais la même adresse mail.",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Deux adhérents n'ont jamais la même adresse mail"
+        }
+      ]
+    },
+    {
+      "destination": [
+        "check"
+      ],
+      "compris": "L'état d'un exemplaire est bon, abîmé ou retiré.",
+      "id": "RG-002",
+      "enonce": "L'état d'un exemplaire est bon, abîmé ou retiré.",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "un état : bon, abîmé ou retiré"
+        }
+      ]
+    },
+    {
+      "destination": [
+        "check"
+      ],
+      "compris": "La date de retour prévue vient après la date d'emprunt.",
+      "id": "RG-003",
+      "enonce": "La date de retour prévue vient après la date d'emprunt.",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La date de retour prévue vient après la date d'emprunt"
+        }
+      ]
+    },
+    {
+      "destination": [
+        "unique"
+      ],
+      "compris": "Un exemplaire n'a qu'un seul emprunt en cours à la fois.",
+      "id": "RG-004",
+      "enonce": "Un exemplaire n'a qu'un seul emprunt en cours à la fois.",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un exemplaire n'a qu'un seul emprunt en cours à la fois"
+        }
+      ]
+    },
+    {
+      "destination": [
+        "trigger"
+      ],
+      "compris": "Un adhérent a cinq emprunts en cours au plus.",
+      "id": "RG-005",
+      "enonce": "Un adhérent a cinq emprunts en cours au plus.",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a cinq emprunts en cours au plus"
+        }
+      ]
+    },
+    {
+      "destination": [
+        "cardinalite"
+      ],
+      "compris": "La bibliothèque possède plusieurs exemplaires d'un livre.",
+      "id": "RG-006",
+      "enonce": "La bibliothèque possède plusieurs exemplaires d'un livre.",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "La bibliothèque possède plusieurs exemplaires d'un livre"
+        }
+      ]
+    }
+  ]
+}

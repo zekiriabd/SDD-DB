@@ -1,0 +1,501 @@
+{
+  "type": "relationnel",
+  "tables": [
+    {
+      "nom": "adherent",
+      "origine": "ENT-001",
+      "commentaire": "Personne inscrite à la bibliothèque",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "numero",
+          "origine": "ATT-001",
+          "type": {
+            "base": "texte",
+            "longueur": 10,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro de l'adhérent"
+        },
+        {
+          "nom": "nom",
+          "origine": "ATT-002",
+          "type": {
+            "base": "texte",
+            "longueur": 100,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Nom de l'adhérent"
+        },
+        {
+          "nom": "adresse_mail",
+          "origine": "ATT-003",
+          "type": {
+            "base": "texte",
+            "longueur": 254,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Adresse mail de l'adhérent"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_adherent",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_adherent_numero",
+          "colonnes": [
+            "numero"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-001"
+          ]
+        },
+        {
+          "nom": "uq_adherent_adresse_mail",
+          "colonnes": [
+            "adresse_mail"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "RG-001"
+          ]
+        }
+      ],
+      "cles_etrangeres": [],
+      "checks": [],
+      "index": [],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "livre",
+      "origine": "ENT-002",
+      "commentaire": "Ouvrage au catalogue",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "isbn",
+          "origine": "ATT-004",
+          "type": {
+            "base": "texte",
+            "longueur": 13,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Numéro international du livre"
+        },
+        {
+          "nom": "titre",
+          "origine": "ATT-005",
+          "type": {
+            "base": "texte",
+            "longueur": 200,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Titre du livre"
+        },
+        {
+          "nom": "auteur",
+          "origine": "ATT-006",
+          "type": {
+            "base": "texte",
+            "longueur": 150,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Auteur du livre"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_livre",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_livre_isbn",
+          "colonnes": [
+            "isbn"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-002"
+          ]
+        }
+      ],
+      "cles_etrangeres": [],
+      "checks": [],
+      "index": [],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "exemplaire",
+      "origine": "ENT-003",
+      "commentaire": "Copie d'un livre",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "code_barres",
+          "origine": "ATT-007",
+          "type": {
+            "base": "texte",
+            "longueur": 20,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Code collé sur l'exemplaire"
+        },
+        {
+          "nom": "etat",
+          "origine": "ATT-008",
+          "type": {
+            "base": "texte",
+            "longueur": 10,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "État de l'exemplaire"
+        },
+        {
+          "nom": "livre_id",
+          "origine": "REL-001",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association POSSEDER"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_exemplaire",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_exemplaire_code_barres",
+          "colonnes": [
+            "code_barres"
+          ],
+          "ignore_nuls": false,
+          "justifie_par": [
+            "ENT-003"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_exemplaire_livre_id",
+          "colonnes": [
+            "livre_id"
+          ],
+          "table": "livre",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-001",
+          "patte": "ENT-002"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_exemplaire_etat",
+          "expression": {
+            "type": "valeurs",
+            "colonne": "etat",
+            "valeurs": [
+              "bon",
+              "abîmé",
+              "retiré"
+            ]
+          },
+          "justifie_par": [
+            "RG-002"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_exemplaire_livre_id",
+          "colonnes": [
+            "livre_id"
+          ]
+        }
+      ],
+      "transitions": [],
+      "verrous": []
+    },
+    {
+      "nom": "emprunt",
+      "origine": "ENT-004",
+      "commentaire": "Prêt d'un exemplaire à un adhérent",
+      "colonnes": [
+        {
+          "nom": "id",
+          "origine": null,
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": true,
+          "defaut": null,
+          "commentaire": "Clé technique"
+        },
+        {
+          "nom": "date_emprunt",
+          "origine": "ATT-009",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Jour du prêt"
+        },
+        {
+          "nom": "date_retour_prevue",
+          "origine": "ATT-010",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Dernier jour pour rendre l'exemplaire"
+        },
+        {
+          "nom": "date_retour",
+          "origine": "ATT-011",
+          "type": {
+            "base": "date",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": true,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Jour où l'exemplaire est rendu, vide tant que le prêt est en cours"
+        },
+        {
+          "nom": "adherent_id",
+          "origine": "REL-002",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association EMPRUNTER"
+        },
+        {
+          "nom": "exemplaire_id",
+          "origine": "REL-003",
+          "type": {
+            "base": "grand_entier",
+            "longueur": null,
+            "precision": null,
+            "echelle": null
+          },
+          "nullable": false,
+          "auto": false,
+          "defaut": null,
+          "commentaire": "Association CONCERNER"
+        }
+      ],
+      "cle_primaire": {
+        "nom": "pk_emprunt",
+        "colonnes": [
+          "id"
+        ]
+      },
+      "uniques": [
+        {
+          "nom": "uq_emprunt_exemplaire_id",
+          "colonnes": [
+            "exemplaire_id"
+          ],
+          "ignore_nuls": false,
+          "condition": {
+            "colonne": "date_retour",
+            "vide": true
+          },
+          "justifie_par": [
+            "RG-004"
+          ]
+        }
+      ],
+      "cles_etrangeres": [
+        {
+          "nom": "fk_emprunt_adherent_id",
+          "colonnes": [
+            "adherent_id"
+          ],
+          "table": "adherent",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-002",
+          "patte": "ENT-001"
+        },
+        {
+          "nom": "fk_emprunt_exemplaire_id",
+          "colonnes": [
+            "exemplaire_id"
+          ],
+          "table": "exemplaire",
+          "colonnes_cibles": [
+            "id"
+          ],
+          "suppression": "interdire",
+          "origine": "REL-003",
+          "patte": "ENT-003"
+        }
+      ],
+      "checks": [
+        {
+          "nom": "ck_emprunt_date_retour_prevue_date_emprunt",
+          "expression": {
+            "type": "comparaison",
+            "gauche": "date_retour_prevue",
+            "operateur": ">",
+            "droite": "date_emprunt"
+          },
+          "justifie_par": [
+            "RG-003"
+          ]
+        }
+      ],
+      "index": [
+        {
+          "nom": "ix_emprunt_adherent_id",
+          "colonnes": [
+            "adherent_id"
+          ]
+        },
+        {
+          "nom": "ix_emprunt_exemplaire_id",
+          "colonnes": [
+            "exemplaire_id"
+          ]
+        }
+      ],
+      "transitions": [],
+      "verrous": [],
+      "maximums": [
+        {
+          "nom": "tr_emprunt_maximum_adherent_id",
+          "colonne": "adherent_id",
+          "table": "adherent",
+          "cible": "id",
+          "max": 5,
+          "condition": {
+            "colonne": "date_retour",
+            "vide": true
+          },
+          "justifie_par": [
+            "RG-005"
+          ]
+        }
+      ]
+    }
+  ],
+  "avertissements": [],
+  "hors_base": [],
+  "vues": [],
+  "regles": []
+}

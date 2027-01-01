@@ -1,0 +1,36 @@
+﻿resultat test detail
+-------- ---- ------
+OK RG1 : numero de client en double Violation of UNIQUE KEY constraint 'uq_client_num'. Cannot insert duplicate key in object 'dbo.clien
+OK RG4 : reference produit en double Violation of UNIQUE KEY constraint 'uq_produit_reference'. Cannot insert duplicate key in object 'db
+OK RG3 : quantite nulle The UPDATE statement conflicted with the CHECK constraint "ck_ligne_quantite". The conflict occurred
+OK RG5 : statut inconnu The UPDATE statement conflicted with the CHECK constraint "ck_commande_statut". The conflict occurre
+OK RG5 : creation directe en validee RG5 : une commande est creee en brouillon.
+OK RG7 : stock negatif The UPDATE statement conflicted with the CHECK constraint "ck_produit_stock". The conflict occurred 
+OK RG11 : remise de 20 % 
+OK RG11 : remise de 20,01 % The UPDATE statement conflicted with the CHECK constraint "ck_commande_remise". The conflict occurre
+OK RG11 : remise de 30 % (document) The UPDATE statement conflicted with the CHECK constraint "ck_commande_remise". The conflict occurre
+OK RG3 : validation sans ligne RG3 : une commande validee contient au moins une ligne.
+OK RG8 : la validation reserve le stock 
+OK RG9 : facture en brouillon creee 
+OK Totaux : remise et TVA par taux 
+OK RG8 : stock disponible insuffisant The UPDATE statement conflicted with the CHECK constraint "ck_produit_stock". The conflict occurred 
+OK RG9 : seconde facture Violation of UNIQUE KEY constraint 'uq_facture_commande'. Cannot insert duplicate key in object 'dbo
+OK RG9 : suppression de la facture en brouillon RG9 : une commande validee ou expediee doit conserver sa facture.
+OK Ligne modifiee apres validation RG10 : les lignes sont figees des que la commande quitte le brouillon.
+OK Remise modifiee apres validation RG10 : client, date et remise sont figes apres le brouillon.
+OK Retour en brouillon RG6 : transition de statut interdite.
+OK Suppression d'un produit commande The DELETE statement conflicted with the REFERENCE constraint "fk_ligne_produit". The conflict occur
+OK Annulation : reserve liberee, facture supprimee 
+OK Validation de la facture avec numero 
+OK RG10 : modification d'une facture validee RG10 : une facture validee ne peut etre ni modifiee ni supprimee.
+OK RG10 : suppression d'une facture validee RG10 : une facture validee ne peut etre ni modifiee ni supprimee.
+OK Annulation d'une commande a facture validee RG10 : une facture validee ne peut etre ni modifiee ni supprimee.
+OK RG12 : client avec commande en cours The DELETE statement conflicted with the CHECK constraint "ck_commande_client". The conflict occurre
+OK Expedition : sortie du stock physique 
+OK RG6 : annulation d'une commande expediee RG6 : transition de statut interdite.
+OK Changement de tarif sans effet sur la commande 
+OK Suppression d'un brouillon et de ses lignes 
+OK Annulation d'un brouillon vide 
+OK Client detache a la main RG10 : client, date et remise sont figes apres le brouillon.
+OK RG12 : client supprime, facture conservee 
+Tous les tests sont OK.

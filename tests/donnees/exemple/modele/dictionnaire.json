@@ -1,0 +1,355 @@
+{
+  "concepts": [
+    {
+      "synonymes": [],
+      "id": "CPT-001",
+      "nom": "adhérent",
+      "definition": "Personne inscrite à la bibliothèque",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a un numéro, un nom et une adresse mail"
+        }
+      ]
+    },
+    {
+      "synonymes": [],
+      "id": "CPT-002",
+      "nom": "livre",
+      "definition": "Ouvrage au catalogue",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un livre a un ISBN, un titre et un auteur"
+        }
+      ]
+    },
+    {
+      "synonymes": [],
+      "id": "CPT-003",
+      "nom": "exemplaire",
+      "definition": "Copie d'un livre, rangée en rayon",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Chaque exemplaire porte un code-barres et un état"
+        }
+      ]
+    },
+    {
+      "synonymes": [],
+      "id": "CPT-004",
+      "nom": "emprunt",
+      "definition": "Prêt d'un exemplaire à un adhérent",
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent emprunte un exemplaire à une date"
+        }
+      ]
+    }
+  ],
+  "donnees": [
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-001",
+      "nom": "numéro d'adhérent",
+      "definition": "Numéro de l'adhérent",
+      "concept": "CPT-001",
+      "type": "texte",
+      "longueur": 10,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a un numéro, un nom et une adresse mail"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": true,
+      "id": "ATT-002",
+      "nom": "nom",
+      "definition": "Nom de l'adhérent",
+      "concept": "CPT-001",
+      "type": "texte",
+      "longueur": 100,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a un numéro, un nom et une adresse mail"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": true,
+      "id": "ATT-003",
+      "nom": "adresse mail",
+      "definition": "Adresse mail de l'adhérent",
+      "concept": "CPT-001",
+      "type": "texte",
+      "longueur": 254,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a un numéro, un nom et une adresse mail"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-004",
+      "nom": "ISBN",
+      "definition": "Numéro international du livre",
+      "concept": "CPT-002",
+      "type": "texte",
+      "longueur": 13,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un livre a un ISBN, un titre et un auteur"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-005",
+      "nom": "titre",
+      "definition": "Titre du livre",
+      "concept": "CPT-002",
+      "type": "texte",
+      "longueur": 200,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un livre a un ISBN, un titre et un auteur"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-006",
+      "nom": "auteur",
+      "definition": "Auteur du livre",
+      "concept": "CPT-002",
+      "type": "texte",
+      "longueur": 150,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un livre a un ISBN, un titre et un auteur"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-007",
+      "nom": "code-barres",
+      "definition": "Code collé sur l'exemplaire",
+      "concept": "CPT-003",
+      "type": "texte",
+      "longueur": 20,
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Chaque exemplaire porte un code-barres et un état"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-008",
+      "nom": "état",
+      "definition": "État de l'exemplaire",
+      "concept": "CPT-003",
+      "type": "texte",
+      "longueur": 10,
+      "obligatoire": true,
+      "valeurs": [
+        "bon",
+        "abîmé",
+        "retiré"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "un état : bon, abîmé ou retiré"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-009",
+      "nom": "date d'emprunt",
+      "definition": "Jour du prêt",
+      "concept": "CPT-004",
+      "type": "date",
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent emprunte un exemplaire à une date"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-010",
+      "nom": "date de retour prévue",
+      "definition": "Dernier jour pour rendre l'exemplaire",
+      "concept": "CPT-004",
+      "type": "date",
+      "obligatoire": true,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "le rend au plus tard à la date prévue"
+        }
+      ]
+    },
+    {
+      "defaut": null,
+      "calculee": false,
+      "figee": false,
+      "donnee_personnelle": false,
+      "id": "ATT-011",
+      "nom": "date de retour",
+      "definition": "Jour où l'exemplaire est rendu, vide tant que le prêt est en cours",
+      "concept": "CPT-004",
+      "type": "date",
+      "obligatoire": false,
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "le rend au plus tard à la date prévue"
+        },
+        {
+          "type": "question",
+          "ref": "Q-001"
+        }
+      ]
+    }
+  ],
+  "ignores": [],
+  "dependances": [
+    {
+      "id": "DEP-001",
+      "determinant": [
+        "ATT-001"
+      ],
+      "determine": [
+        "ATT-002",
+        "ATT-003"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent a un numéro, un nom et une adresse mail"
+        }
+      ]
+    },
+    {
+      "id": "DEP-002",
+      "determinant": [
+        "ATT-004"
+      ],
+      "determine": [
+        "ATT-005",
+        "ATT-006"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un livre a un ISBN, un titre et un auteur"
+        }
+      ]
+    },
+    {
+      "id": "DEP-003",
+      "determinant": [
+        "ATT-007"
+      ],
+      "determine": [
+        "ATT-008"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "un état : bon, abîmé ou retiré"
+        }
+      ]
+    },
+    {
+      "id": "DEP-004",
+      "determinant": [
+        "CPT-004"
+      ],
+      "determine": [
+        "ATT-009",
+        "ATT-010",
+        "ATT-011"
+      ],
+      "sources": [
+        {
+          "type": "source",
+          "ref": "SRC-001",
+          "citation": "Un adhérent emprunte un exemplaire à une date"
+        }
+      ]
+    }
+  ]
+}
