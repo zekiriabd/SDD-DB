@@ -1,6 +1,8 @@
 # Grande mesure : SDD-DB contre un chat expert
 
-Tu réalises cette mesure de bout en bout, seul, jusqu'au rapport. Le propriétaire de SDD-DB a donné son accord pour la dépense et pour le lancement.
+Tu réalises cette mesure de bout en bout, seul : mesurer, puis corriger SDD-DB **une seule et dernière fois**, puis vérifier. Le propriétaire de SDD-DB a donné son accord pour la dépense, le lancement et les corrections. Il veut ensuite arrêter de modifier l'outil : ce que tu laisses est la version finale.
+
+**Objectif :** 9 sur 10 avec la grille de l'étape 2. C'est un but pour les corrections, jamais une consigne pour la note.
 
 **Question :** sur un projet de 30 à 40 entités, jusqu'au script exécuté, SDD-DB fait-il mieux qu'un chat qui a les mêmes fiches de méthode, mais pas le moteur ?
 
@@ -13,7 +15,7 @@ Cherche la vérité, pas un bon score. Un résultat défavorable à SDD-DB est u
 | IA, pour tout : essais, utilisateur simulé, auteurs, correcteurs, relecteurs, sous-agents | `claude-opus-5-6`. Jamais Fable |
 | Essais | 3 par voie |
 | Plafond par essai | chat expert 8 $, SDD-DB 12 $ |
-| **Plafond total** | **80 $**, relevé après chaque appel dans `couts.json` |
+| **Plafond total** | **80 $**, relevé après chaque appel dans `couts.json`. Garde 25 $ pour les étapes 8 et 9 |
 | Base | PostgreSQL |
 | Dossier de la mesure | `C:\evaluation\grande-mesure`, hors du dépôt |
 | Scripts et protocole | `tests/evaluation/grande-mesure/`, à côté de ce fichier |
@@ -30,11 +32,11 @@ Cherche la vérité, pas un bon score. Un résultat défavorable à SDD-DB est u
 
 ## Règles de sécurité
 
-- Ne modifie rien dans `.sddm/` ni dans les fichiers générés, du début à la fin : on mesure la version de `main` au départ. Note son numéro dans le protocole, et vérifie qu'aucune modification n'est en attente. Un défaut trouvé va dans le rapport, pas dans le code.
+- Ne modifie rien dans `.sddm/` ni dans les fichiers générés avant l'étape 8 : on mesure la version de `main` au départ. Note son numéro dans le protocole, et vérifie qu'aucune modification n'est en attente. Jusque-là, un défaut trouvé va dans le rapport, pas dans le code.
 - N'ouvre jamais `~/.sddm/` ni un fichier `connexions*.env`. Les seules bases sont celles que `base_jetable()` crée puis supprime.
 - Ne touche pas à `projets/`. Tout est fictif, sans nom réel de personne ni d'entreprise.
 - Un garde-fou peut refuser une commande qui cite un fichier protégé. Écris alors ton script avec l'outil Write, ou lis avec Read. Si l'action elle-même est refusée, n'insiste pas.
-- Pas de commit, pas de push.
+- Pas de commit avant l'étape 9. Un push seulement si l'utilisateur l'a demandé dans cette conversation.
 
 ## À lire d'abord
 
@@ -59,6 +61,19 @@ Un second agent neuf vérifie que chaque ligne se justifie, que rien ne se contr
 
 - SDD-DB fait **mieux** si sa moyenne dépasse celle du chat expert de plus que le plus grand écart entre deux essais d'une même voie. Il fait **moins bien** dans le cas inverse. Sinon : **pas de différence montrée**.
 - Cette règle s'applique séparément au modèle, à la correction et au script.
+
+**La note de l'outil sur 10** se donne avec cette grille, fixée avant les essais. Un point par ligne, 0,5 si c'est partiel, avec la preuve :
+
+1. Le modèle vaut au moins celui du chat expert.
+2. Aucune erreur grave, dans aucun essai.
+3. Au plus une supposition silencieuse par essai.
+4. La correction après coup est reportée partout.
+5. Le script s'exécute du premier coup.
+6. Au moins 23 scénarios justes sur 25, en moyenne.
+7. Un contrôle écrit à l'envers dans un trigger est détecté avant la livraison.
+8. Au moins 12 fautes de sens sur 15 trouvées par le moteur et le relecteur ensemble, avec deux fausses alertes au plus.
+9. Le coût ne dépasse pas une fois et demie celui du chat expert.
+10. Chaque choix important est montré à l'utilisateur avant son accord, avec une raison vraie.
 
 ## Étape 3 : les essais
 
@@ -109,4 +124,26 @@ Sur une copie d'un modèle C fini :
 7. Ce que la mesure ne dit pas : un seul projet fictif, utilisateur simulé, correcteurs de la même famille d'IA que les candidats, accord final non donné.
 8. Le coût réel, et chaque écart au protocole.
 
-Un agent neuf relit le rapport face aux fichiers de résultats et cherche les chiffres faux et les conclusions trop fortes. Corrige, puis termine dans la conversation par cinq lignes : la réponse, les trois chiffres qui comptent, le premier défaut à corriger, le coût, et le lien du rapport.
+Un agent neuf relit le rapport face aux fichiers de résultats, cherche les chiffres faux et les conclusions trop fortes, et donne la note sur 10 avec la grille de l'étape 2. Corrige le rapport, puis continue sans attendre.
+
+## Étape 8 : la dernière correction
+
+Un seul tour. Prends les défauts du rapport, du plus grave au plus léger, et ceux-ci, déjà connus, s'ils se confirment :
+
+- un trigger dont la condition est inversée passe sans être vu : le détecter par l'exécution de cas qui doivent être acceptés et refusés, pas par la lecture du texte ;
+- l'agent qui a écrit le modèle écarte lui-même les remarques du relecteur ;
+- les contrôles de sens ne lisent que des mots français, et ignorent les liens à trois.
+
+Pour chacun : reproduis le défaut par un test qui échoue, corrige la cause, vérifie que le test passe. Corrige le défaut en général : rien qui vise le projet de la mesure, ses mots ou ses scénarios. Préfère retirer ou simplifier plutôt qu'ajouter. Un défaut qui demande une refonte ne se corrige pas : il s'écrit dans les limites connues de `docs/guide.fr.md` et de ses deux traductions.
+
+Ensuite : `python bootstrap.py`, puis la suite de tests complète, en parties parallèles. Aucun échec n'est laissé. Un test ne se retire ni ne s'affaiblit pour passer.
+
+## Étape 9 : vérifier, puis arrêter
+
+1. Rejoue deux essais C avec la version corrigée, sur un **second projet** de 15 à 20 entités, écrit par un agent neuf comme à l'étape 1. Rejouer seulement le premier projet récompenserait des corrections faites sur mesure. Joue aussi un essai B sur ce projet, pour comparer.
+2. Un agent neuf, qui n'a fait ni les corrections ni les projets, donne la note finale avec la même grille. Écris-la telle quelle, même sous 9. Ne change pas la grille, ne rejoue pas pour obtenir mieux, et n'ouvre pas un second tour de corrections.
+3. Une correction qui a fait baisser un résultat est retirée.
+4. Ajoute au rapport : les notes avant et après, ce qui a été corrigé, ce qui reste et pourquoi.
+5. Enregistre dans Git, avec un message clair. Envoie en ligne si l'utilisateur l'a demandé.
+
+Termine dans la conversation par six lignes : la note avant et après, la réponse face au chat, ce qui a été corrigé, ce qui reste faible, le coût, et le lien du rapport. Puis arrête.
