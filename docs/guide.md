@@ -73,7 +73,7 @@ Each approval is signed on your machine, in `~/.sddm/`. A project approved on an
 
 - a questionnaire for someone else to fill in;
 - the history of the model, a comparison of two versions, or a return to a version;
-- a deeper review of the model, when starting a sensitive project.
+- a quick start, without the model review. By default a second agent, which has seen none of the work, compares the model with your documents once, before the questions. It takes a few minutes.
 
 ## When every chosen database is NoSQL
 

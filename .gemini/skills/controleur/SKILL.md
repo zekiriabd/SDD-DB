@@ -44,4 +44,4 @@ Ne réponds jamais à la place de l'utilisateur, et ne lance jamais une commande
 
 ## Étape `relire`
 
-Seulement avec `--exigence forte`, une seule fois, par un agent neuf qui n'a rien vu : `message` donne sa consigne. Traite ensuite chaque remarque juste dans un seul lot, et dis à l'utilisateur ce que tu écartes, avec la raison.
+Une fois, avant les questions, par un agent neuf : `message` donne sa consigne. Puis vérifie chaque remarque dans le document et donne-lui sa `suite`, dans un seul lot. L'utilisateur lira celles que tu écartes.

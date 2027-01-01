@@ -8,6 +8,7 @@ Ce qu'une base ne sait pas tenir s'écrit dans le script : `NON GARANTI : <nom> 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from moteur import conditions, neutre
 from moteur.commun import ErreurProjet
@@ -425,8 +426,10 @@ def comparer_sql(mpd: dict, sql: str, base: str | None = None, doutes: list[str]
                     pb.append(f"{t['nom']} : {genre} oublié, aucun trigger ne s'appelle {x['nom']}")
                 elif manque := sorted(EVENEMENTS[cle] - faits):
                     pb.append(f"{t['nom']} : {genre} {x['nom']}, aucun trigger de ce nom ne se déclenche sur {t['nom']} pour {', '.join(manque)}")
-                elif vides := [v for v in _mots_du_controle(x) if v.lower().replace("'", "''") not in lu["reste"]]:
+                elif vides := [v for v in _mots_du_controle(x) if not _cite(v, _son_code(siens, lu))]:
                     pb.append(f"{t['nom']} : {genre} {x['nom']} vide ou incomplet, son code ne parle pas de {', '.join(vides)}")
+                elif doutes is not None:        # les valeurs y sont ; ce que le code en fait, ce lecteur ne le juge pas
+                    doutes.append(x["nom"])
     voulus = [x["nom"].lower() for t in mpd["tables"] for cle in ("transitions", "verrous", "maximums") for x in t.get(cle, [])] + [*tenues]
     pb += [f"trigger en trop, {y} : le schéma ne le demande pas ; celui d'une règle porte son numéro, …_rg006" for y in lu["triggers"]
            if not _de_regle(y, mpd) and not any(y == v or y.startswith(f"{v}_") for v in voulus)]
@@ -439,11 +442,44 @@ def comparer_sql(mpd: dict, sql: str, base: str | None = None, doutes: list[str]
     pb += [f"vue oubliée : {v['nom']}" for v in mpd.get("vues", []) if v["nom"].lower() not in lu["vues"] and v["nom"].lower() not in dits]
     pb += [f"vue {v['nom']} : colonne oubliée, {c['nom']}" for v in mpd.get("vues", []) if (corps := lu["vues"].get(v["nom"].lower())) is not None
            for c in v["colonnes"] if not re.search(rf"(?<![\w$]){re.escape(c['nom'].lower())}(?![\w$])", corps) and c["nom"].lower() not in dits]
+    pb += _formules_incompletes(mpd, lu["vues"], dits)
     pb += [f"le script crée, il ne défait rien de ce qu'il vient de créer : {x}" for x in lu["defaits"]]
     pb += [f"règle {r['id']} : son numéro n'est qu'en commentaire ; l'objet qui la tient porte son numéro dans son nom (…_rg{r['id'].split('-')[-1]}), ou écris NON GARANTI"
            for r in mpd.get("regles", []) if re.search(rf"\b{r['id']}\b", sql) and r["id"].lower() not in dits
            and not re.search(rf"rg[-_]?0*{int(r['id'].split('-')[-1])}(?!\d)", re.sub(r"'(?:[^']|'')*'", " ", texte))]
     return pb + _regles(mpd, sql)
+
+
+def _cite(v: str, code: str) -> bool:
+    """« 8 » n'est pas dans « 80 », ni dans le message « 8 vélos au plus » : un message ne contrôle rien. Un état se cherche tel quel."""
+    if not re.fullmatch(r"-?\d+([.,]\d+)?", v):
+        return v.lower().replace("'", "''") in code
+    muet = re.sub(r"'((?:[^']|'')*)'", lambda m: m[0] if m[1].isdigit() else "''", code)
+    return re.search(rf"(?<![\d.,]){re.escape(v)}(?!\d|[.,]\d)", muet) is not None
+
+
+def _son_code(siens: list[tuple], lu: dict) -> str:
+    """Le code des triggers eux-mêmes. Quand ils appellent une fonction, le code hors des tables : elle y est."""
+    code = "\n".join(x for _, _, x in siens).lower()
+    return lu["reste"] if re.search(r"\bexecute\s+(function|procedure)\b|\bcall\b", code) else code
+
+
+def _formules_incompletes(mpd: dict, vues: dict[str, str], dits: set[str]) -> list[str]:
+    """« Prix des vélos plus dégâts » : la vue qui ne lit pas la table des dégâts ne fait pas ce calcul. Lire `velo_loue` suffit pour « vélos »."""
+    def mots(x: str) -> list[str]:
+        return [re.sub(r"(?<=\w{3})[sx]$", "", m) for m in re.findall(r"[a-z0-9]+", unicodedata.normalize("NFKD", x).encode("ascii", "ignore").decode().lower())]
+    tout, pb = " ".join(vues.values()), []      # une vue peut en lire une autre
+    lues = [set(mots(t["nom"])) for t in mpd["tables"] if re.search(rf"(?<![\w$]){re.escape(t['nom'].lower())}(?![\w$])", tout)]
+    for v in mpd.get("vues", []):
+        if v["nom"].lower() not in vues or v["nom"].lower() in dits:
+            continue
+        for c in v["colonnes"]:
+            formule = mots(c["formule"])
+            absentes = [t["nom"] for t in mpd["tables"] if t["nom"] != v["table"] and (m := mots(t["nom"])) and len("".join(m)) > 3
+                        and any(formule[i:i + len(m)] == m for i in range(len(formule))) and not any(set(m) <= x for x in lues)]
+            if absentes and c["nom"].lower() not in dits:
+                pb.append(f"vue {v['nom']} : {c['nom']} se calcule avec {', '.join(absentes)} (« {c['formule'][:120]} »), et la vue ne lit pas {'cette table' if len(absentes) == 1 else 'ces tables'}")
+    return pb
 
 
 def _de_regle(nom: str | None, mpd: dict) -> bool:

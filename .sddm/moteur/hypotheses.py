@@ -30,6 +30,9 @@ OUTIL = re.compile(r"\b(sdd-?db|le moteur (de contrôle|python)|lot\.json|\w+\.j
 PRIX = re.compile(r"\b(prix|tarifs?|taux|montants?|co[uû]ts?|remises?)\b", re.I)
 GARDER = re.compile(r"\b(gard\w+|conserv\w+|fig(er|é\w*)|copi\w+|retrouv\w+|m[eé]moris\w+|historis\w+)\b", re.I)
 
+# Une raison qui invoque un document le cite : sinon, personne ne peut la vérifier.
+DIT_PAR = re.compile(r"\b(r[eè]gles?|documents?|sp[eé]cifications?|cahier des charges|[eé]crans?|ancienne base|notes?)\b[^.]{0,30}\b(dit|disent|dis(ai|aient)|[eé]crit\w*|montre\w*|exige\w*|impose\w*|pr[eé]cise\w*|demande\w*)\b", re.I)
+
 
 class Contexte:
     """Les fichiers du modèle, lus une fois. `questions` remplace celles du projet, pour un essai sans rien écrire."""
@@ -166,6 +169,8 @@ def refus(questions: list[dict]) -> list[str]:
         elif PRIX.search(q["question"]) and GARDER.search(q["question"]) and re.match(r"non\b", q["reponse"], re.I):
             pb.append(f"{q['id']} : ne conseille pas de perdre un prix déjà appliqué, il ne se retrouverait plus. Conseille de le garder sur l'opération, donnée `figee`, "
                       "et adapte le modèle ; l'utilisateur peut répondre non")
+        elif DIT_PAR.search(q.get("raison") or "") and not appuyee(q):
+            pb.append(f"{q['id']} : la raison s'appuie sur un document ou une règle (« {DIT_PAR.search(q['raison'])[0]} »), et `sources` n'en cite aucun ; cite le passage, ou donne la vraie raison")
         elif not q.get("raison"):
             pb.append(f"{q['id']} : dis pourquoi cette réponse, dans `raison`")
     return pb
@@ -200,9 +205,12 @@ def etape(projet: Path) -> dict | None:
         _garder(projet, posees={q["id"]: c.cycle for q in lot}, hypotheses={q["id"]: _vue(q, c) for q in lot})
         return {"a_poser": [_montrer(q) for q in lot], "posees": len(c.posees.keys() | {q["id"] for q in lot}), "au_plus": MAX}
     if reste := au_tableau(c):
-        repere = empreinte([_vue(q, c) for q in reste])[:8]
-        _garder(projet, hypotheses={q["id"]: _vue(q, c) for q in reste}, tableau={"repere": repere})
-        return {"question": f"Ces choix vous conviennent-ils (repère {repere}) ?", "choix": ["Tout est bon", "Je corrige des lignes"], "tableau": [{"id": q["id"], **({"a_trancher": True} if rang(q) == CONTRADICTION else {}), "point": q["question"],
+        avant = c.sceaux.get("tableau") or {}
+        # Des lignes corrigées : les autres ont déjà été montrées, et n'ont pas bougé. Le même accord vaut pour elles, rien n'est à revalider.
+        deja = bool(avant.get("lignes")) and {q["id"] for q in reste} < set(avant["lignes"]) and all(presentee(q, c) for q in reste)
+        repere = avant["repere"] if deja else empreinte([_vue(q, c) for q in reste])[:8]
+        _garder(projet, hypotheses={q["id"]: _vue(q, c) for q in reste}, **({} if deja else {"tableau": {"repere": repere, "lignes": [q["id"] for q in reste]}}))
+        return {**({"deja_montre": "lignes inchangées : si l'utilisateur vient de corriger les autres, lance `accord` sans remontrer le tableau ni reposer la question"} if deja else {}), "question": f"Ces choix vous conviennent-ils (repère {repere}) ?", "choix": ["Tout est bon", "Je corrige des lignes"], "tableau": [{"id": q["id"], **({"a_trancher": True} if rang(q) == CONTRADICTION else {}), "point": q["question"],
                              "hypothese": q.get("reponse"), "raison": q.get("raison"), "source": source_lisible(q)} for q in reste],
                 "accord": f"python .sddm/moteur/projet.py accepter {projet.name} {repere}"}
     return None

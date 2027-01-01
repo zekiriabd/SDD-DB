@@ -22,6 +22,7 @@
     projet.py diagramme | methode <projet> merise|uml
     projet.py verifier-modification <projet>     compare ce qui a changé à modele/modification.json
     projet.py resume <projet> [page]             tout le projet en court
+    projet.py a-relire <projet>                  pour le relecteur : le modèle en phrases, et les passages que rien ne reprend
 
 Projets commencés avant le parcours unique : generer, migration, type-base et reprendre-base restent disponibles.
 """
@@ -37,12 +38,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from moteur import (alertes, authenticite, bases, coherence, controles, conversion, dependances, dessin, dialectes, documents, dossier,  # noqa: E402
                     ecrans, evolution, fiche_documents, generation, generation_documents, hypotheses, lectures, legacy, lot, migration, modification,
-                    neutre, notation, preparation, questionnaire, remise, resume, securite, suppositions, validation, versions)
+                    neutre, notation, preparation, questionnaire, relecture, remise, resume, securite, sens, suppositions, validation, versions)
 from moteur.commun import (DOCUMENTS, RACINE, VERSION, ErreurProjet, a_approuver, charger, console_utf8, dossier_projet, famille,  # noqa: E402
                            methode, parcours)
 
 COMMANDE = "python .sddm/moteur/projet.py"
-RELECTURE = "relecture-modele.md"
 CORRIGER = ("le lot est enregistré et effacé : le prochain ne contient que les éléments à corriger, avec leur id et les champs changés ; "
             '"retirer": ["champ"] enlève un champ, "supprimer": true un élément')
 # Actions sur l'historique : leurs options sont des numéros de version.
@@ -50,7 +50,7 @@ VERSIONS = ("versions", "comparer", "restaurer", "migration", "evolution")
 # Actions qui avancent d'après les validations, ou les montrent : aucune ne part d'une validation fausse.
 VERIFIEES = ("statut", "controler", "generer", "migration", "enregistrer", "dossier", "questionnaire", "accepter", "presenter", "valider", "schema", "livrer", "verifier", "essayer",
              "evolution", "livrer-evolution")
-ACTIONS = ("preparer", "inventaire", "convertir", "reprendre-base", "diagramme", "methode", "type-base", "format", "resume", "importer-reponses", "adopter",
+ACTIONS = ("preparer", "inventaire", "convertir", "reprendre-base", "diagramme", "methode", "type-base", "format", "resume", "a-relire","importer-reponses", "adopter",
            "verifier-modification", *dict.fromkeys(VERIFIEES + VERSIONS))
 
 
@@ -81,11 +81,10 @@ def statut(projet: Path) -> dict:
         return _etape("brouillon", "skill", "analyste", "Dictionnaire, dépendances et règles à écrire ou à corriger", pb)
     if pb := _modele(projet, ancien):
         return _etape("brouillon", "skill", "modelisateur", f"{notation.MOTS[methode(projet)]['modele']} à écrire ou à corriger", pb)
+    if e := _relire(projet):        # avant les questions : ce que le relecteur trouve peut en devenir une
+        return e
     if e := hypotheses.etape(projet):
         return _etape("decider", "skill", "controleur", "Questions à poser" if "a_poser" in e else "Tableau d'hypothèses à montrer", **e)
-    if a_approuver(projet) and _relecture_due(projet):
-        return _etape("relire", "agent", "general-purpose", f"Une seule relecture isolée : confie à un agent neuf « lis .sddm/skills/controleur/relecture.md et "
-                      f"applique-le au projet {projet.name} ». Il écrit projets/{projet.name}/modele/{RELECTURE}. Corrige ensuite ce qui est juste, sans relancer de relecture")
     if ancien:
         return _suite_ancienne(projet)
     if a_approuver(projet):
@@ -119,7 +118,8 @@ def _modele(projet: Path, ancien: bool) -> list[str]:
 def _alertes(projet: Path) -> list[str]:
     m, d, q = (charger(projet, n) for n in ("mcd", "dictionnaire", "questions"))
     return (coherence.contradictions(m, d, charger(projet, "exemples") or neutre.EXEMPLES) + alertes.a_confirmer(m, d, q["questions"])
-            + hypotheses.non_reportees(projet) + suppositions.controler(projet) + (legacy.tables_oubliees(projet) if parcours(projet) == 2 else []))
+            + hypotheses.non_reportees(projet) + suppositions.controler(projet) + sens.controler(projet)
+            + (dependances.orphelines(d, m) + legacy.tables_oubliees(projet) if parcours(projet) == 2 else []))
 
 
 def _rappels(projet: Path) -> list[str]:
@@ -135,8 +135,21 @@ def _sans_casser(controle, *args) -> list[str]:
         return []
 
 
-def _relecture_due(projet: Path) -> bool:
-    return charger(projet, "cadrage").get("exigence") == "forte" and not (projet / "modele" / RELECTURE).is_file()
+def _relire(projet: Path) -> dict | None:
+    """Un agent neuf juge le sens du modèle, puis chacune de ses remarques reçoit une suite."""
+    if not a_approuver(projet):
+        return None
+    if relecture.due(projet):
+        return _etape("relire", "agent", "general-purpose", f"Confie à un agent neuf, sans rien lui raconter : « lis .sddm/skills/controleur/relecture.md et applique-le au projet "
+                      f"{projet.name} ». Sans agent disponible, fais-le toi-même, les documents d'abord. Une seule fois")
+    if not relecture.rendue(projet):
+        return None
+    if pb := relecture.defauts(projet):
+        return _etape("relire", "agent", "general-purpose", "Le fichier du relecteur est mal formé : fais-le corriger par le même agent", pb)
+    if x := relecture.a_traiter(projet):
+        return _etape("relire", "skill", "controleur", "Vérifie chaque remarque dans le document, puis écris un seul lot : les corrections, et `relecture` : [{id, suite, raison}]. "
+                      "`corrigee` si elle est juste, `question` si l'utilisateur doit trancher, `ecartee` avec sa raison si elle est fausse", remarques=x)
+    return None
 
 
 def _presenter(projet: Path) -> dict:
@@ -169,10 +182,10 @@ def _presenter(projet: Path) -> dict:
     if dico.get("dependances"):
         (projet / "sortie" / "dependances.md").write_text(dependances.matrice(dico), encoding="utf-8", newline="\n")
         fichiers["dependances"] = f"projets/{projet.name}/sortie/dependances.md"
-    a_voir = lectures.avertissements(projet) + controles.avertissements(projet) + (dependances.orphelines(dico, charger(projet, "mcd")) if parcours(projet) == 2 else [])
+    a_voir = lectures.avertissements(projet) + controles.avertissements(projet)
     a_voir += [f"{x['fichier']}, ligne {x['ligne']} : passage qui semble s'adresser à une IA, non suivi : « {x['extrait']} »"
                for x in securite.consignes(projet, charger(projet, "cadrage")["sources"])[:10]]
-    a_voir += suppositions.rien_releve(projet)
+    a_voir += suppositions.rien_releve(projet) + sens.choix_discrets(projet) + relecture.ecartees(projet)
     a_voir += hypotheses.alertes_ecartees((charger(projet, "questions") or {"questions": []})["questions"])
     if mpd:
         a_voir += mpd["avertissements"]
@@ -350,6 +363,8 @@ def agir(projet: Path, a: argparse.Namespace) -> dict | str:
             return _livrer_evolution(projet, a)
         case "resume":
             return resume.resume(projet, numero(a.option) if a.option else 1)
+        case "a-relire":
+            return relecture.a_fournir(projet)
         case "inventaire":
             return {"sources": [{"id": f"SRC-{i:03}", **f} for i, f in enumerate(controles.fichiers_entrees(projet), 1)]}
         case "convertir" | "reprendre-base":
@@ -445,7 +460,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--methode", choices=notation.METHODES)
     p.add_argument("--bases")
     p.add_argument("--objectif")
-    p.add_argument("--exigence", choices=("normale", "forte"))
+    p.add_argument("--exigence", choices=("rapide", "normale", "forte"), help="rapide : sans relecture du modèle par un agent neuf")
     p.add_argument("--cle", choices=("numero", "uuid", "mixte"), help="clé primaire des tables : numéro automatique, UUID, ou les deux")
     p.add_argument("--essai", choices=("non", "oui"), help="oui : l'utilisateur veut que l'outil joue les scripts sur une base temporaire")
     p.add_argument("--anonymise", action="store_true", help="l'utilisateur confirme qu'aucun document ne contient de donnée réelle de client")

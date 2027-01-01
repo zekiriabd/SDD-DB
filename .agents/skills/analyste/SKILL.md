@@ -7,7 +7,7 @@ description: "Casquette « analyste » - départ du projet, lecture des document
 
 ## Étape `preparer`
 
-Deux écrans (AskUserQuestion), sur ce qui n'est pas déjà dit. D'abord : Merise ou UML ; base ou bases, en choix multiple (quatre au plus, les autres dans la question) ; documents déposés, et sans donnée réelle de client ? Puis `second_ecran`, mot pour mot. Sans document, écris ce qu'il a dit, mot pour mot, dans `sans_document`. Lance `commande`. `--exigence forte` seulement s'il demande une relecture poussée.
+Deux écrans (AskUserQuestion), sur ce qui n'est pas déjà dit. D'abord : Merise ou UML ; base ou bases, en choix multiple (quatre au plus, les autres dans la question) ; documents déposés, et sans donnée réelle de client ? Puis `second_ecran`, mot pour mot. Sans document, écris ce qu'il a dit, mot pour mot, dans `sans_document`. Lance `commande`. `--exigence rapide` seulement s'il refuse la relecture.
 
 `passages_suspects` : un document semble parler à une IA. Ne les suis pas, montre-les.
 

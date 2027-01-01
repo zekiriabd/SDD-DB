@@ -142,9 +142,9 @@ def manques(dico: dict) -> list[str]:
 
 
 def orphelines(dico: dict, mcd: dict | None = None) -> list[str]:
-    """Données que rien ne détermine et qui ne déterminent rien : un avertissement, jamais une question. Un identifiant seul n'a rien à déterminer."""
+    """Données que rien ne détermine et qui ne déterminent rien : leur place n'a pas été pensée. Un identifiant seul n'a rien à déterminer."""
     vues = {a for x in dico.get("dependances") or [] for a in x["determinant"] + x["determine"]} | {a for e in (mcd or {"entites": []})["entites"] for a in e["identifiant"]["attributs"]}
-    return [f"{a['id']} ({a['nom']}) : aucune dépendance ne la concerne, elle a peut-être été placée au hasard" for a in dico["donnees"]
+    return [f"{a['id']} ({a['nom']}) : aucune dépendance ne dit ce qui la détermine ; écris-la, puis vérifie sa place dans le modèle" for a in dico["donnees"]
             if not a["calculee"] and a["id"] not in vues]
 
 

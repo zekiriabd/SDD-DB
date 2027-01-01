@@ -201,6 +201,9 @@ def _chemins(mcd: dict, nom) -> dict[str, str]:
             # Deux chemins qui partagent un lien répètent un cas signalé entre des entités plus proches.
             paire = next(((a, b) for n, a in enumerate(chemins) for b in chemins[n + 1:]
                           if not {r["id"] for r in a} & {r["id"] for r in b} and frozenset(r["id"] for r in a + b) not in boucles), None)
+            # Deux liens directs qui portent chacun un rôle (« départ », « retour ») sont distincts par construction : rien à demander.
+            if paire and all(len(c) == 1 and any(x.get("role") for x in c[0]["pattes"]) for c in paire):
+                continue
             if paire and f"CHEMINS:{cible}:{depart}" not in out:
                 boucles.add(frozenset(r["id"] for c in paire for r in c))       # la même boucle vue de l'autre bout ne se redemande pas
                 a, b = (" puis ".join(r["nom"] for r in c) for c in paire)

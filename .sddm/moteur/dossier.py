@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from moteur import calcul, controles, dessin, dialectes, dossier_documents, droits, ecrans, generation, hypotheses, index, lectures, lectures_sql, liens, mld, neutre, notation, preuves, valeurs
+from moteur import bases, calcul, controles, dessin, dialectes, dossier_documents, droits, ecrans, generation, hypotheses, index, lectures, lectures_sql, liens, mld, neutre, notation, preuves, valeurs
 from moteur.commun import DOCUMENTS, FONCTIONS, ErreurProjet, a_approuver, charger, empreintes, methode, parcours
 
 NON_ETABLI = "Pas encore établi."
@@ -476,8 +476,9 @@ def _decisions(p: Projet) -> list[str]:
         qs = [q for q in p.questions if q["serie"] == "technique" and q["sujet"] == sujet]
         return " ; ".join(f"{p.ref(q['id'])} : {reponse(p, q)[0]}" for q in qs) or "non précisée"
     m, cles = d["moteur"], d["cle_primaire"]
-    lignes = [("Base de données", f"{MOTEURS.get(m['nom']) or m['saisi'] or 'autre'}{' ' + m['version'] if m['version'] else ''}",
-               selon("moteur")),
+    choisies = ", ".join(map(bases.nom, (p.f["cadrage"] or {}).get("bases") or []))
+    lignes = [("Base de données", f"{MOTEURS.get(m['nom']) or choisies or m['saisi'] or 'autre'}{' ' + m['version'] if m['version'] else ''}",
+               "choisie au départ" if choisies and m["nom"] not in MOTEURS else selon("moteur")),
               (f"Clé de chaque {'collection' if p.documents else 'table'}", CLES[cles["strategie"]],
                "choisie au départ" if (p.f["cadrage"] or {}).get("cle") and not p.documents else selon("cle_primaire"))]
     lignes += [(f"Clé de {p.ref(e)}", CLES[s], selon("cle_primaire")) for e, s in cles["exceptions"].items()]

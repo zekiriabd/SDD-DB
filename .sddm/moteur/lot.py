@@ -40,7 +40,11 @@ def enregistrer(projet: Path) -> dict:
     lot = charger(projet, "lot")
     if not isinstance(lot, dict) or not lot:
         raise ErreurProjet("écris d'abord modele/lot.json : {\"questions\": {\"questions\": [{\"id\": \"Q-012\", …}]}, …}")
-    pb, neufs, bilan = [], {}, {}
+    pb, neufs, bilan, relue = [], {}, {}, None
+    if isinstance(lot.get("relecture"), list):      # un objet : le fichier de l'ancien parcours, traité plus bas
+        suites = lot.pop("relecture")
+        from moteur import relecture
+        pb, relue = relecture.traiter(projet, suites, bool(lot))
     for nom, listes in lot.items():
         actuel = charger(projet, nom) if nom in FICHIERS else None
         if nom not in FICHIERS:
@@ -77,6 +81,8 @@ def enregistrer(projet: Path) -> dict:
         raise ErreurProjet("rien n'est enregistré, corrige modele/lot.json : " + " ; ".join(pb[:12]))
     for nom, neuf in neufs.items():
         versions.deposer(projet / "modele" / f"{nom}.json", neuf)
+    if relue is not None:
+        relecture.deposer(projet, relue)
     (projet / "modele" / "lot.json").unlink()       # en dernier : coupé avant, le lot se rejoue sans dommage
     return {k: v if len(v) <= COURT else len(v) for k, v in bilan.items()}
 

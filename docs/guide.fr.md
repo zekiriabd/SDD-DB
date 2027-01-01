@@ -71,7 +71,7 @@ Chaque validation est signée sur votre poste, dans `~/.sddm/`. Un projet valid�
 
 - un questionnaire à faire remplir par quelqu'un d'autre ;
 - l'historique du modèle, la comparaison de deux versions, ou le retour à une version ;
-- une relecture poussée du modèle, au départ d'un projet sensible.
+- un départ rapide, sans la relecture du modèle. Par défaut, un second agent, qui n'a rien vu du travail, compare une fois le modèle à vos documents avant les questions. Il prend quelques minutes.
 
 ## Quand toutes les bases choisies sont NoSQL
 

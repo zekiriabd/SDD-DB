@@ -11,7 +11,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from pathlib import Path
 
-from moteur import conversion, dialectes, legacy_sql
+from moteur import alertes, conversion, dialectes, legacy_sql
 from moteur.commun import ErreurProjet, charger, sha_fichier
 from moteur.dialectes.base import BaseIndisponible
 from moteur.legacy_sql import Analyse, Extrait, ScriptRefuse
@@ -364,6 +364,23 @@ def tables_oubliees(projet: Path) -> list[str]:
         dits += [i["element"] for i in d["ignores"] if i["source"] == s["id"]]
         pb += [f"table {t} de {s['id']} : aucun élément du modèle ne la cite ; modélise-la, ou écris dans `ignores` pourquoi elle n'est pas reprise"
                for t in tables if not any(re.search(rf"(?<!\w){re.escape(t)}(?!\w)", x, re.I) for x in dits)]
+        pb += _colonnes_oubliees(s["id"], tables, dits, [x["nom"] for x in [*d["donnees"], *d["concepts"]]])
+    return pb
+
+
+def _colonnes_oubliees(source: str, tables: dict, dits: list[str], noms: list[str]) -> list[str]:
+    """Une table reprise à moitié : la colonne que personne ne nomme disparaîtrait sans bruit. Les clés techniques ne comptent pas."""
+    def mots(x: str) -> set[str]:
+        return {re.sub(r"(?<=\w{3})(es|e|s|x)$", "", m) for m in re.findall(r"[a-z0-9]+", alertes._simple(x).replace("_", " "))}      # « prevu », « prévue »
+    connus, pb = [mots(x) for x in noms], []
+    for t, x in tables.items():
+        if any(re.fullmatch(rf"\W*{re.escape(t)}\W*(\(.*\))?\W*", y, re.I | re.S) for y in dits):
+            continue        # la table entière est écartée, ou citée en bloc
+        cles = {c for f in x["fks"] for c in f[0]} | ({x["pk"][0]} if len(x["pk"]) == 1 and re.fullmatch(r"id|\w*_id|id_\w*", x["pk"][0], re.I) else set())
+        absentes = [c for c in x["colonnes"] if c not in cles and not any(re.search(rf"(?<!\w){re.escape(c)}(?!\w)", y, re.I) for y in dits)
+                    and not any(mots(c) <= k for k in connus)]
+        if absentes:
+            pb.append(f"{source}, table {t} : colonnes que rien ne reprend, {', '.join(absentes)} ; ajoute chaque donnée encore utile, ou écris « {t}.{absentes[0]} » dans `ignores` avec la raison")
     return pb
 
 

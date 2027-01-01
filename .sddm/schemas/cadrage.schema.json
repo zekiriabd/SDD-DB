@@ -139,8 +139,9 @@
       ]
     },
     "exigence": {
-      "description": "forte : une relecture isolée du modèle, une seule fois.",
+      "description": "rapide : sans relecture par un agent neuf. normale : une relecture, avant la première validation. forte : aussi sur un projet déjà validé une fois.",
       "enum": [
+        "rapide",
         "normale",
         "forte"
       ]
