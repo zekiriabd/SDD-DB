@@ -19,6 +19,8 @@ Le quatrième s'est arrêté trop tôt pour conclure sur les sessions courtes. L
 
 `python tests/evaluation/jouer.py garage <dossier neuf> --essais 1 --budget 15` joue un parcours seul, avec un utilisateur simulé. **Il dépense de l'argent.**
 
+**Grande mesure** (`grande-mesure/`, 2 janvier 2027) : interrompue pendant les premiers essais, trop longue et trop chère. Elle n'a donné aucun résultat. Son banc est gardé pour la reprendre.
+
 ## Ce qu'il y a
 
 | Projet | Ce qu'il éprouve |
