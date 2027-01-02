@@ -5,8 +5,7 @@ import json
 import pytest
 
 from moteur import commun, controles, modification, projet as pilote
-from test_parcours import (DECISIONS, DICO, EXEMPLES, MCD, METIER, REGLES, TECHNIQUE, cadrer, ecrire, extraire, p, poser_mcd,  # noqa: F401
-                           question)
+from test_parcours import DECISIONS, DICO, EXEMPLES, MCD, METIER, TECHNIQUE, cadrer, ecrire, extraire, p, poser_mcd, question  # noqa: F401
 from test_versions import valider  # noqa: F401
 
 

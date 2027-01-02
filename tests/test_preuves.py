@@ -7,7 +7,7 @@ import pytest
 from moteur import controles, dialectes, generation, mld, preuves, refus, valeurs
 from test_dialectes import base, d, lire, schema_neutre  # noqa: F401
 from test_mld import DEUX_PATTES, REFLEXIVES, TROIS_PATTES, modele
-from test_parcours import DECISIONS, DICO, EXEMPLES, cadrer, donnee, ecrire, extraire, p, poser_mcd  # noqa: F401
+from test_parcours import DECISIONS, EXEMPLES, cadrer, donnee, ecrire, extraire, p, poser_mcd  # noqa: F401
 
 
 def garnir(mcd):

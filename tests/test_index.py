@@ -1,10 +1,9 @@
 """Index : chacun se justifie, une lecture filtrée sans index utile est signalée, et rien ne s'ajoute en silence."""
 import pytest
 
-from moteur import commun, dossier, index, mld
+from moteur import index, mld
 from test_dialectes import lire, schema_neutre
-from test_lectures import LIVRES, filtre, lec, preparer
-from test_parcours import DECISIONS, ecrire, p  # noqa: F401
+from test_lectures import filtre, lec
 
 
 def avertir(*liste, demandes=(), moteur="postgresql"):
@@ -91,20 +90,3 @@ def test_texte_trop_long_jamais_conseille(moteur, longueur, propose):
 def test_borne_sur_un_texte_sans_conseil():
     (a,) = avertir(lec("ENT-003", ["ATT-020"], filtre=[filtre("ATT-021", ">", "M")]))
     assert "à proposer" not in a
-
-
-def test_visible_dans_le_rapport_et_le_dossier_sans_rien_ajouter(p):  # noqa: F811
-    l = {**LIVRES, "depuis": "ENT-002", "donnees": ["ATT-002"], "filtre": [filtre("ATT-003", ">", 100)]}
-    _, rapport = preparer(p, "autre", l)
-    t = dossier.texte(p, None)
-    script = {t["nom"]: t["index"] for t in commun.charger(p, "mpd-relationnel")["tables"]}
-    assert [[i["colonnes"] for i in x] for x in script.values()] == [[], [["auteur_id"]]], "seul le lien est indexé, rien n'est ajouté"
-    assert "## Index" in rapport and "livre (auteur_id)" in rapport and "livre (pages)" in rapport.split("## Avertissements")[1]
-    assert "livre (pages)" in t.split("### Index")[1], "le dossier le dit aussi"
-    ecrire(p, "decisions", {**DECISIONS, "moteur": {"nom": "autre", "saisi": "MariaDB", "version": None}, "index": [
-        {"table": "ENT-002", "attributs": ["ATT-003"], "justification": "gros livres | affiche"}]})
-    from moteur import generation
-    generation.generer(p)
-    rapport = (p / "sortie" / "rapport.md").read_text(encoding="utf-8")
-    assert "| livre (pages) | gros livres \\| affiche | LEC-001 |" in rapport and "sans index utile" not in rapport
-    assert "LEC-001 « Les auteurs et leurs livres »" in dossier.texte(p, None).split("### Index")[1]

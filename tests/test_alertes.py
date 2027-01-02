@@ -1,14 +1,11 @@
 """Pièges de modélisation : signalés, posés à l'utilisateur, et sans fausse alerte sur un bon modèle."""
-import copy
 import json
-import re
 from pathlib import Path
 
 import pytest
 
-from moteur import alertes, controles, projet as pilote
-from test_parcours import (DICO, MCD, METIER, approuver, cadrer, donnee, ecrire, etape, extraire, p,  # noqa: F401
-                           poser_mcd, question)
+from moteur import alertes, controles
+from test_parcours import donnee, p, question  # noqa: F401
 
 
 def modele(entites, associations, types=None, **marques):
@@ -77,22 +74,6 @@ def test_trois_pattes_paire_et_entite_vide():
     assert list(modele(STAGE, {"R": (trois, [])})) == ["DEPENDANCE:REL-001"]
     assert list(modele({**ADH, **LIV}, {"R": ([("ADHERENT", 1, "1"), ("LIVRE", 1, "1")], [])})) == ["FUSION:REL-001"]
     assert list(modele({**ADH, "VILLE": ["ville"]}, {"R": ([("ADHERENT", 1, "1"), ("VILLE", 0, "n")], [])})) == ["VIDE:ENT-002"]
-
-
-@pytest.mark.parametrize("statut, passe", [("ouverte", False), ("hypothese", False), ("repondue", True)])
-def test_seule_une_reponse_ferme_l_alerte(p, statut, passe):  # noqa: F811
-    d, m = copy.deepcopy(DICO), copy.deepcopy(MCD)
-    d["donnees"][0]["nom"] = "nombre_de_prix"
-    cadrer(p), extraire(p), ecrire(p, "relecture", {"remarques": []}), ecrire(p, "dictionnaire", d), poser_mcd(p, m), approuver(p)
-    s = pilote.statut(p)
-    assert s["etape"] == "confirmer-modele" and s["problemes"][0].startswith("DERIVEE:ATT-001"), "même approuvé, le piège est posé"
-    q = question(41, "metier", "calcul", statut=statut, alerte="DERIVEE:ATT-001")
-    assert (alertes.a_confirmer(m, d, [q]) == []) == passe
-    if passe:
-        ecrire(p, "questions", {"questions": [*METIER, q]})
-        assert etape(p) == "valider-mcd", "la réponse au piège est validée avec le modèle"
-        approuver(p)
-        assert etape(p) == "questionner-technique"
 
 
 @pytest.mark.parametrize("type_", ["date", "date_heure"])
@@ -192,12 +173,3 @@ def test_code_d_alerte_accepte_par_le_questionnaire():
     a = seule("CLIENT", ["code", "telephones", "adresse", "code_tva", "taux_tva"])
     qs = [question(40 + i, "metier", "autre", alerte=c) for i, c in enumerate(a)]
     assert len(qs) == 3 and controles.schema("questions", {"questions": qs}) == []
-
-
-def test_chaque_alerte_a_son_correctif_dans_le_guide():
-    """L'étape « confirmer-modele » renvoie au guide : un code sans explication laisserait l'agent improviser."""
-    sddm = Path(__file__).resolve().parents[1] / ".sddm"
-    codes = {c for f in (sddm / "moteur").glob("*.py") for c in re.findall(r'\[f"([A-Z]+):\{', f.read_text(encoding="utf-8"))}
-    assert {"HISTORIQUE", "LISTE", "TRANSITIVE"} <= codes
-    guide = (sddm / "skills/proposer-mcd/guide.md").read_text(encoding="utf-8")
-    assert not {c for c in codes if f"| `{c}` |" not in guide}

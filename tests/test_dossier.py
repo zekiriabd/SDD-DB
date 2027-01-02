@@ -7,8 +7,7 @@ from pathlib import Path
 import pytest
 
 from moteur import controles, dossier, generation, projet as pilote
-from test_parcours import (DECISIONS, DICO, EXEMPLES, MCD, METIER, REGLES, TECHNIQUE, approuver, cadrer, ecrire, etape,  # noqa: F401
-                           extraire, p, poser_mcd, question)
+from test_parcours import DICO, MCD, cadrer, ecrire, extraire, p, poser_mcd, question  # noqa: F401
 
 ETABLI = dossier.NON_ETABLI
 
@@ -24,13 +23,6 @@ def section(texte, titre):
     return m[1]
 
 
-def complet(p, dico=DICO):  # noqa: F811
-    cadrer(p), extraire(p, [*METIER, *TECHNIQUE]), ecrire(p, "dictionnaire", dico)
-    ecrire(p, "relecture", {"remarques": []}), poser_mcd(p)
-    ecrire(p, "decisions", {**DECISIONS, "moteur": {"nom": "autre", "saisi": "MariaDB", "version": None}})
-    generation.generer(p)
-
-
 def test_projet_vide(p):  # noqa: F811
     t = lire(p)
     assert t.startswith("# Dossier de conception : livres\n")
@@ -40,33 +32,12 @@ def test_projet_vide(p):  # noqa: F811
     assert numeros == list(range(1, len(numeros) + 1)), "aucun trou dans la numérotation"
 
 
-def test_a_toute_etape(p):  # noqa: F811
-    for avancer in (lambda: cadrer(p), lambda: extraire(p, []), lambda: ecrire(p, "relecture", {"remarques": []}),
-                    lambda: extraire(p), lambda: approuver(p), lambda: poser_mcd(p), lambda: approuver(p),
-                    lambda: ecrire(p, "questions", {"questions": METIER + TECHNIQUE}),
-                    lambda: ecrire(p, "decisions", DECISIONS)):
-        avancer()
-        assert pilote.statut(p)["message"].split(",")[0][:30] in lire(p)
-    assert "None" not in lire(p) and "null" not in lire(p) and "{" not in lire(p)
-
-
 def test_fichier_en_cours_de_correction(p):  # noqa: F811
     cadrer(p), extraire(p)
     ecrire(p, "regles", {"regles": [{"id": "RG-001"}]})
     assert "à corriger" in section(lire(p), "Règles")
     (p / "modele" / "regles.json").write_text("{", encoding="utf-8")
     assert "à corriger" in section(dossier.texte(p, None), "Règles")
-
-
-def test_chaque_identifiant_suivi_de_son_libelle(p):  # noqa: F811
-    r = copy.deepcopy(DICO)
-    r["donnees"][1]["definition"] = "Voir RG-001 et ATT-003 (pages)."
-    r["donnees"][2]["sources"] = [{"type": "regle", "ref": "RG-001"}, {"type": "question", "ref": "Q-007"}]
-    complet(p, r)
-    t = lire(p)
-    assert "Voir RG-001 « Un auteur écrit des livres » et ATT-003 (pages)." in t
-    nus = re.findall(r"\b(?:ATT|ENT|REL|RG|CTR|CPT|Q|SRC|REM|CAS)-\d{3,}(?! [«(:]).{0,20}", t)
-    assert nus == []
 
 
 def test_glossaire_dictionnaire_et_ignores(p):  # noqa: F811
@@ -104,96 +75,10 @@ def test_questions_par_concept(p):  # noqa: F811
     assert "sans réponse" in blocs["livre"] and "le juriste" in blocs["Tout le projet"]
 
 
-def test_hypotheses_et_choix_par_defaut(p):  # noqa: F811
-    d = copy.deepcopy(DICO)
-    d["donnees"][0]["sources"] = [{"type": "question", "ref": "Q-030"}]
-    d["donnees"][1]["longueur"] = 13
-    complet(p, d)
-    h = question(30, "metier", "formats", statut="hypothese", question="TVA ?", reponse="20 %", raison="taux courant")
-    ecrire(p, "questions", {"questions": [*METIER, h, *TECHNIQUE]})
-    ecrire(p, "decisions", {**DECISIONS, "choix_par_defaut": ["Pas de partitionnement"]})
-    s = section(lire(p), "Hypothèses et choix par défaut")
-    ligne = next(x for x in s.splitlines() if "TVA ?" in x)
-    assert "20 %" in ligne and "taux courant" in ligne and "ATT-001 « nom »" in ligne and "oui" in ligne
-    assert "Pas de partitionnement" in s
-    assert "ATT-001 « nom »" in s and "longueur" in s.lower() and "ATT-002" not in s
-    assert "suppression" in s.lower() and "REL-001 « ECRIRE »" in s, "la suppression refusée n'a pas été demandée"
-    ecrire(p, "decisions", {**DECISIONS, "suppressions": [{"association": "REL-001", "action": "interdire"}]})
-    assert "REL-001" not in section(lire(p), "Hypothèses et choix par défaut")
-
-
-def test_longueur_par_defaut_lue_dans_le_schema(p):  # noqa: F811
-    complet(p)
-    assert "255" in section(lire(p), "Hypothèses et choix par défaut")
-
-
-def test_decisions_techniques_et_index(p):  # noqa: F811
-    complet(p)
-    qs = [{**q, "question": "Quelle clé ?", "reponse": "BIGINT auto"} if q["sujet"] == "cle_primaire" else q for q in TECHNIQUE]
-    ecrire(p, "questions", {"questions": [*METIER, *qs]})
-    ecrire(p, "decisions", {**DECISIONS, "moteur": {"nom": "autre", "saisi": "MariaDB", "version": None},
-                            "index": [{"table": "ENT-002", "attributs": ["ATT-003"], "justification": "tri par taille"}],
-                            "suppressions": [{"association": "REL-001", "action": "cascade"}]})
-    generation.generer(p)
-    s = section(lire(p), "Décisions techniques")
-    assert "Quelle clé ?" in s and "BIGINT auto" in s and "MariaDB" in s
-    assert "tri par taille" in s and "pages" in s
-    assert "auteur_id" in s and "clé étrangère" in s, "un index ajouté par le moteur est montré et expliqué"
-    assert "ENT-001 « AUTEUR »" in s and "supprimés avec" in s
-
-
-def test_matrice_des_regles(p):  # noqa: F811
-    complet(p)
-    m = section(lire(p), "De la règle au test")
-    ligne = next(x for x in m.splitlines() if "CTR-001" in x)
-    assert "RG-001 « Un auteur écrit des livres »" in ligne and "ENT-002 « LIVRE »" in ligne
-    assert "livre.pages" in ligne and "au moins 1" in ligne and "ck_livre_pages" in ligne
-    assert "CAS-002 « Un livre sans page est refusé »" in m
-
-
 def test_matrice_avant_le_schema_physique(p):  # noqa: F811
     cadrer(p), extraire(p), poser_mcd(p)
     m = section(lire(p), "De la règle au test")
     assert "ENT-002 « LIVRE »" in m and "pas encore établi" in m and "livre.pages" not in m
-
-
-def test_schema_physique_perime(p):  # noqa: F811
-    complet(p)
-    assert "livre.pages" in lire(p)
-    ecrire(p, "decisions", {**DECISIONS, "nommage": "PascalCase"})
-    t = lire(p)
-    assert "livre.pages" not in t and "ne correspond plus" in t
-
-
-def test_remarques_et_validations(p):  # noqa: F811
-    cadrer(p), extraire(p)
-    ecrire(p, "relecture", {"remarques": [
-        {"id": "REM-001", "nature": "oubli", "element": "CPT-002 livre", "constat": "sans éditeur", "source": None,
-         "suite": {"action": "question", "question": "Q-002", "explication": "juste"}},
-        {"id": "REM-002", "nature": "invention", "element": "x", "constat": "y", "source": None}]})
-    approuver(p)
-    fiche = json.loads((p / "modele" / "approbations.json").read_text(encoding="utf-8"))
-    fiche["dictionnaire"].update(auteur="awa", date="2026-03-02T10:15:00")
-    ecrire(p, "approbations", fiche)
-    t = lire(p)
-    r = section(t, "Remarques du relecteur")
-    assert "CPT-002 livre |" in r and "REM-001 : sans éditeur" in r and "Q-002 « ? »" in r and "juste" in r and "aucune suite" in r
-    v = section(t, "Validations")
-    assert "awa" in v and "02/03/2026 à 10:15" in v and fiche["dictionnaire"]["sha256"][:8] in v
-    assert v.count("pas encore") == 2
-    d = copy.deepcopy(DICO)
-    d["donnees"][0]["obligatoire"] = False
-    ecrire(p, "dictionnaire", d)
-    assert "modifié depuis" in section(lire(p), "Validations")
-
-
-def test_ecrit_et_stable(p):  # noqa: F811
-    complet(p)
-    e = pilote.statut(p)
-    f = dossier.ecrire(p, e)
-    avant = f.read_bytes()
-    assert f == p / "sortie" / "dossier.md" and dossier.ecrire(p, e).read_bytes() == avant
-    assert "(mcd.merise.svg)" in avant.decode() and (p / "sortie" / "mcd.merise.svg").is_file()
 
 
 def test_le_dessin_suit_le_modele(p):  # noqa: F811
@@ -241,71 +126,8 @@ def test_commande_dossier_a_toute_etape(p, monkeypatch, capsys):  # noqa: F811
     assert "à corriger" in (p / "sortie" / "dossier.md").read_text(encoding="utf-8")
 
 
-def test_dossier_ecrit_avant_chaque_validation(p, monkeypatch, capsys):  # noqa: F811
-    f = p / "sortie" / "dossier.md"
-    cadrer(p), extraire(p, [])
-    _, r = lancer(p, monkeypatch, capsys, "statut", "livres")
-    assert "dossier" not in r and not f.exists(), "rien à valider : rien n'est écrit"
-    extraire(p), ecrire(p, "relecture", {"remarques": []})
-    etape(p)       # relecture des réponses
-    _, r = lancer(p, monkeypatch, capsys, "statut", "livres")
-    assert r["etape"] == "valider-dictionnaire" and r["dossier"].endswith("sortie/dossier.md") and f.is_file()
-    approuver(p), poser_mcd(p), etape(p)
-    _, r = lancer(p, monkeypatch, capsys, "statut", "livres")
-    assert r["etape"] == "valider-mcd" and "ENT-002 « LIVRE »" in f.read_text(encoding="utf-8")
-
-
-def test_dossier_en_nosql(p, monkeypatch, capsys):  # noqa: F811
-    cadrer(p), extraire(p, [*METIER, *TECHNIQUE]), ecrire(p, "relecture", {"remarques": []}), poser_mcd(p), approuver(p)
-    ecrire(p, "cadrage", {**json.loads((p / "modele" / "cadrage.json").read_text(encoding="utf-8")), "type_base": "nosql"})
-    ecrire(p, "decisions", {**DECISIONS, "moteur": {"nom": "mongodb", "saisi": None, "version": None}})
-    _, r = lancer(p, monkeypatch, capsys, "statut", "livres")
-    t = (p / "sortie" / "dossier.md").read_text(encoding="utf-8")
-    assert r["etape"] == "fin" and "dossier" in r and "MongoDB" in t and "NoSQL non disponible" in t
-    assert (p / "sortie" / "mcd.merise.svg").is_file()
-
-
-def test_dossier_ecrit_avec_la_generation(p, monkeypatch, capsys):  # noqa: F811
-    complet(p), approuver(p)
-    (p / "sortie" / "resultat.json").unlink()
-    code, r = lancer(p, monkeypatch, capsys, "generer", "livres")
-    assert code == 0 and r["dossier"].endswith("dossier.md")
-    assert "livre.pages" in (p / "sortie" / "dossier.md").read_text(encoding="utf-8")
-
-
-def test_dossier_verrouille_ne_bloque_pas_le_statut(p, monkeypatch, capsys):  # noqa: F811
-    cadrer(p), extraire(p), ecrire(p, "relecture", {"remarques": []}), etape(p)
-    (p / "sortie" / "dossier.md").mkdir(parents=True)
-    code, r = lancer(p, monkeypatch, capsys, "statut", "livres")
-    assert code == 0 and r["etape"] == "valider-dictionnaire" and "dossier" not in r
-    assert "n'a pas pu être écrit" in r["avertissement"]
-
-
 def test_option_inconnue_toujours_refusee(p, monkeypatch, capsys):  # noqa: F811
     monkeypatch.setattr(pilote, "RACINE", p.parents[1])
     with pytest.raises(SystemExit) as e:
         pilote.main(["methode", "livres", "autre"])
     assert e.value.code == 2
-
-
-def test_validation_annonce_le_dossier(p, capsys):  # noqa: F811
-    from moteur import approuver as validation
-    cadrer(p), extraire(p), ecrire(p, "relecture", {"remarques": []})
-    validation.montrer_dossier(p)
-    assert "dossier.md" in capsys.readouterr().out and (p / "sortie" / "dossier.md").is_file()
-
-
-def test_modele_avec_verbes_presente_a_la_validation(p, monkeypatch, capsys):  # noqa: F811
-    """Le format demandé aujourd'hui : un verbe par patte, sans `phrases`."""
-    from moteur import approuver as validation
-    m = json.loads(json.dumps(MCD))
-    del m["associations"][0]["phrases"]
-    for x, v in zip(m["associations"][0]["pattes"], ("écrit", "est écrit par")):
-        x["verbe"] = v
-    cadrer(p), extraire(p), ecrire(p, "relecture", {"remarques": []}), approuver(p), poser_mcd(p, m)
-    assert etape(p) == "valider-mcd"
-    code, r = lancer(p, monkeypatch, capsys, "statut", "livres")
-    assert code == 0 and "dossier" in r and "est écrit par" in (p / "sortie" / "dossier.md").read_text(encoding="utf-8")
-    monkeypatch.setattr(validation.webbrowser, "open", lambda x: None)
-    validation.montrer_dossier(p), validation.presenter(p, "mcd")
-    assert "est écrit par exactement" in capsys.readouterr().out

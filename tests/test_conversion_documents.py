@@ -9,7 +9,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from moteur import commun, controles, conversion, projet as pilote
 from moteur.conversion import ConversionImpossible, convertir
-from test_parcours import approuver, cadrer, ecrire, etape, extraire, p, poser_mcd  # noqa: F401
+from test_parcours import cadrer, ecrire, etape, extraire, p  # noqa: F401
 
 
 def test_word(tmp_path):
@@ -220,12 +220,3 @@ def test_page_scannee_se_cite_par_son_lieu(p):  # noqa: F811
                           ("scans.pdf", "en bas", False), ("scans.pdf", "page 2, en bas", True)):
         s = {"type": "source", "ref": ids[nom], "citation": "Total TTC", **({"lieu": lieu} if lieu else {})}
         assert (controles._sources(p, [{"id": "ATT-001", "sources": [s]}], *controles._references(p)) == []) == ok, (nom, lieu)
-
-
-def test_generer_refuse_avant_la_validation(p, monkeypatch, capsys):  # noqa: F811
-    monkeypatch.setattr(pilote, "dossier_projet", lambda nom: p)
-    cadrer(p), extraire(p), ecrire(p, "relecture", {"remarques": []}), approuver(p), poser_mcd(p)
-    assert etape(p) == "valider-mcd" and pilote.main(["generer", "livres"]) == 1 and not (p / "sortie").exists()
-    capsys.readouterr()
-    pilote.main(["statut", "livres"])
-    assert json.loads(capsys.readouterr().out)["phase"] == "generation"

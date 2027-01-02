@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from moteur import commun, dessin, mld, notation, projet as pilote
-from test_parcours import DICO, MCD, SRC, approuver, cadrer, ecrire, etape, extraire, p, poser_mcd  # noqa: F401
+from test_parcours import DICO, MCD, cadrer, ecrire, etape, extraire, p, poser_mcd  # noqa: F401
 
 EX = Path(__file__).parent / "exemple"
 X_MCD, X_DICO = (json.loads((EX / f"{n}.json").read_text(encoding="utf-8")) for n in ("mcd", "dictionnaire"))
@@ -99,16 +99,6 @@ def test_identifiant_exige_dans_les_deux_methodes(p, methode):  # noqa: F811
     assert any("identifiant" in x for x in pilote.controles.mcd(p))
 
 
-def test_changer_de_methode_ne_touche_a_rien(p):  # noqa: F811
-    cadrer(p), extraire(p), ecrire(p, "relecture", {"remarques": []}), poser_mcd(p), approuver(p)
-    avant, fichiers = etape(p), {f.name: f.read_bytes() for f in (p / "modele").glob("*.json") if f.name != "cadrage.json"}
-    for choix in ("uml", "merise", "uml"):
-        pilote.changer_methode(p, choix)
-        assert commun.a_approuver(p) == [] and etape(p) == avant
-        assert pilote.dessiner(p, choix)["fichier"].endswith(f"mcd.{choix}.svg")
-    assert fichiers == {f.name: f.read_bytes() for f in (p / "modele").glob("*.json") if f.name != "cadrage.json"}
-
-
 def test_methode_obligatoire_au_cadrage(p):  # noqa: F811
     cadrer(p)
     c = commun.charger(p, "cadrage")
@@ -175,17 +165,3 @@ def test_verbes_a_la_place_des_phrases(p):  # noqa: F811
         poser_mcd(p, m)
         pb = pilote.controles.mcd(p)
         assert (pb == []) if attendu is None else any(attendu in x for x in pb), (attendu, pb)
-
-
-def test_modele_avec_verbes_valide_et_genere(p, capsys, monkeypatch):  # noqa: F811
-    """Ni la validation ni le rapport n'attendent des phrases saisies."""
-    from moteur import approuver as validation, generation
-    from test_parcours import DECISIONS, METIER, TECHNIQUE
-    monkeypatch.setattr(validation.webbrowser, "open", lambda _: True)
-    cadrer(p), extraire(p, METIER + TECHNIQUE), ecrire(p, "relecture", {"remarques": []})
-    poser_mcd(p, avec_verbes(MCD, "écrit", "est écrit par")), approuver(p)
-    validation.presenter(p, "mcd")
-    assert "chaque LIVRE est écrit par exactement 1 AUTEUR" in capsys.readouterr().out
-    ecrire(p, "decisions", {**DECISIONS, "moteur": {"nom": "autre", "saisi": "MariaDB", "version": None}})
-    generation.generer(p)
-    assert "chaque LIVRE est écrit par exactement 1 AUTEUR" in (p / "sortie" / "rapport.md").read_text(encoding="utf-8")

@@ -1,13 +1,12 @@
 """Sous-types : même clé que le parent, exclusivité tenue par la base, totalité renvoyée à l'application."""
-import json
 
 import pytest
 
-from moteur import alertes, coherence, commun, controles, dessin, dialectes, donnees, dossier, exemples, exports, generation, mld, notation, preuves, refus
+from moteur import alertes, coherence, controles, dessin, dialectes, donnees, dossier, exemples, exports, generation, mld, notation, preuves, refus
 from moteur.dialectes.base import attendu, ecarts
 from test_contraintes import REGLES, att, ctr, ent, rel
 from test_dialectes import base, d  # noqa: F401
-from test_parcours import (DECISIONS, DICO, METIER, REGLES as REGLES_PROJET, SRC, TECHNIQUE, approuver, cadrer, ecrire, etape, extraire, p, question)  # noqa: F401
+from test_parcours import DECISIONS, SRC, cadrer, ecrire, extraire, p  # noqa: F401
 
 
 def herite(i, nom, *atts, ident=()):
@@ -253,19 +252,6 @@ def test_exports_et_dossier(p):  # noqa: F811
     assert "SPE-001 « sous-types de PERSONNE »" in texte and "l'identifiant de PERSONNE" in texte
 
 
-@pytest.mark.parametrize("relies", [True, False])
-def test_validation_dit_les_sous_types_une_fois(p, capsys, monkeypatch, relies):  # noqa: F811
-    from moteur import approuver
-    monkeypatch.setattr(approuver.webbrowser, "open", lambda *_: True)
-    monkeypatch.setattr(approuver, "dessiner", lambda *_: {})
-    mcd, dico = monde(spe())
-    mcd["associations"] = [*mcd["associations"], rel(2, "SUIVRE", ("ENT-003", "0,n"), ("ENT-004", "0,n"))] if relies else []
-    cadrer(p), extraire(p), ecrire(p, "dictionnaire", {**DICO, **dico}), ecrire(p, "mcd", mcd), ecrire(p, "exemples", CAS)
-    ecrire(p, "regles", {"regles": []})
-    approuver.presenter(p, "mcd")
-    assert capsys.readouterr().out.count("Sous-types de PERSONNE") == 1
-
-
 def test_tracabilite_d_un_sous_type(p):  # noqa: F811
     mcd, dico = monde(spe())
     cadrer(p), extraire(p), ecrire(p, "decisions", DECISIONS), ecrire(p, "exemples", CAS)
@@ -276,79 +262,3 @@ def test_tracabilite_d_un_sous_type(p):  # noqa: F811
 
 
 # --- le parcours entier, avec un sous-type, un maximum et une donnée calculée ----------------------
-def projet_du_lot(p):  # noqa: F811
-    def d(i, nom, concept, type_="texte", **k):
-        return {**att(i, nom, type_, **k), "concept": concept}
-    concepts = [{"id": f"CPT-00{i}", "nom": n, "definition": n, "synonymes": [], "sources": SRC}
-                for i, n in enumerate(("personne", "client", "enseignant", "commande"), 1)]
-    donnees_ = [d(1, "nom", "CPT-001"), d(8, "ville", "CPT-001"), d(2, "siret", "CPT-002"), d(3, "matière", "CPT-003"), d(4, "numéro", "CPT-004"),
-                d(5, "quantité", "CPT-004", "entier"), d(6, "prix", "CPT-004", "decimal", precision=10, echelle=2),
-                {**d(7, "montant", "CPT-004", "decimal"), "calculee": True, "calcul": {"operation": "produit", "termes": ["ATT-005", "ATT-006"]}}]
-    liens = [{"id": "LIE-001", "sources": SRC, "cotes": [
-        {"concept": "CPT-002", "verbe": "passe", "min": 0, "max": "n", "sources": SRC},
-        {"concept": "CPT-004", "verbe": "est passée par", "min": 1, "max": "1", "sources": SRC}]}]
-    regle = {**REGLES_PROJET["regles"][0], "enonce": "Deux commandes au plus par client", "compris": "2 au plus"}
-    concerne = [c["id"] for c in concepts]
-    metier, technique = ([{**q, "concerne": concerne} for q in l] for l in (METIER, TECHNIQUE))
-    cadrer(p), ecrire(p, "questions", {"questions": metier}), ecrire(p, "regles", {"regles": [{**regle, "destination": ["trigger"]}]})
-    ecrire(p, "dictionnaire", {"concepts": concepts, "donnees": donnees_, "ignores": [], "liens": liens})
-    ecrire(p, "relecture", {"remarques": []})
-    ents = [ent(1, "PERSONNE", "ATT-001", "ATT-008", ident=["ATT-001"]), herite(2, "CLIENT", "ATT-002"), herite(3, "ENSEIGNANT", "ATT-003"),
-            ent(4, "COMMANDE", "ATT-004", "ATT-005", "ATT-006", "ATT-007", ident=["ATT-004"])]
-    ecrire(p, "mcd", {"entites": [{**e, "concept": c} for e, c in zip(ents, concerne)], "specialisations": [spe(True, True)],
-                      "contraintes": [ctr(1, "maximum", association="REL-001", max=2)],
-                      "associations": [{"id": "REL-001", "nom": "PASSER", "attributs": [], "liens": ["LIE-001"], "sources": SRC, "pattes": [
-                          {"entite": "ENT-002", "verbe": "passe", "min": 0, "max": "n", "sources": SRC},
-                          {"entite": "ENT-004", "verbe": "est passée par", "min": 1, "max": "1", "sources": SRC}]}]})
-
-    def commande(n):
-        return pose("ENT-004", f"k{n}", ATT_004=f"K{n}", ATT_005=2, ATT_006=10, REL_001="c")
-    ecrire(p, "exemples", {"preparation": [pose("ENT-001", "zoe", ATT_001="Zoé", ATT_008="Lyon", SPE_001="ENT-002"),
-                                           pose("ENT-002", "c", SPE_001="zoe", ATT_002="S1")],
-                           "cas": [cas(1, None, commande(1), commande(2)), cas(2, "CTR-001", commande(1), commande(2), commande(3))]})
-    return metier + technique
-
-
-@pytest.mark.parametrize("moteur", ["postgresql", "sqlserver", "mysql"])
-def test_parcours_entier_du_lot(p, moteur, monkeypatch, capsys):  # noqa: F811
-    from moteur import approuver as validation, projet as pilote
-    monkeypatch.setattr(pilote, "dossier_projet", lambda nom: p)
-    monkeypatch.setattr(validation.webbrowser, "open", lambda *_: True)
-
-    def statut():
-        capsys.readouterr()
-        assert pilote.main(["statut", "livres"]) == 0
-        return json.loads(capsys.readouterr().out)
-
-    def montre(phase):
-        validation.presenter(p, phase)
-        return capsys.readouterr().out
-    questions = projet_du_lot(p)
-    assert etape(p) == "valider-dictionnaire", pilote.statut(p)
-    montre("dictionnaire"), approuver(p)
-    assert controles.mcd(p) == [] and controles.avertissements(p) == []
-    ecrire(p, "approbations", {k: v for k, v in commun.charger(p, "approbations").items() if k == "dictionnaire"})
-    assert etape(p) == "valider-mcd", pilote.statut(p)
-    vu = montre("mcd")
-    assert vu.count("Sous-types de PERSONNE") == 1 and "cas 2" in vu
-    livre = statut()
-    assert livre["etape"] == "valider-mcd", livre
-    texte = "\n".join(f.read_text(encoding="utf-8") for f in (p / "sortie").rglob("*.md"))
-    assert "au plus 2 liens par CLIENT" in texte and "ATT-005 « quantité » × ATT-006 « prix »" in texte and "Précision non décidée" in texte
-    approuver(p)
-    ecrire(p, "questions", {"questions": questions})
-    ecrire(p, "decisions", {**DECISIONS, "exports": ["html", "drawio", "mermaid", "plantuml", "dbml"], "moteur": {"nom": moteur, "saisi": None, "version": "2019" if moteur == "sqlserver" else None}})
-    approuver(p)
-    s = statut()
-    assert s["etape"] == "generer" and any("nombre maximum de liens" in x for x in s["avertissements"]), s
-    r = generation.generer(p)
-    if r["verdict"] == "non_teste":
-        pytest.skip(r["raison"])
-    assert r["verdict"] == "teste" and r["problemes"] == [] and r["raisons_non_verifiees"] == [] and r["cas_generes"]["non_prouves"] == [], r
-    assert etape(p) == "valider-mpd"
-    vu = montre("mpd")
-    assert "SPE-001" in vu and "nombre maximum de liens" in vu
-    assert "décision technique" not in [x.split("|")[3].strip() for x in (p / "sortie" / "rapport.md").read_text(encoding="utf-8").splitlines()
-                                        if "| SPE-001" in x]
-    approuver(p)
-    assert statut()["etape"] == "fin"

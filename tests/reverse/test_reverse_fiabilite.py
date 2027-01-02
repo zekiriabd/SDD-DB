@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import reverse_base as rb
 from outils_reverse import FONCTION, PROC, TRIGGER, VUE, introspection, ligne
-from test_reverse_base import APPELANT, MDP, TVA, VUE_CLIENT, Essai, anciennes, e  # noqa: F401
+from test_reverse_base import APPELANT, MDP, TVA, anciennes, e  # noqa: F401
 
 from sdd_reverse import db_introspect as dbi
 from sdd_reverse import db_schema_live as dsl

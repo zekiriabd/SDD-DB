@@ -9,7 +9,7 @@ import pytest
 
 from moteur import cas_documents as cd, coherence_documents, controles, dialectes, documents, generation, valeurs
 from moteur.dialectes_documents import base as contrat
-from test_contraintes import att, ctr, ent, rel
+from test_contraintes import att, ent, rel
 from test_documents import MONGO, commandes, copie, decisions, lien
 from test_specialisations import CAS, MONDES, herite, spe
 

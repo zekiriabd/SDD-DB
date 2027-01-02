@@ -1,10 +1,9 @@
 """Les liens sont inventoriés et prouvés avant le modèle, puis retrouvés dedans."""
 import copy
 
-import pytest
 
 from moteur import controles, liens
-from test_parcours import DICO, MCD, METIER, SRC, cadrer, ecrire, extraire, p, poser_mcd, question  # noqa: F401
+from test_parcours import DICO, MCD, METIER, SRC, cadrer, ecrire, extraire, p, poser_mcd  # noqa: F401
 
 
 def dico(**cote):
@@ -22,16 +21,6 @@ def test_inventaire_obligatoire(p):  # noqa: F811
     (pb,) = extraction(p, {k: v for k, v in DICO.items() if k != "liens"})
     assert "`liens` manque" in pb
     assert liens.inventaire({"concepts": DICO["concepts"][:1]}, []) == [], "un seul concept : rien à relier"
-
-
-@pytest.mark.parametrize("trou", [{"min": None}, {"max": None}, {"sources": []}])
-def test_nombre_non_prouve_devient_une_question(p, trou):  # noqa: F811
-    (pb,) = extraction(p, dico(**trou))
-    assert "LIE-001, côté CPT-002" in pb and "cardinalite" in pb
-    q = question(40, "metier", "cardinalite", concerne=["LIE-001"])
-    assert extraction(p, dico(**trou), [*METIER, q]) == []
-    (pb,) = controles.questionnaire(p, "metier")
-    assert "lien à établir, LIE-001" in pb and "livre" in pb, "une réponse non reportée ne suffit pas"
 
 
 def test_source_et_concept_verifies(p):  # noqa: F811

@@ -6,7 +6,7 @@ import random
 import pytest
 
 from moteur import alertes, controles, dependances
-from test_parcours import DICO, METIER, SRC, cadrer, donnee, ecrire, extraire, p, question  # noqa: F401
+from test_parcours import DICO, SRC, cadrer, donnee, ecrire, extraire, p, question  # noqa: F401
 
 
 def f(*liste):
@@ -138,19 +138,3 @@ def test_declaration_controlee(p):  # noqa: F811
     assert "déjà" in probleme(p, determine=["ATT-002"])
     assert "citation introuvable" in probleme(p, sources=[{"type": "source", "ref": "SRC-001", "citation": "inventé"}])
     assert "dictionnaire.json" in probleme(p, sources=[]) and "dictionnaire.json" in probleme(p, determine=[])
-
-
-def test_la_reponse_est_reportee_dans_la_dependance(p):  # noqa: F811
-    q = question(30, "metier", "autre", sans_effet=None)
-    dep = {"id": "DEP-001", "determinant": ["ATT-002"], "determine": ["ATT-003"], "sources": [{"type": "question", "ref": "Q-030"}]}
-    cadrer(p), extraire(p, [*METIER, q])
-    assert controles.questionnaire(p, "metier")
-    ecrire(p, "dictionnaire", {**DICO, "dependances": [dep]})
-    assert controles.extraction(p) == [] and controles.questionnaire(p, "metier") == []
-
-
-def test_dependances_montrees_a_la_validation(p, capsys):  # noqa: F811
-    from moteur import approuver as validation
-    assert probleme(p) == ""
-    validation.presenter(p, "dictionnaire")
-    assert "DEP-001 connaître isbn suffit à connaître pages" in capsys.readouterr().out

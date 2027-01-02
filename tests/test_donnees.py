@@ -5,7 +5,7 @@ import pytest
 
 from moteur import controles, dialectes, donnees, generation
 from test_dialectes import base, d, lire, schema_neutre  # noqa: F401
-from test_parcours import DECISIONS, cadrer, ecrire, etape, extraire, p, poser_mcd  # noqa: F401
+from test_parcours import DECISIONS, cadrer, ecrire, extraire, p, poser_mcd  # noqa: F401
 
 
 def ajout(table, alias, **valeurs):

@@ -46,29 +46,6 @@ controles.SUJETS_TECHNIQUES = ("cle_primaire", "nommage", "transactions", "volum
 controles.SUJETS_NOSQL = ("moteur", "version", "imbrication", "cle_primaire", "nommage", "transactions", "volumes", "exports")
 
 
-# Essais de l'ancien parcours : leurs étapes, leurs agents ou leurs guides n'existent plus. Gardés pour mémoire, jamais comptés comme réussis.
-PERIMES = {
-    "test_alertes": ("test_chaque_alerte_a_son_correctif_dans_le_guide",),
-    "test_harness": ("test_relecteur_et_schema_ont_les_memes_natures",),
-    "test_hypotheses": ("test_contradiction_refusee_des_l_extraction",),
-    "test_ecrans": ("test_exemple_livre_avec_ecrans",),
-    "test_parcours": ("test_parcours_complet", "test_mcd_fourni_transcrit_avec_ses_erreurs", "test_consignes_pour_un_modele_fourni"),
-    "test_phrases": ("test_le_testeur_ne_doit_pas_lire_le_modele",),
-    "test_questionnaire": ("test_sujet_dans_sa_serie",),
-    "test_relectures": ("test_les_trois_relectures_dans_l_ordre", "test_remarque_d_une_autre_phase_refusee", "test_premiere_relecture_par_ajout_seul", "test_consignes_des_agents"),
-    "test_reprise": ("test_resume_dit_l_essentiel", "test_resume_d_un_projet_vide_ou_enorme"),
-}
-
-
-def pytest_collection_modifyitems(items):
-    for x in items:
-        nom = getattr(x, "originalname", x.name)
-        if nom in PERIMES.get(x.path.stem, ()):
-            x.add_marker(pytest.mark.skip(reason="étape, agent ou guide de l'ancien parcours"))
-        if x.path.stem == "test_tri_gestion_stock":
-            x.add_marker(pytest.mark.skip(reason="son projet n'est plus sur ce poste"))
-
-
 @pytest.fixture(autouse=True)
 def cle_d_essai(tmp_path_factory, monkeypatch):
     """Jamais la vraie clé de l'utilisateur dans un essai, ni la conversation en cours."""

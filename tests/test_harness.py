@@ -239,15 +239,6 @@ def test_hook_mode_developpement():
     assert hook({"file_path": ".sddm/x"}, SDDM_DEV="1") == 0
 
 
-def test_relecteur_et_schema_ont_les_memes_natures():
-    """Une nature citée par l'agent mais refusée par le schéma bloquerait la relecture, et l'inverse serait oublié."""
-    texte = (RACINE / ".sddm/agents/relecteur.md").read_text(encoding="utf-8")
-    schema = json.loads((RACINE / ".sddm/schemas/relecture.schema.json").read_text(encoding="utf-8"))
-    natures = schema["properties"]["remarques"]["items"]["properties"]["nature"]["enum"]
-    assert re.search(r'"nature": "([\w|]+)"', texte)[1].split("|") == natures and "homonyme" in natures
-    assert all(f"**{n}" in texte for n in natures)
-
-
 # --- format des skills, agents et commandes ------------------------------------------------------
 DESCRIPTION_MAX = 1024      # limite du format des skills, commune aux trois harness
 

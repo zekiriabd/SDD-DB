@@ -15,7 +15,6 @@ from moteur.commun import charger, parcours
 # « Un seul prêt en cours », « un seul vélo par jour » : la limite ne vaut pas pour toute la vie de l'élément.
 PASSAGER = re.compile(r"\b(en cours|a la fois|en meme temps|simultane\w*|au meme moment|actuel\w*|actifs?|actives?|ouverte?s?|par (jour|mois|an|annee|semaine|trimestre|saison|date|periode)|"
                       r"a une date|a un instant|le meme jour|non rendue?s?)\b")
-NEGATION = re.compile(r"\b(ne|n'\w*|jamais|aucune?|interdit\w*|impossible|pas)\b")
 UN_SEUL = r"(?:une? (?:et )?(?:une? )?seule?(?: et meme| et unique)?|au plus une?|au maximum une?|exactement une?|une? et une? seule?)"
 PLUSIEURS = r"(?:plusieurs|une? ou plusieurs|au moins (?:deux|trois|2|3))"
 AU_MOINS_UN = r"(?:au moins (?:une?|deux|trois|[1-9]\d*)|une? ou plusieurs)"
